@@ -72,10 +72,10 @@
   ],
   "2026-11-29": [
    "growth_new_user",
-   "retention_d1_effective",
    "growth_dau",
    "chat_engaged_new_user_rate",
-   "discover_character_coverage"
+   "discover_character_coverage",
+   "retention_d1_effective"
   ]
  }
 }
