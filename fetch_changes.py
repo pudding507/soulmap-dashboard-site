@@ -38,6 +38,38 @@ def cell(v):
     return v if isinstance(v, str) else ("" if v is None else str(v))
 
 
+# ── 列名中英兼容 ──────────────────────────────────────────────────────────
+# 🔴 2026-11-30 加。Lark 表「change log soulmap+invader+city」的列名由中文改成英文
+#    (有不读中文的同事要看这张表)。三个看板(soulmap / cityplx / invader)都按中文列名
+#    取值,直接改 Lark 会让 f.get("项目") 返回 None、整表被筛空 —— **不报错,日历直接变空**。
+#    ⇒ 过渡期两套名字都认:先认中文,取不到再按下表换英文名。
+# 🛑 只改列名,不改「类型」的选项值(发版/投放/活动/… 仍是中文) ——
+#    invader 看板有 KINDS={'发版':'版本'} 这种按值映射,改值会连看板上的分类标签一起变。
+# 🛑 历史表 HISTORY_TABLE_ID 的列名(日期 / 切点说明)这次不改,所以不在下表里。
+FIELD_EN = {
+    "项目": "Project",
+    "生效时间": "Effective (SGT)",
+    "生效时间(UTC)": "Effective (UTC)",
+    "结束时间": "Ends",
+    "事项": "Change",
+    "事项(EN)": "Change (EN)",
+    "备注": "Notes",
+    "备注(EN)": "Notes (EN)",
+    "类型": "Type",
+    "上看板": "Show on dashboard",
+    "读数切点": "Analysis cutover",
+    "登记人": "Logged by",
+}
+
+
+def fget(fields: dict, zh: str):
+    """按中文列名取值;取不到再试英文列名。两边都没有返回 None。"""
+    v = fields.get(zh)
+    if v is None and zh in FIELD_EN:
+        v = fields.get(FIELD_EN[zh])
+    return v
+
+
 # ── 连续失败告警 ───────────────────────────────────────────────────────────
 # 🔴 2026-11-25 加。起因:fetch_changes 从 11-19 起每轮都 ModuleNotFoundError,
 #    被上面那段兜底吞掉(「保留上一次的 changes.json,渲染照常」)——
@@ -147,9 +179,9 @@ def main() -> int:
     items = []
     for r in rows:
         f = r.get("fields", {})
-        if cell(f.get("项目")) != "SoulMap":
+        if cell(fget(f, "项目")) != "SoulMap":
             continue
-        raw = f.get("生效时间")
+        raw = fget(f, "生效时间")
         if isinstance(raw, (int, float)):
             at = datetime.datetime.fromtimestamp(raw / 1000, CN)
         else:
@@ -164,13 +196,13 @@ def main() -> int:
             "date": at.strftime("%Y-%m-%d"),
             "mmdd_hhmm": at.strftime("%m-%d %H:%M") if at.strftime("%H:%M") != "00:00"
                          else at.strftime("%m-%d"),
-            "what": cell(f.get("事项")),
-            "what_en": cell(f.get("事项(EN)")),
-            "note": cell(f.get("备注")),
-            "note_en": cell(f.get("备注(EN)")),
-            "type": cell(f.get("类型")),
-            "is_cutover": bool(f.get("读数切点")),
-            "on_board": bool(f.get("上看板")),
+            "what": cell(fget(f, "事项")),
+            "what_en": cell(fget(f, "事项(EN)")),
+            "note": cell(fget(f, "备注")),
+            "note_en": cell(fget(f, "备注(EN)")),
+            "type": cell(fget(f, "类型")),
+            "is_cutover": bool(fget(f, "读数切点")),
+            "on_board": bool(fget(f, "上看板")),
         })
     items.sort(key=lambda x: x["at"], reverse=True)
     out.write_text(json.dumps({"items": items, "history": history, "stale": False,
