@@ -1,6 +1,18 @@
 {
  "items": [
   {
+   "at": "2026-11-27 20:19",
+   "date": "2026-11-27",
+   "mmdd_hhmm": "11-27 20:19",
+   "what": "黑五礼物:给 175 个沉默账号每人发 100 Energy",
+   "what_en": "Black Friday gift: 100 Energy granted to each of 175 dormant accounts",
+   "note": "2026-11-27 20:19:09~20:19:17 一次性发放,175 人 x 100 Energy,合计 17,500 点,soulmap_energy_txn.source='gift_black_friday',免费层、不过期。影响能量余额分布和所有召回类读数。🛑 两套分母不要混用:运营口径 175 人;合格口径 174 人(72740 赠前就在活跃,不满足「7 天没来」,单列)。满 7 天的读数要到 12-04 20:19 之后才能跑。本条为手工补登 —— 发放在周五晚间且不随发版,没有更新说明可抓。",
+   "note_en": "One-off grant on 2026-11-27 20:19:09-20:19:17: 175 accounts x 100 Energy, 17,500 total, soulmap_energy_txn.source='gift_black_friday', free tier, no expiry. Affects energy balance distribution and every winback readout. Do not mix the two denominators: 175 on the operational definition, 174 on the qualified one (72740 was already active before the grant and fails the 'silent for 7 days' rule, counted separately). The 7-day readout cannot run until after 12-04 20:19. Backfilled by hand - the grant ran on a Friday evening and did not ship with a release, so there was no release note to pick it up from.",
+   "type": "运营",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
    "at": "2026-11-27 18:42",
    "date": "2026-11-27",
    "mmdd_hhmm": "11-27 18:42",
@@ -464,5 +476,5 @@
   }
  },
  "stale": false,
- "fetched_at": "2026-11-30 14:20"
+ "fetched_at": "2026-11-30 17:20"
 }
