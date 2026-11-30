@@ -76,6 +76,13 @@
    "growth_dau",
    "chat_engaged_new_user_rate",
    "discover_character_coverage"
+  ],
+  "2026-11-30": [
+   "growth_version_adoption",
+   "growth_dau",
+   "discover_character_daily_ctr",
+   "growth_new_user",
+   "discover_click_position_distribution"
   ]
  }
 }
