@@ -145,6 +145,18 @@
    "on_board": true
   },
   {
+   "at": "2026-11-23 18:13",
+   "date": "2026-11-23",
+   "mmdd_hhmm": "11-23 18:13",
+   "what": "11-23 服务端部署:推送只留3种、领取改24小时6能量、半屏/全屏实验结束、剩10弹窗去掉、剩3改每份一次",
+   "what_en": "11-23 server deploy: push cut to 3 types, claim 6 Energy / 24 h, half-vs-full paywall experiment ended, 10-left prompt removed, 3-left once per grant",
+   "note": "一次部署动了五样:① 推送只留 3 种、全部 100% ② 领取改成每 24 小时 6 能量(原每 8 小时 2)③ 半屏/全屏实验结束,所有人半屏 ④「剩 10」小弹窗去掉 ⑤「剩 3」改成每份能量只出一次。🛑 读数窗口一律按 18:13 截:paywall_arm 此后全是 half(A/B 到此为止)、warn_delivered 此后没有 warn10、warn3 次数大幅减少前后不可比、推送量和领取次数全部断点。注:同日 18:25 四张事件表的 client_platform 开始有值,是另一件事,已另行登记。本条为手工补登 —— 出处 Liwen 608 + 客户端 331 ChangeLog(11-30),此前 Lark 表缺这一条。",
+   "note_en": "One deploy changed five things: (1) push cut to 3 types, all at 100%; (2) claim changed to 6 Energy per 24 h (was 2 per 8 h); (3) the half vs full-screen paywall experiment ended, everyone on half; (4) the '10 left' prompt removed; (5) '3 left' changed to once per Energy grant. Cut every analysis window at 18:13: paywall_arm is 'half' from here on (ending the A/B), warn_delivered no longer carries warn10, warn3 drops sharply and is not comparable across, and both push volume and claim counts break here. Note: client_platform starting to carry values at 18:25 the same day is a separate item, logged separately. Backfilled by hand - sources are Liwen 608 and the client 331 ChangeLog (11-30); the row was missing from this table.",
+   "type": "维护",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
    "at": "2026-11-21 02:27",
    "date": "2026-11-21",
    "mmdd_hhmm": "11-21 02:27",
@@ -476,5 +488,5 @@
   }
  },
  "stale": false,
- "fetched_at": "2026-11-30 17:20"
+ "fetched_at": "2026-11-30 21:20"
 }
