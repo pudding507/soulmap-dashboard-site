@@ -5,23 +5,48 @@
 
 管辖范围:Metabase 卡片 SQL(`soulmap_dashboard/Metabase/*.sql`)+
 渲染注册表(`soulmap-upload/render_dashboard.py` 的 `SECTIONS`)+
-抓数映射(`soulmap-upload/fetch_metabase.py` 的 `KEY_OVERRIDE`)。
+抓数映射(`soulmap-upload/fetch_metabase.py` 的 `KEY_OVERRIDE`)+
+卡名映射(`soulmap-upload/cards_map.json`,由 `tools/refresh_cards_map.py` 生成)。
 
 ---
 
-## 一、一张卡要在三个地方登记,漏一处就静默消失
+## 一、一张卡要在四个地方登记,漏一处就静默消失
+
+> 🔴 **2026-12-01 起是四处,不是三处。** 抓数改走直连数据库(见八之四),
+> 多了一处 `cards_map.json`,而且 SQL 的权威来源从 Metabase 变成了本地文件。
 
 | 顺序 | 在哪 | 登记什么 | 漏了会怎样 |
 |---|---|---|---|
-| ① | Metabase | 建卡,挂到看板 **24**(常规)或 **25**(能量定价实验) | 抓不到 |
+| ① | Metabase | 建卡,挂到看板 **24**(常规)或 **25**(能量定价实验) | **不再影响页面**(页面读本地 SQL),但 Metabase 上看不到这张卡,两边分叉 |
+| ①b | **本地 `soulmap_dashboard/Metabase/<卡名>.sql`** | 卡的 SQL 正文。🔴 **2026-12-01 起这里才是页面真正跑的那份** | 页面上这张卡抓不到 |
+| ①c | **`soulmap-upload/cards_map.json`** | 卡名 → key / card_id / SQL 文件名。**跑 `tools/refresh_cards_map.py` 生成,不要手写** | `fetch_sql.py` 认不出这张卡,**页面上悄悄没有它** |
 | ② | `fetch_metabase.py` 的 `KEY_OVERRIDE` | `card_id → key`。🛑 **每张卡都必须在这里登记**(2026-11-19 起),不能依赖卡名自动算 —— key 原本是从卡名推的,改一次卡名就全断 | key 变成卡名转的 ASCII(中文卡名会转出 `现状_各国新用户与聊天深度_·_snapshot_—_…` 这种),`SECTIONS` 里对不上 |
 | ③ | `render_dashboard.py` 的 `SECTIONS` | 一行卡片定义 | **抓了但不渲染**,白跑一次查询 |
 
-🛑 **三处的 key 必须逐字相同。** 不一致不会报错,那张卡就是不出现。
+🛑 **各处的 key 必须逐字相同。** 不一致不会报错,那张卡就是不出现。
+
+🔴 **2026-12-01 起多了两条,漏了都是静默失败:**
+
+| 什么时候 | 必须做什么 | 不做会怎样 |
+|---|---|---|
+| **改了卡的 SQL** | 本地改完,还要 `push_card.py --push "卡名" --yes` 推回 Metabase | 页面是新口径、Metabase 上是旧口径,**两边的数不一样而且都不报错**。谁在 Metabase 上核对就会核出"错" |
+| **加了卡 / 改了卡名 / 卡挂上或摘下看板** | 跑 `source ~/.soulmap_env && python3 tools/refresh_cards_map.py` | `cards_map.json` 还是旧的 ⇒ 新卡抓不到、改名的卡用旧 key 写进 `raw_metrics`,`SECTIONS` 对不上,**那张卡从页面消失** |
 
 🛑 **反过来也一样**:从 `SECTIONS` 删掉一张卡,要同时在 `fetch_metabase.py` 的 `SKIP_CARDS` 里加一条,
 否则它每轮都被抓一次再扔掉。`SKIP_CARDS` 里现存的条目大多已经是冗余记录(卡在 Metabase 那边已归档或摘牌),
 留着是为了记原因,别清理。
+
+🔴 **2026-12-01:`SKIP_CARDS` 现在只管 GitHub Actions 那条兜底,管不到主管线了。**
+主管线走 `fetch_sql.py`,它抓什么只看 `cards_map.json`,**不读 `SKIP_CARDS`**。
+两者现在是两个意思:
+
+| 要「不抓某张卡」 | 怎么做 |
+|---|---|
+| 主管线(直连) | 把卡从**看板 24 / 25 上摘掉**,再跑 `tools/refresh_cards_map.py`。<br>卡还挂在看板上就一定会被抓 —— 没有别的开关 |
+| Actions 兜底(Metabase) | `fetch_metabase.py` 的 `SKIP_CARDS` 加一条 |
+
+🛑 那 5 张超时卡(399 / 386 / 442 / 447 / 385)**同时出现在 `SKIP_CARDS` 和 `cards_map.json` 里,
+这是对的,不是矛盾**:Actions 走 Metabase 抓不动它们所以跳过,主管线直连抓得动所以照抓。
 
 🛑 **删卡要走到 Metabase 为止。** 只从 `SECTIONS` 删掉,卡还挂在 Metabase 看板上
 ——打开 Metabase 的人照样看得到,而且显示的是停更的旧值,比没有更糟。
@@ -534,9 +559,9 @@ URL 格式错三种情况下都只打印并返回 0(已实测)。告警是辅助
 
 ## 八之四、这条管线现在跑在哪(2026-11-20 起)
 
-GitHub Actions **跑不了** —— 账号 billing 锁住,job 1 秒就被拒(原文
-「The job was not started because your account is locked due to a billing issue」),
-11-19 那四次定时全是空跑。改成跑在公司常开的那台机器上:
+2026-11-19 那四次定时全是空跑(账号 billing 锁住,job 1 秒就被拒),所以改成跑在公司常开的那台机器上。
+✅ **billing 那件已经修好了** —— 实测 11-24 起每一轮 Actions 都是 success,
+它现在是 22:20 的兜底(主机整天没跑成才接手,见下面的降级说明)。
 
 | | |
 |---|---|
@@ -555,6 +580,40 @@ GitHub Actions **跑不了** —— 账号 billing 锁住,job 1 秒就被拒(原
 且一定要 `--exclude .git/ --exclude site/ --exclude logs/`。
 
 🛑 **凭据不替用户传第二次。** 首次部署时 scp 过去就够了,之后不要再碰。
+
+### 🔴 2026-12-01:抓数改走直连数据库,不再经过 Metabase
+
+| | 换之前 | 换之后 |
+|---|---|---|
+| 抓数脚本 | `fetch_metabase.py`(HTTPS 调 Metabase) | **`fetch_sql.py`**(pymysql 直连生产库,只读) |
+| SQL 从哪来 | Metabase 上那份 | **本地 `soulmap_dashboard/Metabase/<卡名>.sql`** |
+| 一轮 | 30.7 分钟 · 3 轮重试 · 抓到 77/82 | **17.5 分钟 · 1 轮 · 抓到 84/84** |
+
+**为什么换** —— Metabase 前面的 nginx 有 60 秒硬超时,它是整条管线的天花板:
+
+- 5 张卡单张就要 **65~140 秒**,走 Metabase **永远跑不完**,长期靠沿用旧值撑着
+  (`付费漏斗分国家` 上次真正抓到是 11-26);
+- 4 并发会把本来 45 秒的卡拖过 60 秒 ⇒ 第 1 轮只抓到 56/82,要靠第 2、3 轮降并发重试,
+  **那两轮花掉 19 分钟,占整轮墙上时间的六成**;
+- 整轮 30.7 分钟已经贴着 `scheduled_refresh.sh` 40 分钟的上限,库稍慢一点就整轮不发布。
+
+数据库本身**没有**语句超时(实测 `max_execution_time=0`,全表扫 5 分钟不被杀)⇒ 不需要多轮重试。
+
+**数对不对** —— 同一段 SQL 两条路背靠背各跑一次,跑成的**逐字一致**(2026-12-01 实测 5 张)。
+🛑 直连的连接排序规则已显式设成 `utf8mb4_unicode_ci`,和 Metabase 一样。
+**不对齐的话隐式字符串比较会悄悄给出不同的数,而且不报错**(见 7.2)。
+
+**并发怎么定** —— 瓶颈是**数据库 I/O**,不是调度:同一批卡单独跑 8.3 分钟、5 并发 4.1 分钟,
+但和另一个任务抢库时直接从 19.3 分钟涨到 29.0 分钟。
+⇒ **6 并发已接近这个库的承受上限,再往上加只会让每张都变慢。** 要再快只能少扫数据(增量)。
+
+**退回去怎么退** —— 把 `scheduled_refresh.sh` 里那段换回
+`python3 fetch_metabase.py --out raw_metrics.json`。`fetch_metabase.py` 原样保留,没有删。
+
+🛑 **GitHub Actions 那条兜底仍然走 Metabase,是故意的** —— GitHub 的 runner 在公网,
+连不上公司内网的生产库。后果:它一旦真的接手,产出会**比主机少 5 张卡**
+(就是上面那 5 张;Actions 那边没有上一轮的 `raw_metrics.json`,连沿用旧值都用不上,会直接消失)。
+**看到 Actions 跑出来的页面少这 5 张,不是 bug,别去查。**
 
 常用命令(在主机上):
 
