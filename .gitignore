@@ -16,3 +16,4 @@ logs/tests*.log
 
 # fetch_changes 的连续失败计数,只在本机/主机各自计数,不同步
 .changes_fail_count
+data/cache/

@@ -1,0 +1,590 @@
+{
+ "免费额度线": {
+  "key": "paywall_free_quota_line",
+  "card_id": 403,
+  "sql": "免费额度线.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "播放与没出声": {
+  "key": "voice_playback_reasons",
+  "card_id": 416,
+  "sql": "播放与没出声.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "等待与漏回": {
+  "key": "voice_latency_miss",
+  "card_id": 415,
+  "sql": "等待与漏回.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "语音随机分桶对照": {
+  "key": "voice_arm_comparison",
+  "card_id": 414,
+  "sql": "语音随机分桶对照.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "被邀请人侧": {
+  "key": "invite_invitee_side",
+  "card_id": 412,
+  "sql": "被邀请人侧.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "各国新用户与聊天深度": {
+  "key": "snapshot_country_depth",
+  "card_id": 417,
+  "sql": "各国新用户与聊天深度.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "语音与文字使用占比": {
+  "key": "snapshot_voice_text_share",
+  "card_id": 418,
+  "sql": "语音与文字使用占比.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "兑换结果按来源": {
+  "key": "invite_redeem_by_source",
+  "card_id": 419,
+  "sql": "兑换结果按来源.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "30 条奖励发放": {
+  "key": "invite_bonus_30msg",
+  "card_id": 423,
+  "sql": "30 条奖励发放.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "角色表现榜": {
+  "key": "discover_character_leaderboard",
+  "card_id": 381,
+  "sql": "角色表现榜.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "角色类型 A/B 漏斗": {
+  "key": "chat_character_type_ab_funnel",
+  "card_id": 397,
+  "sql": "角色类型 A-B 漏斗.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "留存 D7": {
+  "key": "retention_d7",
+  "card_id": 327,
+  "sql": "留存 D7.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "留存 D3": {
+  "key": "retention_d3",
+  "card_id": 328,
+  "sql": "留存 D3.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "留存 D1(设备)": {
+  "key": "retention_d1",
+  "card_id": 325,
+  "sql": "留存 D1(设备).sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "有效留存 D1(账号)": {
+  "key": "retention_d1_effective",
+  "card_id": 374,
+  "sql": "有效留存 D1(账号).sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "版本覆盖率": {
+  "key": "growth_version_adoption",
+  "card_id": 375,
+  "sql": "版本覆盖率.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "新用户数": {
+  "key": "growth_new_user",
+  "card_id": 326,
+  "sql": "新用户数.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "日活跃用户数": {
+  "key": "growth_dau",
+  "card_id": 324,
+  "sql": "日活跃用户数.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "撞墙与撞墙之后": {
+  "key": "quota_wall_blocked_next",
+  "card_id": 424,
+  "sql": "撞墙与撞墙之后.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "付费漏斗": {
+  "key": "monetize_payment_funnel_daily",
+  "card_id": 395,
+  "sql": "付费漏斗.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "全链路付费漏斗分版本": {
+  "key": "monetize_full_funnel_by_version",
+  "card_id": 400,
+  "sql": "全链路付费漏斗分版本.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "角色 QCD 与回访": {
+  "key": "discover_character_qcd_and_retention",
+  "card_id": 387,
+  "sql": "角色 QCD 与回访.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "五道付费墙对比": {
+  "key": "paywall_triggers_side_by_side",
+  "card_id": 425,
+  "sql": "五道付费墙对比.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "Adjust 发送对账": {
+  "key": "attribution_adjust_recon",
+  "card_id": 427,
+  "sql": "Adjust 发送对账.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "回忆页使用情况": {
+  "key": "sp_memories_usage",
+  "card_id": 428,
+  "sql": "回忆页使用情况.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "0.99 首月到期逐人结果": {
+  "key": "intro_expiry_per_user",
+  "card_id": 429,
+  "sql": "0.99 首月到期逐人结果.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "每天新首付": {
+  "key": "revenue_first_time_payers",
+  "card_id": 430,
+  "sql": "每天新首付.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "每天续费": {
+  "key": "revenue_renewals",
+  "card_id": 431,
+  "sql": "每天续费.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "有效 D1 分来源": {
+  "key": "retention_d1_drop_diagnosis",
+  "card_id": 432,
+  "sql": "有效 D1 分来源.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "付款页成功率与真实失败": {
+  "key": "billing_sheet_success",
+  "card_id": 433,
+  "sql": "付款页成功率与真实失败.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "退订时点分讲话前后": {
+  "key": "churn_before_after_speaking",
+  "card_id": 436,
+  "sql": "退订时点分讲话前后.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "分市场实收价": {
+  "key": "price_by_market",
+  "card_id": 438,
+  "sql": "分市场实收价.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "沉默提醒按档位与角色类型": {
+  "key": "silence_nudge_by_tier",
+  "card_id": 439,
+  "sql": "沉默提醒按档位与角色类型.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "印度软墙转化": {
+  "key": "india_soft_wall",
+  "card_id": 440,
+  "sql": "印度软墙转化.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "退订与挽回链路": {
+  "key": "churn_winback",
+  "card_id": 441,
+  "sql": "退订与挽回链路.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "新用户首日行为交叉": {
+  "key": "activation_first_day_crosstab",
+  "card_id": 442,
+  "sql": "新用户首日行为交叉.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "渠道启动成功率": {
+  "key": "channel_start_success",
+  "card_id": 443,
+  "sql": "渠道启动成功率.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "能量系统瀑布表": {
+  "key": "energy_waterfall",
+  "card_id": 444,
+  "sql": "能量系统瀑布表.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "四种模式入口三层": {
+  "key": "power_modes_entry_funnel",
+  "card_id": 447,
+  "sql": "四种模式入口三层.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "For You 里社区角色占比": {
+  "key": "foryou_community_share",
+  "card_id": 448,
+  "sql": "For You 里社区角色占比.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "对话质量每日告警": {
+  "key": "chat_quality_daily_alerts",
+  "card_id": 449,
+  "sql": "对话质量每日告警.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "语言错配": {
+  "key": "chat_quality_lang_mismatch",
+  "card_id": 450,
+  "sql": "语言错配.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "每天发放能量(按来源)": {
+  "key": "energy_daily_grants",
+  "card_id": 452,
+  "sql": "每天发放能量(按来源).sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "免费语音体验": {
+  "key": "energy_free_voice_trial",
+  "card_id": 454,
+  "sql": "免费语音体验.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "每天能量进出": {
+  "key": "energy_daily_in_out",
+  "card_id": 451,
+  "sql": "每天能量进出.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "广告注册到撞墙": {
+  "key": "ad_register_to_paywall",
+  "card_id": 455,
+  "sql": "广告注册到撞墙.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "老订阅迁移": {
+  "key": "energy_legacy_migration",
+  "card_id": 456,
+  "sql": "老订阅迁移.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "每天付费": {
+  "key": "revenue_daily_by_type",
+  "card_id": 457,
+  "sql": "每天付费.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "能量档位推进": {
+  "key": "energy_ladder_progression",
+  "card_id": 458,
+  "sql": "能量档位推进.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "能量实验两臂对照": {
+  "key": "energy_arm_comparison",
+  "card_id": 459,
+  "sql": "能量实验两臂对照.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "能量钱包现状": {
+  "key": "energy_wallet_snapshot",
+  "card_id": 460,
+  "sql": "能量钱包现状.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "老不限量订阅": {
+  "key": "legacy_unlimited_status",
+  "card_id": 461,
+  "sql": "老不限量订阅.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "复购与月卡": {
+  "key": "energy_repeat_and_monthly",
+  "card_id": 462,
+  "sql": "复购与月卡.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "广告来源覆盖率": {
+  "key": "attribution_ad_source_coverage",
+  "card_id": 463,
+  "sql": "广告来源覆盖率.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "广告用户落地角色": {
+  "key": "acceptance_ad_host_landing",
+  "card_id": 464,
+  "sql": "广告用户落地角色.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "Super Power 扣费验收": {
+  "key": "acceptance_power_charges",
+  "card_id": 465,
+  "sql": "Super Power 扣费验收.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "新链路漏斗与防刷": {
+  "key": "invite_funnel_guards",
+  "card_id": 466,
+  "sql": "新链路漏斗与防刷.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "推送发送与送达": {
+  "key": "retention_push_delivery",
+  "card_id": 379,
+  "sql": "推送发送与送达.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "付费漏斗分国家": {
+  "key": "monetize_payment_funnel_by_country",
+  "card_id": 399,
+  "sql": "付费漏斗分国家.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "发现页搜索使用与质量": {
+  "key": "discover_search_usage",
+  "card_id": 393,
+  "sql": "发现页搜索使用与质量.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "各能力数据可读性": {
+  "key": "capability_funnel_by_capability",
+  "card_id": 392,
+  "sql": "各能力数据可读性.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "能力链路日度健康": {
+  "key": "capability_funnel_daily_health",
+  "card_id": 388,
+  "sql": "能力链路日度健康.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "装机日素材漏斗": {
+  "key": "growth_meta_daily_qcd_by_creative",
+  "card_id": 386,
+  "sql": "装机日素材漏斗.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "素材汇总漏斗": {
+  "key": "growth_meta_funnel_by_creative",
+  "card_id": 385,
+  "sql": "素材汇总漏斗.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "每日角色 CTR": {
+  "key": "discover_character_daily_ctr",
+  "card_id": 382,
+  "sql": "每日角色 CTR.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "推送权限与注册": {
+  "key": "retention_push_funnel",
+  "card_id": 378,
+  "sql": "推送权限与注册.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "角色覆盖": {
+  "key": "discover_character_coverage",
+  "card_id": 377,
+  "sql": "角色覆盖.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "广告组首日对照": {
+  "key": "growth_adgroup_d0_comparison",
+  "card_id": 376,
+  "sql": "广告组首日对照.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "新用户投入率": {
+  "key": "chat_engaged_new_user_rate",
+  "card_id": 373,
+  "sql": "新用户投入率.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "护栏漏斗分版本": {
+  "key": "activation_guardrail_funnel",
+  "card_id": 369,
+  "sql": "护栏漏斗分版本.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "激活漏斗分广告组": {
+  "key": "activation_funnel_by_adgroup",
+  "card_id": 368,
+  "sql": "激活漏斗分广告组.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "点击位次分布": {
+  "key": "discover_click_position_distribution",
+  "card_id": 363,
+  "sql": "点击位次分布.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "当天人均消息数": {
+  "key": "chat_daily_msgs_per_user",
+  "card_id": 349,
+  "sql": "当天人均消息数.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "对话时长": {
+  "key": "chat_session_duration",
+  "card_id": 351,
+  "sql": "对话时长.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "结账链路(服务端)": {
+  "key": "checkout_chain_server",
+  "card_id": 477,
+  "sql": "结账链路(服务端).sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "结账档位对比": {
+  "key": "checkout_by_tier",
+  "card_id": 478,
+  "sql": "结账档位对比.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "A 类角色首字延迟与对话深度": {
+  "key": "host_a_latency_and_depth",
+  "card_id": 482,
+  "sql": "A 类角色首字延迟与对话深度.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "A 类角色对话深度按用户": {
+  "key": "host_a_depth_per_user",
+  "card_id": 483,
+  "sql": "A 类角色对话深度按用户.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "语音生成与扣费比": {
+  "key": "energy_voice_per_charge",
+  "card_id": 473,
+  "sql": "语音生成与扣费比.sql",
+  "dashboard": 25,
+  "file_ok": true
+ },
+ "产品逐日毛利": {
+  "key": "energy_company_margin",
+  "card_id": 475,
+  "sql": "产品逐日毛利.sql",
+  "dashboard": 25,
+  "file_ok": true
+ },
+ "大客户与取消": {
+  "key": "energy_top_spenders",
+  "card_id": 476,
+  "sql": "大客户与取消.sql",
+  "dashboard": 25,
+  "file_ok": true
+ },
+ "分条数段的每条毛利": {
+  "key": "energy_margin_band",
+  "card_id": 479,
+  "sql": "分条数段的每条毛利.sql",
+  "dashboard": 25,
+  "file_ok": true
+ },
+ "分国家每能量到手": {
+  "key": "energy_per_energy_country",
+  "card_id": 480,
+  "sql": "分国家每能量到手.sql",
+  "dashboard": 25,
+  "file_ok": true
+ },
+ "起始能量两臂对照": {
+  "key": "energy_start_arm",
+  "card_id": 481,
+  "sql": "起始能量两臂对照.sql",
+  "dashboard": 25,
+  "file_ok": true
+ }
+}

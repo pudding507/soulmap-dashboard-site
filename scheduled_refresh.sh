@@ -97,11 +97,29 @@ fi
 # 变更登记表(页头的改动日志和读数切点)。拉不到不致命:changes.json 会沿用上一次
 python3 fetch_changes.py >> "$LOG" 2>&1 || log "⚠️ 拉 Lark 变更失败,沿用上一次的 changes.json"
 
-# macOS 没有 timeout 命令,用 perl 的 alarm。一次抓数封顶 40 分钟
-fetch(){ perl -e 'alarm shift; exec @ARGV' 2400 python3 fetch_metabase.py --out raw_metrics.json >> "$LOG" 2>&1; }
-log "开始抓数"
+# ╔════════════════════════════════════════════════════════════════════════╗
+# ║ 🔴 2026-12-01:抓数从 Metabase 换成直连数据库(fetch_sql.py)            ║
+# ╚════════════════════════════════════════════════════════════════════════╝
+#   【为什么换】Metabase 前面的 nginx 有 60 秒硬超时,是整条管线的天花板:
+#     · 5 张卡单张就要 65~140 秒,**永远跑不完**,长期靠沿用旧值撑着;
+#     · 4 并发会把本来 45 秒的卡拖过 60 秒 ⇒ 第 1 轮只抓到 56/82,
+#       要靠第 2、3 轮降并发重试,那两轮花掉 19 分钟,占整轮墙上时间的六成;
+#     · 整轮 30.7 分钟,已经贴着本脚本 40 分钟的上限 —— 库稍微慢一点就整轮不发布。
+#   【换了之后】数据库本身没有语句超时(实测 max_execution_time=0,全表扫 5 分钟不被杀)
+#     ⇒ 不需要多轮重试,一轮跑完。实测 84 张全部成功、0 失败、19.3 分钟。
+#   【数对不对】同一段 SQL 两条路背靠背各跑一次,跑成的逐字一致(2026-12-01 实测 5 张)。
+#     直连的连接排序规则已显式设成和 Metabase 一样的 utf8mb4_unicode_ci,
+#     不对齐的话隐式字符串比较会悄悄给出不同的数且不报错。
+#   【SQL 从哪来】本地 soulmap_dashboard/Metabase/<卡名>.sql,不再从 Metabase 读。
+#     🛑 所以改卡之后要 push_card.py --push 同步到 Metabase,**否则页面和 Metabase 会分叉**。
+#     🛑 加卡 / 改卡名之后要跑 tools/refresh_cards_map.py 重新生成 cards_map.json。
+#   【退回去怎么退】把下面这段换回 `python3 fetch_metabase.py --out raw_metrics.json`。
+#     fetch_metabase.py 原样保留,没有删。
+fetch(){ perl -e 'alarm shift; exec @ARGV' 2400 python3 fetch_sql.py --workers 6 \
+           --raw raw_metrics.json >> "$LOG" 2>&1; }
+log "开始抓数(直连)"
 if ! fetch; then log "抓数出错或超过 40 分钟,不发布"; python3 log_run.py >> "$LOG" 2>&1
-  alert "抓数失败,这一轮没发布" "抓数出错或超过 40 分钟上限。线上保留上一版。\n日志尾部:\n$(tail -6 \"$LOG\")"
+  alert "抓数失败,这一轮没发布" "直连抓数出错或超过 40 分钟上限。线上保留上一版。\n日志尾部:\n$(tail -6 \"$LOG\")"
   exit 1; fi
 
 # 这一轮抓了多久、哪几张慢、哪几张没抓到 → logs/runs.jsonl
