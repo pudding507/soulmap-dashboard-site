@@ -8,11 +8,104 @@
 抓数映射(`soulmap-upload/fetch_metabase.py` 的 `KEY_OVERRIDE`)+
 卡名映射(`soulmap-upload/cards_map.json`,由 `tools/refresh_cards_map.py` 生成)。
 
+**怎么用这份文件**:按顺序读是一条完整的流程 ——
+管线长什么样(一)→ 动手前要登记和核对什么(二、三)→ 怎么写卡(四~六)→
+怎么写 SQL(七~九)→ 改完怎么推、怎么验(十、十一)→ 跑起来之后看哪儿(十二~十四)。
+急着改一张卡的话,最少要看 **二、三、十一** 三节。
+
+| | |
+|---|---|
+| 一、这条管线现在怎么跑 | 抓数走哪条路、跑在哪台机器上、怎么退回去 |
+| 二、一张卡要在四个地方登记 | 🛑 漏一处卡就静默消失 |
+| 三、动手之前:先对产品玩法和 changelog | 口径过时比报错更危险 |
+| 四、展示形式:表格还是图形 | 为什么比率不画折线 |
+| 五、卡名、列名、note | 三者规矩各不相同,note 最严 |
+| 六、列格式(`fmt`) | 🛑 百分比量纲,本项目最贵的坑 |
+| 七、SQL 的硬规矩 | 命名、变更注释、先跑通 |
+| 八、性能:慢卡怎么救 | 先缩小人群再聚合;沿用旧值机制 |
+| 九、踩过的陷阱 | 排序规则、别名、人群过滤、分子 <10… |
+| 十、改完怎么推回 Metabase | `push_card.py` 六步 |
+| 十一、改完怎么验 | 测试 → 语法 → 实跑 → note → 渲染 |
+| 十二、跑完之后:每轮的运行日志 | `log_run.py` 怎么查 |
+| 十三、跑挂了会怎样 | 哪些拦截、哪些只告警、七处 Lark 推送 |
+| 十四、页头那张榜的门槛怎么改 | `config/movers.json` |
+| 十五、两条和对外有关的 | 措辞克制、不写大白话标题 |
+
 ---
 
-## 一、一张卡要在四个地方登记,漏一处就静默消失
+## 一、这条管线现在怎么跑
 
-> 🔴 **2026-12-01 起是四处,不是三处。** 抓数改走直连数据库(见八之四),
+2026-11-19 那四次定时全是空跑(账号 billing 锁住,job 1 秒就被拒),所以改成跑在公司常开的那台机器上。
+✅ **billing 那件已经修好了** —— 实测 11-24 起每一轮 Actions 都是 success,
+它现在是 22:20 的兜底(主机整天没跑成才接手,见下面的降级说明)。
+
+| | |
+|---|---|
+| 机器 | 公司常开的那台 mac(macOS 15.8.1 · Python 3.9.6),和 cityplx、invader 两套看板同机。🛑 **地址和账号不写在这里** —— 本仓库是公开的,见本地 `CLAUDE.md` |
+| 目录 | `~/DataGripProjects/soulmap-upload` |
+| 定时 | launchd `com.soulmap.dashboard.refresh`,新加坡 12:20 / 14:20 / 17:20 / 21:20(和原 Actions 一致) |
+| 脚本 | `scheduled_refresh.sh`,装 / 重载用 `tools/install_primary.sh` |
+| 凭据 | `~/.soulmap_env`、`~/.lark_env`(600),**不进仓库、不随代码同步** |
+| 推送 | GitHub deploy key `~/.ssh/id_ed25519_soulmap`,只对这一个仓库有写权限 |
+| 部署 | push 到 GitHub → Cloudflare Pages 监听仓库自动部署,链接不变 |
+
+🛑 **代码更新走 `git pull`,不要 rsync。** 2026-11-20 踩过:rsync 带上了 `.git/`,
+把主机那次跑完的 dashboard 提交整个盖掉(产物还在工作区,提交记录没了,
+推上去的变成本机的提交)。`scheduled_refresh.sh` 每轮开头就会 pull,
+要立刻生效就在主机上手动 pull。首次部署之外,rsync 只在必须时用,
+且一定要 `--exclude .git/ --exclude site/ --exclude logs/`。
+
+🛑 **凭据不替用户传第二次。** 首次部署时 scp 过去就够了,之后不要再碰。
+
+### 🔴 2026-12-01:抓数改走直连数据库,不再经过 Metabase
+
+| | 换之前 | 换之后 |
+|---|---|---|
+| 抓数脚本 | `fetch_metabase.py`(HTTPS 调 Metabase) | **`fetch_sql.py`**(pymysql 直连生产库,只读) |
+| SQL 从哪来 | Metabase 上那份 | **本地 `soulmap_dashboard/Metabase/<卡名>.sql`** |
+| 一轮 | 30.7 分钟 · 3 轮重试 · 抓到 77/82 | **17.5 分钟 · 1 轮 · 抓到 84/84** |
+
+**为什么换** —— Metabase 前面的 nginx 有 60 秒硬超时,它是整条管线的天花板:
+
+- 5 张卡单张就要 **65~140 秒**,走 Metabase **永远跑不完**,长期靠沿用旧值撑着
+  (`付费漏斗分国家` 上次真正抓到是 11-26);
+- 4 并发会把本来 45 秒的卡拖过 60 秒 ⇒ 第 1 轮只抓到 56/82,要靠第 2、3 轮降并发重试,
+  **那两轮花掉 19 分钟,占整轮墙上时间的六成**;
+- 整轮 30.7 分钟已经贴着 `scheduled_refresh.sh` 40 分钟的上限,库稍慢一点就整轮不发布。
+
+数据库本身**没有**语句超时(实测 `max_execution_time=0`,全表扫 5 分钟不被杀)⇒ 不需要多轮重试。
+
+**数对不对** —— 同一段 SQL 两条路背靠背各跑一次,跑成的**逐字一致**(2026-12-01 实测 5 张)。
+🛑 直连的连接排序规则已显式设成 `utf8mb4_unicode_ci`,和 Metabase 一样。
+**不对齐的话隐式字符串比较会悄悄给出不同的数,而且不报错**(见 9.2)。
+
+**并发怎么定** —— 瓶颈是**数据库 I/O**,不是调度:同一批卡单独跑 8.3 分钟、5 并发 4.1 分钟,
+但和另一个任务抢库时直接从 19.3 分钟涨到 29.0 分钟。
+⇒ **6 并发已接近这个库的承受上限,再往上加只会让每张都变慢。** 要再快只能少扫数据(增量)。
+
+**退回去怎么退** —— 把 `scheduled_refresh.sh` 里那段换回
+`python3 fetch_metabase.py --out raw_metrics.json`。`fetch_metabase.py` 原样保留,没有删。
+
+🛑 **GitHub Actions 那条兜底仍然走 Metabase,是故意的** —— GitHub 的 runner 在公网,
+连不上公司内网的生产库。后果:它一旦真的接手,产出会**比主机少 5 张卡**
+(就是上面那 5 张;Actions 那边没有上一轮的 `raw_metrics.json`,连沿用旧值都用不上,会直接消失)。
+**看到 Actions 跑出来的页面少这 5 张,不是 bug,别去查。**
+
+常用命令(在主机上):
+
+```bash
+cd ~/DataGripProjects/soulmap-upload
+bash scheduled_refresh.sh          # 手动跑一轮
+tail -40 logs/refresh.log          # 看这一轮发生了什么
+python3 log_run.py --show 7        # 最近 7 轮抓了多少、多久
+launchctl list | grep soulmap      # 定时任务还在不在
+```
+
+---
+
+## 二、一张卡要在四个地方登记,漏一处就静默消失
+
+> 🔴 **2026-12-01 起是四处,不是三处。** 抓数改走直连数据库(见第一节),
 > 多了一处 `cards_map.json`,而且 SQL 的权威来源从 Metabase 变成了本地文件。
 
 | 顺序 | 在哪 | 登记什么 | 漏了会怎样 |
@@ -61,12 +154,14 @@
 
 ---
 
-## 二、改卡之前先对产品玩法和 changelog
+---
+
+## 三、动手之前:先对产品玩法和 changelog
 
 **看板的数对不对,一半取决于 SQL,另一半取决于「这段时间产品是什么样」。**
 产品规则变了而卡没跟着改,卡不会报错,它会继续算出一个口径已经过时的数。
 
-### 2.1 动手前要查的三处
+### 3.1 动手前要查的三处
 
 | 查什么 | 在哪 | 查出什么就要动手 |
 |---|---|---|
@@ -81,7 +176,7 @@
 任何按「撞墙人数」「聊到 N 条」切的卡,跨这几天比都是在比两套规则,
 而 SQL 本身一个字都不用改就能继续跑。
 
-### 2.2 发现新切点,写 Lark 一处就够(2026-11-19 起)
+### 3.2 发现新切点,写 Lark 一处就够(2026-11-19 起)
 
 登记在 Lark「change log soulmap+invader+city」表(三个项目共用,**项目列要选 SoulMap**):
 
@@ -112,7 +207,7 @@
 两处并存必定有一处是旧的,而读数的人分不出哪处新。那份只保留 2026-11-16 及以前的历史切点。
 页面只显示最近 14 天,要看更早的直接翻 Lark 表。
 
-### 2.3 反过来:看板查出的产品事实要回写
+### 3.3 反过来:看板查出的产品事实要回写
 
 建卡过程中经常会查出产品玩法里没写、或者写错的事实。
 **查出来就回写 `_产品玩法.md` 或 `_口径与陷阱.md`**,不要只留在 SQL 注释里 ——
@@ -124,7 +219,9 @@
 
 ---
 
-## 三、展示形式:表格还是图形
+---
+
+## 四、展示形式:表格还是图形
 
 现在 91 张卡的分布是 **table 67 · line 10 · long_dim 8 · funnel 4 · rate 2** ——
 **表格是默认选择,不是偷懒。**
@@ -144,7 +241,7 @@
 看板 24 的每张卡在卡头都写了「展示形式:表格」,就是这个理由;
 画成折线等于把这层保护拆掉。
 
-⇒ **要看比率就用表格,并且把分子分母也列出来**(见 7.5「分子 < 10」那条)。
+⇒ **要看比率就用表格,并且把分子分母也列出来**(见 9.5「分子 < 10」那条)。
 
 ### 什么时候加 `bar`
 
@@ -154,9 +251,11 @@
 
 ---
 
-## 四、卡名、列名、note 三者的写法各不相同
+---
 
-### 4.1 卡名
+## 五、卡名、列名、note 三者的写法各不相同
+
+### 5.1 卡名
 
 **Metabase 卡名 = SQL 文件名 = Lark 表的 `table` 列 = 看板显示的中文名**,四处一致(2026-11-19 统一)。
 Metabase 上不要再用 `Growth_DAU`、`现状_xxx` 这类前缀式旧名。
@@ -179,17 +278,17 @@ SQL 归档的文件名 = Metabase 卡名,**不加 `_v2` / `_提案` 这类后缀
 已有的那张(`Engage / Depth / Return per Host`)归档时换成了 `-`,文件名和卡名因此对不上;
 新建卡时用 `·` 或 `-` 代替,别再制造这种例外。
 
-### 4.2 列名:`中文 English`(空格连接,不要间隔号)
+### 5.2 列名:`中文 English`(空格连接,不要间隔号)
 
 例:`国家 Country` · `新用户 New Users` · `装机设备 Installs`。
 
 **百分比列写成 `中文 %`**,例:`正常启动率 %` · `建号率 %` · `≥10句 %`。
-理由见第五节 —— 百分比的单位靠列名承载,不靠格式化器。
+理由见第六节 —— 百分比的单位靠列名承载,不靠格式化器。
 
 🛑 **加新列要跟着这个格式**,不要写成 `人均净额(封顶$50)Net/User` 这种中英夹括号的,
 也不要只写英文或只写中文。金额列统一 `中文 Takehome $`,把 `$` 放在最后。
 
-### 4.3 note:上页面的那句话,规矩最严
+### 5.3 note:上页面的那句话,规矩最严
 
 四条,2026-11-12 按这个标准全量重写过 74 条(平均 293 字压到 147 字):
 
@@ -209,7 +308,9 @@ SQL 归档的文件名 = Metabase 卡名,**不加 `_v2` / `_提案` 这类后缀
 
 ---
 
-## 五、列格式(`fmt`)选哪个 —— 这里有本项目最贵的一个坑
+---
+
+## 六、列格式(`fmt`)选哪个 —— 本项目最贵的一个坑
 
 现用分布:**int 345 · text 183 · d1 100 · pct1 33 · pct0 9**。
 
@@ -246,28 +347,180 @@ SQL 归档的文件名 = Metabase 卡名,**不加 `_v2` / `_提案` 这类后缀
 
 ---
 
-## 六、SQL 的硬规矩
+---
 
-### 6.1 命名
+## 七、SQL 的硬规矩
+
+### 7.1 命名
 
 - **不许简写。** CTE 和列名要完整清晰:`experiment_users` 不是 `eu`,
   `takehome_usd_per_energy` 不是 `tpe`。全项目统一。
 - 日期列**输出真 DATE 类型**:`STR_TO_DATE(...) AS date`,
   **不要 `DATE_FORMAT`** —— 那会丢年份,而且把格式决定权从 Metabase 手里拿走。
 
-### 6.2 每次改都在头部加一条带日期的注释
+### 7.2 每次改都在头部加一条带日期的注释
 
 格式:**日期 + 改了什么 + 为什么 + 影响**。
 本地 `.sql` 文件是这些卡**唯一的变更历史**(Metabase 自己不留),不写就彻底丢了。
 
-### 6.3 交之前自己先跑通
+### 7.3 交之前自己先跑通
 
 - 先在本地 `pymysql` 跑(脚本放 scratchpad)
-- **再在 Metabase 上实跑一次** —— 两边环境不一样,见 7.1 和 7.2,本地过了不代表 Metabase 过
+- **再在 Metabase 上实跑一次** —— 两边环境不一样,见 9.1 和 9.2,本地过了不代表 Metabase 过
 
 ---
 
-## 六之二、改卡 SQL 的流程(2026-11-19 起不用再手工复制粘贴)
+---
+
+## 八、性能:慢卡怎么救
+
+> 🔴 **2026-12-01 起,60 秒不再是主管线的天花板。** 抓数改走直连数据库之后,
+> 数据库本身没有语句超时(`max_execution_time=0`,实测全表扫 5 分钟不被杀),
+> 一张卡跑 140 秒也能跑完。**60 秒那道墙只剩 GitHub Actions 兜底那条路上还有**(见第一节)。
+> 下面的优化技巧仍然全部有效 —— **换了路不等于不用优化**:
+> 实测瓶颈是数据库 I/O,一张慢卡每轮还是实打实地压库,6 并发已接近这个库的上限。
+
+**换之前的状况(留作背景)**:超过 60 秒的卡每轮都会 504,然后被「沿用旧值」机制捞上来,
+**页面上显示的是几天前的数,角上有个小 stale 标记,很容易被当成当天的数读。**
+最久的一张(`付费漏斗分国家`)从 11-26 到 12-01 一直是旧值。
+
+### 最有效的一招:先缩小人群,再聚合
+
+不要「对全库聚合完再 LEFT JOIN 过滤」,要「先 INNER JOIN 目标人群再聚合」。
+两种写法语义相同(没聊过的人在 CTE 里本来就没有行),但实测:
+
+| 写法 | Metabase 耗时 |
+|---|---|
+| 全库聚合 + LEFT JOIN | **42.5 秒** |
+| CTE 里先 INNER JOIN 人群 | **13.8 秒** |
+
+另两条:窗口函数(`ROW_NUMBER`)参与排序的行数要先压下来;
+跨多天的明细卡用滚动窗口(14 天 / 30 天),不要「实验全程」——
+那个窗口会随时间变长,今天 10 秒的卡六周后就超时了。
+
+### 沿用旧值机制(`_carry`)
+
+- 抓失败 → 用上一次的卡,角标 stale,记的是**数据真正的日期**,沿用链上不刷新
+- 超过 `STALE_MAX_DAYS = 14` 天 → 让这张卡消失
+- **上次就渲染失败的卡不沿用** —— 否则错误信息会一路传下去(实测挂过两天)
+
+---
+
+---
+
+## 九、踩过的陷阱
+
+### 9.1 🔴 Metabase 的默认库是 `di`,表名必须带 `soul_map.` 前缀
+
+本地 `pymysql` 连上去指定了 database,`FROM user` 能跑;
+Metabase 那条连接的默认库是 `di`,同一句报 **`Table 'di.user' doesn't exist`**。
+
+⇒ **所有表名写全**:`soul_map.user` · `soul_map.soulmap_chat_history` · `host.firebase_event`。
+
+### 9.2 🔴 排序规则:实验分组表和其它表不一样
+
+| 列 | 排序规则 |
+|---|---|
+| `experiment_assignment_v1.analytics_user_key` | **`utf8mb4_0900_ai_ci`** |
+| 能量 / 聊天 / 成本 / 订单各表的 `user_id` | `utf8mb4_unicode_ci` |
+
+直接 join 报 `Illegal mix of collations`。写法:
+
+```sql
+-- 匹配分组表:把 user.id 转成 0900,让分组表那边用得上主键索引
+ON assignment.analytics_user_key = CAST(u.id AS CHAR) COLLATE utf8mb4_0900_ai_ci
+-- 匹配其它表:转成 unicode
+CAST(u.id AS CHAR) COLLATE utf8mb4_unicode_ci AS user_key
+```
+
+🛑 **不要给 `analytics_user_key` 本身加 `COLLATE`** —— 列上套函数后主键
+`(analytics_user_key, experiment_id)` 失效。
+🛑 `subscription_event_log.user_id` 是 **`int`**,和它 join 用 `u.id` 原值,不要用上面两个 key。
+
+### 9.3 🔴 别名不能和表里已有的列重名
+
+`soulmap_cost_call` 自己有一个 `kind` 列。SQL 里写
+`CASE WHEN ... END AS kind ... GROUP BY activity_date, kind`,
+**MySQL 的 GROUP BY 优先认表列而不是别名**,分组整个错掉,而且不报错。
+
+⇒ 别名撞上表列名时,**GROUP BY 里写完整表达式**,或者换个别名(`voice_kind`)。
+
+### 9.4 🔴 人群必须先过滤干净
+
+两样必排:
+
+1. **CityPLX** —— VivoCity 游戏的角色对话也走 SoulMap,每个玩家一个 guest 账号,
+   `user.app_source = 'city'`。近 14 天 2,659 个,全在 SG、几乎不消耗能量、零付费。
+   过滤写 `AND (u.app_source IS NULL OR u.app_source = '')`,app 用户这个字段是空的。
+   **实测不排的话首购率从 3.69% 被稀释成 1.95%** —— 一倍的差,而且看不出异常。
+2. **沙盒 / 测试号** —— 服务端表用 `environment = 'PRODUCTION'`;
+   能量流水和埋点表**没有这一列**,只能靠测试号名单。
+
+🛑 按 host 排 CityPLX 会把真实 app 用户一起删掉,**只能按 user 排**。
+
+### 9.5 🔴 分子 < 10 标「读不出」,但 0 不是读不出
+
+```sql
+CASE
+    WHEN previous_count IS NULL OR previous_count = 0 THEN NULL
+    -- 0 是确定的事实(一条都没有),照常给 0.0%;只有 1~9 这种小分子才不给率
+    WHEN step_count BETWEEN 1 AND 9 THEN NULL
+    ELSE ROUND(100.0 * step_count / previous_count, 1)
+END AS pct_of_previous
+```
+
+🛑 **写成 `< 10` 会把「一条都没有」也标成读不出**,那是错的 ——
+「同机器绑定 0 条」「撤销 0 条」是确定的结论,不是样本不足。
+
+**同时输出一列 `分子 / 分母`**(文本列),让读者自己看分母。比率列单独存在是不够的。
+
+### 9.6 🔴 窗口起点要看数据什么时候开始记
+
+- `soulmap_cost_call` 的五个组件里,`chat_llm` 从 11-04 14:17 记,
+  其余四项(`chat_regen` / `voice_call` / `voice_message` / `host_create`)
+  **11-06 12:28~13:56 才开始** ⇒ **任何跨 11-06 的成本窗口,起点一律取 11-06**。
+- 邀请点击从 **11-16 18:18** 起才可信(之前落地页 404,一次没记下)。
+- 老 Plus 用户 **11-13 17:33** 才转能量,之前无限畅聊不扣费
+  ⇒ 任何「扣费次数」做分母的比值,**跨这一点前后不可比**。
+
+⇒ 新建卡之前先查一次这张表 / 这个字段**第一条记录是什么时候**,别默认它一直都有。
+
+### 9.7 一条用户消息在成本表里是多行
+
+- `chat_llm`:一条消息背后约 3.8 次调用(回复、记忆、理解各一次),
+  同一条消息共享同一组 `(session_id, turn)` ⇒ **算条数要
+  `GROUP BY user_id, host_id, session_id, turn`,不是 `COUNT(*)`**。
+- `voice_message`:**两行** —— `kind='llm'`(写文案)+ `kind='tts'`(合成语音)。
+  算「生成了几次语音」只能数 `kind='tts'`,**数 `COUNT(*)` 正好虚高一倍**。
+  `voice_call` 同理,另一半是 `kind='stt'`。
+
+### 9.8 其它查过才知道的列名 / 语义
+
+| 以为是 | 实际是 |
+|---|---|
+| `soulmap_chat_history.created_at` | **`add_on`** |
+| `sys_config` 的 `key` / `value` | **`config_key`** / **`config_value`** |
+| `soulmap_invite_binding.same_ip` | **同国家**,不是同 IP(代码里叫 `sameGeo`)。真同 IP 在 `user_ip_log` |
+| `user` 注册时间 `created_at` | **`create_time`** |
+| `soulmap_energy_order.price_micros` / `store_country` | **全是空的**,算不了钱和国家 |
+
+🛑 **写 SQL 前核实真实表名列名,不要凭印象写。**
+
+### 9.9 `firebase_event` 要单次扫描
+
+它在 **`host` 库**(不是 `soul_map`),1,000 万行以上。
+
+- `event_date` 是 **`YYYYMMDD` 字符串**,拿 `%Y-%m-%d` 去比较**恒为真**,等于没过滤
+- JSON 列叫 **`params`**
+- `uid` = 账号,`user_pseudo_id` = 设备,**两者不是一回事**
+- 必须带 `event_name IN (...)` 才用得上 `idx_event_name_date` 索引;
+  **一次扫描 + 条件聚合**,不要几个 CTE 各扫一遍
+
+---
+
+---
+
+## 十、改完怎么推回 Metabase
 
 本地 `soulmap_dashboard/Metabase/<卡名>.sql` 和 Metabase 线上以前靠人工同步,
 改完忘了贴、或者贴错一张,线上跑的是哪一版就没人知道了。现在有 `push_card.py`:
@@ -315,174 +568,43 @@ python3 push_card.py --push "卡名" --yes  # 本地 → 线上
 - **`COUNT(*)` 给整数、`SUM(条件)` 给 decimal**,数值一样但类型不同,
   比对时要归一化,别被它骗成「结果变了」
 
-## 七、踩过的陷阱
+---
 
-### 7.1 🔴 Metabase 的默认库是 `di`,表名必须带 `soul_map.` 前缀
+## 十一、改完怎么验
 
-本地 `pymysql` 连上去指定了 database,`FROM user` 能跑;
-Metabase 那条连接的默认库是 `di`,同一句报 **`Table 'di.user' doesn't exist`**。
+0. **先跑测试**(2026-11-19 起):`python3 -m unittest discover -s tests`,39 条,不到 0.1 秒。
+   不连库不连 Metabase,CI 里在抓数**之前**跑一次、抓完数**再跑一次**
+   (量纲那条要有 `raw_metrics.json` 才验得了)。
 
-⇒ **所有表名写全**:`soul_map.user` · `soul_map.soulmap_chat_history` · `host.firebase_event`。
+   | 文件 | 验什么 |
+   |---|---|
+   | `tests/test_config.py` | 卡 id 不重复 · 每张卡都在 `KEY_OVERRIDE` 里登记 · `fmt` 合法 · 百分比量纲 · note 不含 Markdown · 卡名能拆中英 · 列名没有尾空格 |
+   | `tests/test_movers.py` | Movers 的五条口径 + 「有分母 ≠ 是百分比」 |
+   | `tests/test_i18n.py` | 卡名 / 列名 / note 的拆分 · 手工表不能有重复 key · changelog 常量保持空 |
 
-### 7.2 🔴 排序规则:实验分组表和其它表不一样
+   🛑 **测试报出来的不一定是代码错,也可能是测试写严了。** 先看真数据再判:
+   11-19 这轮就有三条规则是我写严的(`fallback_pct` 0.01% 是真的那么小、
+   `组 Arm` 这类混排列名是现有设计),误报比漏报更伤 —— 没人看的测试等于没有。
 
-| 列 | 排序规则 |
-|---|---|
-| `experiment_assignment_v1.analytics_user_key` | **`utf8mb4_0900_ai_ci`** |
-| 能量 / 聊天 / 成本 / 订单各表的 `user_id` | `utf8mb4_unicode_ci` |
 
-直接 join 报 `Illegal mix of collations`。写法:
 
-```sql
--- 匹配分组表:把 user.id 转成 0900,让分组表那边用得上主键索引
-ON assignment.analytics_user_key = CAST(u.id AS CHAR) COLLATE utf8mb4_0900_ai_ci
--- 匹配其它表:转成 unicode
-CAST(u.id AS CHAR) COLLATE utf8mb4_unicode_ci AS user_key
-```
-
-🛑 **不要给 `analytics_user_key` 本身加 `COLLATE`** —— 列上套函数后主键
-`(analytics_user_key, experiment_id)` 失效。
-🛑 `subscription_event_log.user_id` 是 **`int`**,和它 join 用 `u.id` 原值,不要用上面两个 key。
-
-### 7.3 🔴 别名不能和表里已有的列重名
-
-`soulmap_cost_call` 自己有一个 `kind` 列。SQL 里写
-`CASE WHEN ... END AS kind ... GROUP BY activity_date, kind`,
-**MySQL 的 GROUP BY 优先认表列而不是别名**,分组整个错掉,而且不报错。
-
-⇒ 别名撞上表列名时,**GROUP BY 里写完整表达式**,或者换个别名(`voice_kind`)。
-
-### 7.4 🔴 人群必须先过滤干净
-
-两样必排:
-
-1. **CityPLX** —— VivoCity 游戏的角色对话也走 SoulMap,每个玩家一个 guest 账号,
-   `user.app_source = 'city'`。近 14 天 2,659 个,全在 SG、几乎不消耗能量、零付费。
-   过滤写 `AND (u.app_source IS NULL OR u.app_source = '')`,app 用户这个字段是空的。
-   **实测不排的话首购率从 3.69% 被稀释成 1.95%** —— 一倍的差,而且看不出异常。
-2. **沙盒 / 测试号** —— 服务端表用 `environment = 'PRODUCTION'`;
-   能量流水和埋点表**没有这一列**,只能靠测试号名单。
-
-🛑 按 host 排 CityPLX 会把真实 app 用户一起删掉,**只能按 user 排**。
-
-### 7.5 🔴 分子 < 10 标「读不出」,但 0 不是读不出
-
-```sql
-CASE
-    WHEN previous_count IS NULL OR previous_count = 0 THEN NULL
-    -- 0 是确定的事实(一条都没有),照常给 0.0%;只有 1~9 这种小分子才不给率
-    WHEN step_count BETWEEN 1 AND 9 THEN NULL
-    ELSE ROUND(100.0 * step_count / previous_count, 1)
-END AS pct_of_previous
-```
-
-🛑 **写成 `< 10` 会把「一条都没有」也标成读不出**,那是错的 ——
-「同机器绑定 0 条」「撤销 0 条」是确定的结论,不是样本不足。
-
-**同时输出一列 `分子 / 分母`**(文本列),让读者自己看分母。比率列单独存在是不够的。
-
-### 7.6 🔴 窗口起点要看数据什么时候开始记
-
-- `soulmap_cost_call` 的五个组件里,`chat_llm` 从 11-04 14:17 记,
-  其余四项(`chat_regen` / `voice_call` / `voice_message` / `host_create`)
-  **11-06 12:28~13:56 才开始** ⇒ **任何跨 11-06 的成本窗口,起点一律取 11-06**。
-- 邀请点击从 **11-16 18:18** 起才可信(之前落地页 404,一次没记下)。
-- 老 Plus 用户 **11-13 17:33** 才转能量,之前无限畅聊不扣费
-  ⇒ 任何「扣费次数」做分母的比值,**跨这一点前后不可比**。
-
-⇒ 新建卡之前先查一次这张表 / 这个字段**第一条记录是什么时候**,别默认它一直都有。
-
-### 7.7 一条用户消息在成本表里是多行
-
-- `chat_llm`:一条消息背后约 3.8 次调用(回复、记忆、理解各一次),
-  同一条消息共享同一组 `(session_id, turn)` ⇒ **算条数要
-  `GROUP BY user_id, host_id, session_id, turn`,不是 `COUNT(*)`**。
-- `voice_message`:**两行** —— `kind='llm'`(写文案)+ `kind='tts'`(合成语音)。
-  算「生成了几次语音」只能数 `kind='tts'`,**数 `COUNT(*)` 正好虚高一倍**。
-  `voice_call` 同理,另一半是 `kind='stt'`。
-
-### 7.8 其它查过才知道的列名 / 语义
-
-| 以为是 | 实际是 |
-|---|---|
-| `soulmap_chat_history.created_at` | **`add_on`** |
-| `sys_config` 的 `key` / `value` | **`config_key`** / **`config_value`** |
-| `soulmap_invite_binding.same_ip` | **同国家**,不是同 IP(代码里叫 `sameGeo`)。真同 IP 在 `user_ip_log` |
-| `user` 注册时间 `created_at` | **`create_time`** |
-| `soulmap_energy_order.price_micros` / `store_country` | **全是空的**,算不了钱和国家 |
-
-🛑 **写 SQL 前核实真实表名列名,不要凭印象写。**
-
-### 7.9 `firebase_event` 要单次扫描
-
-它在 **`host` 库**(不是 `soul_map`),1,000 万行以上。
-
-- `event_date` 是 **`YYYYMMDD` 字符串**,拿 `%Y-%m-%d` 去比较**恒为真**,等于没过滤
-- JSON 列叫 **`params`**
-- `uid` = 账号,`user_pseudo_id` = 设备,**两者不是一回事**
-- 必须带 `event_name IN (...)` 才用得上 `idx_event_name_date` 索引;
-  **一次扫描 + 条件聚合**,不要几个 CTE 各扫一遍
+0. **动手之前**(容易漏的一步):产品玩法、台账切点总表、本周 changelog 都对过(第三节)。
+   有新切点的话,**已登进 Lark 变更表**(第 3.2 节;本地台账不再写)
+1. **语法**:`python3 -W error::SyntaxWarning -c "import ast; ..."` 扫一遍
+   🛑 必须带 `-W error::SyntaxWarning` —— 卡片定义列表两条元组之间漏了逗号时,
+   Python 读成 `(元组)(元组)` 去调用,报的是 `TypeError` 不是 `SyntaxError`,
+   普通 `ast.parse` 拦不住
+2. **SQL 在 Metabase 上实跑**一次,记下耗时(接近 60 秒的要先优化)
+3. **note 扫一遍**:没有 emoji、没有 `**`、没有反引号、150 字上下
+4. **本地渲染一次**,确认卡出现在预期的区、列数对、百分比列没有显示成 750%
+5. **不要提交用旧 `raw_metrics.json` 渲出来的 `site/index.html`** ——
+   那会把十几张卡写成「沿用旧值」推到线上。只提交代码,让 Actions 自己生成页面
 
 ---
 
-## 八、性能:Metabase 60 秒超时
-
-超过 60 秒的卡每轮都会 504,然后被「沿用旧值」机制捞上来,
-**页面上显示的是几天前的数,角上有个小 stale 标记,很容易被当成当天的数读。**
-
-### 最有效的一招:先缩小人群,再聚合
-
-不要「对全库聚合完再 LEFT JOIN 过滤」,要「先 INNER JOIN 目标人群再聚合」。
-两种写法语义相同(没聊过的人在 CTE 里本来就没有行),但实测:
-
-| 写法 | Metabase 耗时 |
-|---|---|
-| 全库聚合 + LEFT JOIN | **42.5 秒** |
-| CTE 里先 INNER JOIN 人群 | **13.8 秒** |
-
-另两条:窗口函数(`ROW_NUMBER`)参与排序的行数要先压下来;
-跨多天的明细卡用滚动窗口(14 天 / 30 天),不要「实验全程」——
-那个窗口会随时间变长,今天 10 秒的卡六周后就超时了。
-
-### 沿用旧值机制(`_carry`)
-
-- 抓失败 → 用上一次的卡,角标 stale,记的是**数据真正的日期**,沿用链上不刷新
-- 超过 `STALE_MAX_DAYS = 14` 天 → 让这张卡消失
-- **上次就渲染失败的卡不沿用** —— 否则错误信息会一路传下去(实测挂过两天)
-
 ---
 
-## 八之二、页头那张榜的门槛怎么改(2026-11-19 起)
-
-门槛和压制规则在 **`config/movers.json`**,改完下一轮渲染就生效,不用动代码。
-文件缺了或写坏了会回退到 `render_dashboard.py` 里的默认值,渲染不中断。
-
-| 键 | 默认 | 管什么 |
-|---|---|---|
-| `top` | 5 | 榜上放几行 |
-| `min_numerator` | 30 | 分子两天都要到这个数 |
-| `skip_kind` | table / funnel | 一行一个实体 / 一行一级的卡不进榜 |
-| `skip_agg` | avg / median | 没有分子,门槛落不到实处 |
-| `only_complete_days` | true | 只比已过完的整天 |
-| `suppress.max_per_cutover` | 2 | 同一个切点最多占几行。设 0 关掉 |
-| `suppress.repeat_days` | 3 | 同一张卡连续上榜几天后让位。设 0 关掉 |
-
-压制有两条必须守住的规矩:
-
-🛑 **压制 = 让位给下一名,不是少显示一行。** 榜上始终 `top` 行,
-否则「变化最大的 5 个数」会变成 3 个,读的人不知道少了什么。
-
-🛑 **没有替补时就补回来。** 所有候选都跨同一个切点的时候(2026-11-19 就是这样),
-按规则压完只剩 2 行 —— 这时把压掉的按顺序补回来凑满,榜底说明「今天没有别的指标够门槛」。
-补回的顺序是 `same_cutover` 优先、`repeat` 最后,否则连上三天的那张卡又回榜上,压制白做。
-
-🛑 **被压制的要列出来。** 榜底写清是谁、为什么。悄悄藏起来比霸榜更糟。
-
-连续上榜的计数记在 `anomaly_history.json`(随仓库提交,只留最近 30 天),
-按**有记录的日期**往回数 —— 哪天没跑不该把连续计数打断。
-**只有 `--history` 那一轮才写**,本地试渲染不要加这个参数。
-
-## 八之三、每轮跑完什么样,查 logs/runs.jsonl
+## 十二、跑完之后:每轮的运行日志
 
 一行一轮,抓完数就记(`log_run.py`,workflow 里 `if: always()`,抓数部分失败也记)。
 记的是:时刻 · 抓到几张 / 问了几张 · 缺几张 · 总耗时 · 各轮耗时 · 每张卡的耗时 · 第几轮才抓到。
@@ -503,7 +625,9 @@ python3 log_run.py --trend "卡名"     # 某张卡的耗时变化,带柱状图
 🛑 **这个脚本出错不能把流水线带下去。** 抓数已经跑完了,就因为记日志失败而不发布看板,
 是本末倒置 —— 读不了 / JSON 坏了一律打一行警告、返回 0。
 
-## 八之五、失败了会怎样(2026-11-20 起)
+---
+
+## 十三、跑挂了会怎样:拦不拦截、推不推告警
 
 🔴 **一句话:测试红了不拦截,照常发布只告警;真跑不下去的才停,但都会推 Lark。**
 
@@ -557,107 +681,41 @@ URL 格式错三种情况下都只打印并返回 0(已实测)。告警是辅助
 
 ---
 
-## 八之四、这条管线现在跑在哪(2026-11-20 起)
+---
 
-2026-11-19 那四次定时全是空跑(账号 billing 锁住,job 1 秒就被拒),所以改成跑在公司常开的那台机器上。
-✅ **billing 那件已经修好了** —— 实测 11-24 起每一轮 Actions 都是 success,
-它现在是 22:20 的兜底(主机整天没跑成才接手,见下面的降级说明)。
+## 十四、页头那张榜的门槛怎么改
 
-| | |
-|---|---|
-| 机器 | 公司常开的那台 mac(macOS 15.8.1 · Python 3.9.6),和 cityplx、invader 两套看板同机。🛑 **地址和账号不写在这里** —— 本仓库是公开的,见本地 `CLAUDE.md` |
-| 目录 | `~/DataGripProjects/soulmap-upload` |
-| 定时 | launchd `com.soulmap.dashboard.refresh`,新加坡 12:20 / 14:20 / 17:20 / 21:20(和原 Actions 一致) |
-| 脚本 | `scheduled_refresh.sh`,装 / 重载用 `tools/install_primary.sh` |
-| 凭据 | `~/.soulmap_env`、`~/.lark_env`(600),**不进仓库、不随代码同步** |
-| 推送 | GitHub deploy key `~/.ssh/id_ed25519_soulmap`,只对这一个仓库有写权限 |
-| 部署 | push 到 GitHub → Cloudflare Pages 监听仓库自动部署,链接不变 |
+门槛和压制规则在 **`config/movers.json`**,改完下一轮渲染就生效,不用动代码。
+文件缺了或写坏了会回退到 `render_dashboard.py` 里的默认值,渲染不中断。
 
-🛑 **代码更新走 `git pull`,不要 rsync。** 2026-11-20 踩过:rsync 带上了 `.git/`,
-把主机那次跑完的 dashboard 提交整个盖掉(产物还在工作区,提交记录没了,
-推上去的变成本机的提交)。`scheduled_refresh.sh` 每轮开头就会 pull,
-要立刻生效就在主机上手动 pull。首次部署之外,rsync 只在必须时用,
-且一定要 `--exclude .git/ --exclude site/ --exclude logs/`。
-
-🛑 **凭据不替用户传第二次。** 首次部署时 scp 过去就够了,之后不要再碰。
-
-### 🔴 2026-12-01:抓数改走直连数据库,不再经过 Metabase
-
-| | 换之前 | 换之后 |
+| 键 | 默认 | 管什么 |
 |---|---|---|
-| 抓数脚本 | `fetch_metabase.py`(HTTPS 调 Metabase) | **`fetch_sql.py`**(pymysql 直连生产库,只读) |
-| SQL 从哪来 | Metabase 上那份 | **本地 `soulmap_dashboard/Metabase/<卡名>.sql`** |
-| 一轮 | 30.7 分钟 · 3 轮重试 · 抓到 77/82 | **17.5 分钟 · 1 轮 · 抓到 84/84** |
+| `top` | 5 | 榜上放几行 |
+| `min_numerator` | 30 | 分子两天都要到这个数 |
+| `skip_kind` | table / funnel | 一行一个实体 / 一行一级的卡不进榜 |
+| `skip_agg` | avg / median | 没有分子,门槛落不到实处 |
+| `only_complete_days` | true | 只比已过完的整天 |
+| `suppress.max_per_cutover` | 2 | 同一个切点最多占几行。设 0 关掉 |
+| `suppress.repeat_days` | 3 | 同一张卡连续上榜几天后让位。设 0 关掉 |
 
-**为什么换** —— Metabase 前面的 nginx 有 60 秒硬超时,它是整条管线的天花板:
+压制有两条必须守住的规矩:
 
-- 5 张卡单张就要 **65~140 秒**,走 Metabase **永远跑不完**,长期靠沿用旧值撑着
-  (`付费漏斗分国家` 上次真正抓到是 11-26);
-- 4 并发会把本来 45 秒的卡拖过 60 秒 ⇒ 第 1 轮只抓到 56/82,要靠第 2、3 轮降并发重试,
-  **那两轮花掉 19 分钟,占整轮墙上时间的六成**;
-- 整轮 30.7 分钟已经贴着 `scheduled_refresh.sh` 40 分钟的上限,库稍慢一点就整轮不发布。
+🛑 **压制 = 让位给下一名,不是少显示一行。** 榜上始终 `top` 行,
+否则「变化最大的 5 个数」会变成 3 个,读的人不知道少了什么。
 
-数据库本身**没有**语句超时(实测 `max_execution_time=0`,全表扫 5 分钟不被杀)⇒ 不需要多轮重试。
+🛑 **没有替补时就补回来。** 所有候选都跨同一个切点的时候(2026-11-19 就是这样),
+按规则压完只剩 2 行 —— 这时把压掉的按顺序补回来凑满,榜底说明「今天没有别的指标够门槛」。
+补回的顺序是 `same_cutover` 优先、`repeat` 最后,否则连上三天的那张卡又回榜上,压制白做。
 
-**数对不对** —— 同一段 SQL 两条路背靠背各跑一次,跑成的**逐字一致**(2026-12-01 实测 5 张)。
-🛑 直连的连接排序规则已显式设成 `utf8mb4_unicode_ci`,和 Metabase 一样。
-**不对齐的话隐式字符串比较会悄悄给出不同的数,而且不报错**(见 7.2)。
+🛑 **被压制的要列出来。** 榜底写清是谁、为什么。悄悄藏起来比霸榜更糟。
 
-**并发怎么定** —— 瓶颈是**数据库 I/O**,不是调度:同一批卡单独跑 8.3 分钟、5 并发 4.1 分钟,
-但和另一个任务抢库时直接从 19.3 分钟涨到 29.0 分钟。
-⇒ **6 并发已接近这个库的承受上限,再往上加只会让每张都变慢。** 要再快只能少扫数据(增量)。
-
-**退回去怎么退** —— 把 `scheduled_refresh.sh` 里那段换回
-`python3 fetch_metabase.py --out raw_metrics.json`。`fetch_metabase.py` 原样保留,没有删。
-
-🛑 **GitHub Actions 那条兜底仍然走 Metabase,是故意的** —— GitHub 的 runner 在公网,
-连不上公司内网的生产库。后果:它一旦真的接手,产出会**比主机少 5 张卡**
-(就是上面那 5 张;Actions 那边没有上一轮的 `raw_metrics.json`,连沿用旧值都用不上,会直接消失)。
-**看到 Actions 跑出来的页面少这 5 张,不是 bug,别去查。**
-
-常用命令(在主机上):
-
-```bash
-cd ~/DataGripProjects/soulmap-upload
-bash scheduled_refresh.sh          # 手动跑一轮
-tail -40 logs/refresh.log          # 看这一轮发生了什么
-python3 log_run.py --show 7        # 最近 7 轮抓了多少、多久
-launchctl list | grep soulmap      # 定时任务还在不在
-```
-
-## 九、改完怎么验
-
-0. **先跑测试**(2026-11-19 起):`python3 -m unittest discover -s tests`,39 条,不到 0.1 秒。
-   不连库不连 Metabase,CI 里在抓数**之前**跑一次、抓完数**再跑一次**
-   (量纲那条要有 `raw_metrics.json` 才验得了)。
-
-   | 文件 | 验什么 |
-   |---|---|
-   | `tests/test_config.py` | 卡 id 不重复 · 每张卡都在 `KEY_OVERRIDE` 里登记 · `fmt` 合法 · 百分比量纲 · note 不含 Markdown · 卡名能拆中英 · 列名没有尾空格 |
-   | `tests/test_movers.py` | Movers 的五条口径 + 「有分母 ≠ 是百分比」 |
-   | `tests/test_i18n.py` | 卡名 / 列名 / note 的拆分 · 手工表不能有重复 key · changelog 常量保持空 |
-
-   🛑 **测试报出来的不一定是代码错,也可能是测试写严了。** 先看真数据再判:
-   11-19 这轮就有三条规则是我写严的(`fallback_pct` 0.01% 是真的那么小、
-   `组 Arm` 这类混排列名是现有设计),误报比漏报更伤 —— 没人看的测试等于没有。
-
-
-
-0. **动手之前**(容易漏的一步):产品玩法、台账切点总表、本周 changelog 都对过(第二节)。
-   有新切点的话,**已登进 Lark 变更表**(第 2.2 节;本地台账不再写)
-1. **语法**:`python3 -W error::SyntaxWarning -c "import ast; ..."` 扫一遍
-   🛑 必须带 `-W error::SyntaxWarning` —— 卡片定义列表两条元组之间漏了逗号时,
-   Python 读成 `(元组)(元组)` 去调用,报的是 `TypeError` 不是 `SyntaxError`,
-   普通 `ast.parse` 拦不住
-2. **SQL 在 Metabase 上实跑**一次,记下耗时(接近 60 秒的要先优化)
-3. **note 扫一遍**:没有 emoji、没有 `**`、没有反引号、150 字上下
-4. **本地渲染一次**,确认卡出现在预期的区、列数对、百分比列没有显示成 750%
-5. **不要提交用旧 `raw_metrics.json` 渲出来的 `site/index.html`** ——
-   那会把十几张卡写成「沿用旧值」推到线上。只提交代码,让 Actions 自己生成页面
+连续上榜的计数记在 `anomaly_history.json`(随仓库提交,只留最近 30 天),
+按**有记录的日期**往回数 —— 哪天没跑不该把连续计数打断。
+**只有 `--history` 那一轮才写**,本地试渲染不要加这个参数。
 
 ---
 
-## 十、两条和对外有关的
+## 十五、两条和对外有关的
 
 - **措辞克制。** 老板和老板的 AI 会看,而且可能断章取义。
   异常 / 疑似测试 / 排除这类话尽量不写,只留中性口径。

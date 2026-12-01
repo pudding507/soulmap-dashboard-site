@@ -5,7 +5,7 @@
 fetch_sql.py 运行时不碰 Metabase,靠这个文件认卡。
 🛑 **加了新卡、改了卡名、或者卡挂上/摘下看板之后,必须重跑这个脚本**,
    否则 fetch_sql.py 要么找不到卡,要么用旧 key 写进 raw_metrics —— 两种都不报错,
-   只是页面上那张卡悄悄空掉(和 DASHBOARD_RULES 第一节说的是同一类坑)。
+   只是页面上那张卡悄悄空掉(和 DASHBOARD_RULES 第二节说的是同一类坑)。
 
 用法:  source ~/.soulmap_env && python3 tools/refresh_cards_map.py
 """
@@ -24,7 +24,7 @@ def main():
         _, cards = fm.get_dashboard_cards(tok, did)
         for c in cards:
             name = c["card_name"]
-            f = name.replace("/", "-")      # 卡名里的 / 归档成文件时换成 -(见 DASHBOARD_RULES 4.1)
+            f = name.replace("/", "-")      # 卡名里的 / 归档成文件时换成 -(见 DASHBOARD_RULES 5.1)
             mp[name] = {"key": fm.safe_metric_id(name, c["card_id"]),
                         "card_id": c["card_id"], "sql": f + ".sql",
                         "dashboard": did, "file_ok": (SQL_DIR / (f + ".sql")).exists()}

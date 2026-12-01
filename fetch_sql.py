@@ -57,7 +57,7 @@ def connect():
                          # 🔴 必须和 Metabase 的连接排序规则一致(实测它是 utf8mb4_unicode_ci,
                          #    本机默认是 utf8mb4_0900_ai_ci)。不对齐的话,任何隐式字符串比较
                          #    都可能和现在页面上的数不一样 —— 而且不报错,只是数字悄悄变了。
-                         #    见 DASHBOARD_RULES 7.2。
+                         #    见 DASHBOARD_RULES 9.2。
                          collation="utf8mb4_unicode_ci",
                          cursorclass=__import__("pymysql").cursors.DictCursor,
                          connect_timeout=20, read_timeout=1800, write_timeout=60)
