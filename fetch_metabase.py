@@ -185,6 +185,8 @@ KEY_OVERRIDE = {
     393: "discover_search_usage",         # 搜索使用与结果质量
     395: "monetize_payment_funnel_daily", # 付费漏斗
     397: "chat_character_type_ab_funnel", # 角色类型 A/B 漏斗
+    482: "host_a_latency_and_depth",       # 2026-12-01 新建;A 类首字延迟 + 对话深度(按对话)
+    483: "host_a_depth_per_user",          # 2026-12-01 新建;A 类对话深度(按用户)
     399: "monetize_payment_funnel_by_country",# 付费漏斗分国家
     400: "monetize_full_funnel_by_version",# 全链路付费漏斗分版本
     # 2026-11-18 新建:Metabase 看板 **25**(能量定价实验)。这十张**不进主看板** ——

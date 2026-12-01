@@ -754,6 +754,18 @@ SECTIONS = [
        #   逐日比率因此比整段高(B 类 msg20 逐日 0.50 vs 整段 0.364),**两者不可对比**。
        dict(top=60, cols=[("date","日期 Date","text"), ("group_name","分组 Group","text"), ("entered_users","进过聊天页 Entered","int"), ("replied_users","回复 Replied","int"), ("replied_rate","回复率","pct1"), ("msg6_users","累计≥6句","int"), ("msg6_rate","6句率","pct1"), ("msg20_users","累计≥20句","int"), ("msg20_rate","20句率","pct1"), ("ever_subscribed_users","曾开过订阅 Ever Subscribed","int"),
                   ("paid_users","付费 Paid","int")], bar=["entered_users","msg20_rate"], note='一行是一天里的一组。A 是真实类、B 是幻想类,按当天进过哪类角色的聊天页分组,同一天里每台设备只进一组。三个比率列的分母是当天进来的设备,分子是这些人的终身累计状态,所以它读作今天来的人里有多少已经聊到那么多句,不是今天发了那么多句,也因此逐日比率会比整段高,两者不能对比。跨天不要把进过聊天页那一列相加,同一台设备每天来都算一次。试用和付费是靠进过哪类聊天页反推的,合计小于付费漏斗卡是预期不是漏数。｜ A = realistic, B = fictional; rates use today as denominator but lifetime state as numerator.')),
+   ("host_a_latency_and_depth", "A 类角色首字延迟与对话深度 · Type A Latency and Depth", "table",
+       # 2026-12-01 建卡(需求方 Hannah)。
+       # 🔴 2026-11-27 17:07~17:41 之间 A 类首字延迟有切点(release_id 换版),跨它不可比:
+       #   11-20 p50 12.35s / 超10秒 91% → 11-30 p50 2.42s / 超10秒 3%。
+       #   同期 B 类一直是 2.1~2.6 秒,一天都没慢过 ⇒ 只有 A 类这条链路慢过。
+       # 🛑 和「角色类型 A/B 漏斗」不可比:那张是账号级全历史累计,这张是对话级 24 小时窗口。
+       dict(top=31, cols=[("date","日期 Date","text"), ("window_mature","满24小时 Mature","text"), ("host_replies","回复数 Replies","int"), ("first_token_p50_seconds","首字中位 p50 秒","d2"), ("first_token_p90_seconds","首字九十分位 p90 秒","d2"), ("first_token_over_10s_pct","首字超10秒 %","d1"), ("new_conversations","新开对话 New Convs","int"), ("conversations_ge_1_msg","≥1句 对话","int"), ("conversations_ge_1_msg_pct","≥1句 %","d1"), ("conversations_ge_5_msg","≥5句 对话","int"), ("conversations_ge_5_msg_pct","≥5句 %","d1"), ("conversations_ge_10_msg","≥10句 对话","int"), ("conversations_ge_10_msg_pct","≥10句 %","d1"), ("conversations_ge_15_msg","≥15句 对话","int"), ("conversations_ge_15_msg_pct","≥15句 %","d1"), ("conversations_ge_20_msg","≥20句 对话","int"), ("conversations_ge_20_msg_pct","≥20句 %","d1"), ("conversations_ge_25_msg","≥25句 对话","int"), ("conversations_ge_30_msg","≥30句 对话","int"), ("conversations_ge_40_msg","≥40句 对话","int")], bar=["new_conversations","first_token_p50_seconds"],
+            note='一行是一天。这张卡有两个分母,前面几列看的是当天 A 类角色发出的文字回复条数,后面几列看的是当天新开的对话数,一段对话等于一个用户配一个 A 类角色,不要跨着两组相除。满24小时那列写否的行,24 小时窗口还没走完,深度各档只是下限。最后三档每天只有个位数,所以只给条数不给比率。 ｜ Two denominators: replies for latency, conversations started for depth. Rows marked No are still inside the 24 hour window.')),
+   ("host_a_depth_per_user", "A 类对话深度按用户 · Type A Depth per User", "table",
+       # 2026-12-01 建卡(需求方 Hannah)。和上一张是同一需求的两个视角,一起读。
+       dict(top=31, cols=[("date","日期 Date","text"), ("window_mature","满24小时 Mature","text"), ("new_users","首次接触用户 New Users","int"), ("avg_a_hosts_24h","平均A角色数 Avg A Hosts","d2"), ("users_ge_1_msg","≥1句 人数","int"), ("users_ge_1_msg_pct","≥1句 %","d1"), ("users_ge_5_msg","≥5句 人数","int"), ("users_ge_5_msg_pct","≥5句 %","d1"), ("users_ge_10_msg","≥10句 人数","int"), ("users_ge_10_msg_pct","≥10句 %","d1"), ("users_ge_15_msg","≥15句 人数","int"), ("users_ge_15_msg_pct","≥15句 %","d1"), ("users_ge_20_msg","≥20句 人数","int"), ("users_ge_20_msg_pct","≥20句 %","d1"), ("users_ge_25_msg","≥25句 人数","int"), ("users_ge_30_msg","≥30句 人数","int"), ("users_ge_40_msg","≥40句 人数","int")], bar=["new_users","users_ge_5_msg_pct"],
+            note='一行是一天。分母是当天第一次接触任何 A 类角色的用户,分子是从那一刻起 24 小时内这个人对所有 A 类角色合计发的条数,所以各档比率会比按对话那张高,那是口径差不是矛盾。平均A角色数可以小于 1,看了开场白一句没回的人算 0 个。满24小时写否的行还没走完,最后三档只给人数。 ｜ One row per day; denominator is users who first met a Type A host that day.')),
    # —— 参与广度 · Engagement breadth ——
    ("chat_engaged_new_user_rate", "新用户投入率 · Engaged New-User Rate", "rate",
        dict(rate=("engaged_new_users","new_users"),
