@@ -62,17 +62,17 @@
   "dashboard": 24,
   "file_ok": true
  },
- "角色表现榜": {
-  "key": "discover_character_leaderboard",
-  "card_id": 381,
-  "sql": "角色表现榜.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
  "角色类型 A/B 漏斗": {
   "key": "chat_character_type_ab_funnel",
   "card_id": 397,
   "sql": "角色类型 A-B 漏斗.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "角色表现榜": {
+  "key": "discover_character_leaderboard",
+  "card_id": 381,
+  "sql": "角色表现榜.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -209,17 +209,17 @@
   "dashboard": 24,
   "file_ok": true
  },
- "分市场实收价": {
-  "key": "price_by_market",
-  "card_id": 438,
-  "sql": "分市场实收价.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
  "沉默提醒按档位与角色类型": {
   "key": "silence_nudge_by_tier",
   "card_id": 439,
   "sql": "沉默提醒按档位与角色类型.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "分市场实收价": {
+  "key": "price_by_market",
+  "card_id": 438,
+  "sql": "分市场实收价.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -286,10 +286,10 @@
   "dashboard": 24,
   "file_ok": true
  },
- "每天发放能量(按来源)": {
-  "key": "energy_daily_grants",
-  "card_id": 452,
-  "sql": "每天发放能量(按来源).sql",
+ "每天能量进出": {
+  "key": "energy_daily_in_out",
+  "card_id": 451,
+  "sql": "每天能量进出.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -300,10 +300,10 @@
   "dashboard": 24,
   "file_ok": true
  },
- "每天能量进出": {
-  "key": "energy_daily_in_out",
-  "card_id": 451,
-  "sql": "每天能量进出.sql",
+ "每天发放能量(按来源)": {
+  "key": "energy_daily_grants",
+  "card_id": 452,
+  "sql": "每天发放能量(按来源).sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -384,10 +384,10 @@
   "dashboard": 24,
   "file_ok": true
  },
- "推送发送与送达": {
-  "key": "retention_push_delivery",
-  "card_id": 379,
-  "sql": "推送发送与送达.sql",
+ "推送权限与注册": {
+  "key": "retention_push_funnel",
+  "card_id": 378,
+  "sql": "推送权限与注册.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -440,10 +440,10 @@
   "dashboard": 24,
   "file_ok": true
  },
- "推送权限与注册": {
-  "key": "retention_push_funnel",
-  "card_id": 378,
-  "sql": "推送权限与注册.sql",
+ "推送发送与送达": {
+  "key": "retention_push_delivery",
+  "card_id": 379,
+  "sql": "推送发送与送达.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -521,13 +521,6 @@
   "key": "host_a_latency_and_depth",
   "card_id": 482,
   "sql": "A 类角色首字延迟与对话深度.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
- "A 类角色对话深度按用户": {
-  "key": "host_a_depth_per_user",
-  "card_id": 483,
-  "sql": "A 类角色对话深度按用户.sql",
   "dashboard": 24,
   "file_ok": true
  },
