@@ -92,8 +92,8 @@
    "discover_click_position_distribution"
   ],
   "2026-12-02": [
-   "retention_d1_effective",
    "discover_character_daily_ctr",
+   "retention_d1_effective",
    "growth_new_user",
    "growth_version_adoption",
    "growth_dau"
