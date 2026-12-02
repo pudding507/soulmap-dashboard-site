@@ -756,26 +756,31 @@ SECTIONS = [
        dict(top=60, cols=[("date","日期 Date","text"), ("group_name","分组 Group","text"), ("entered_users","进过聊天页 Entered","int"), ("replied_users","回复 Replied","int"), ("replied_rate","回复率","pct1"), ("msg6_users","累计≥6句","int"), ("msg6_rate","6句率","pct1"), ("msg20_users","累计≥20句","int"), ("msg20_rate","20句率","pct1"), ("ever_subscribed_users","曾开过订阅 Ever Subscribed","int"),
                   ("paid_users","付费 Paid","int")], bar=["entered_users","msg20_rate"], note='一行是一天里的一组。A 是真实类、B 是幻想类,按当天进过哪类角色的聊天页分组,同一天里每台设备只进一组。三个比率列的分母是当天进来的设备,分子是这些人的终身累计状态,所以它读作今天来的人里有多少已经聊到那么多句,不是今天发了那么多句,也因此逐日比率会比整段高,两者不能对比。跨天不要把进过聊天页那一列相加,同一台设备每天来都算一次。试用和付费是靠进过哪类聊天页反推的,合计小于付费漏斗卡是预期不是漏数。｜ A = realistic, B = fictional; rates use today as denominator but lifetime state as numerator.')),
    ("host_a_latency_and_depth", "A 类角色首字延迟与对话深度 · Type A Latency and Depth", "table",
-       # 2026-12-01 建卡(需求方 Hannah);2026-12-02 整卡换口径,与「角色类型 A/B 漏斗」对齐。
-       # 🔴 取数结构逐字照搬那张卡的 entry / message_stat / device_group,**改那张要同步改这张**。
-       #   同时刻实跑对照:A 类两组 进过聊天页/回复/≥6句/≥20句 四个数逐行逐列完全一致。
-       # 🛑 分子是**全历史累计**消息数,只增不减 ⇒ **历史行会随时间往上走**
-       #   (11-30 的 ≥6句:12-01 跑是 22,12-02 再跑是 24)。不要拿旧截图对数。
-       # 🛑 两半时效差一天:深度那半走埋点(T+1)、延迟那半走服务端(实时)
-       #   ⇒ 最后一天会「延迟有数、分母偏低」,那一行的比率不可读。
+       # 2026-12-01 建卡(需求方 Hannah);2026-12-02 改服务端口径(需求文档 v3,当天第三版)。
+       # 🔴 **数据实时**,不再受埋点 T+1 的影响 —— 这正是换掉埋点那版的理由。
+       # 🛑 和「角色类型 A/B 漏斗」**不再分毫不差**:两边判「进过聊天页」的源不同
+       #   (漏斗用埋点 chat_entry_shown,本卡用服务端 screen_view)。多数格子差 0~3 台,
+       #   但 11-30 的 A_仅真实 差 17%(漏斗 35 / 本卡 29),同日 AB 反而多 2 台
+       #   ⇒ 形态像设备被分到了另一组,不是随机误差。拿两张卡对数前先看这个。
+       # 🛑 深度各档是**终身累计**,历史行会随时间往上走;只有首字延迟两列是当天的。
+       # 🛑 付费那两列和漏斗的「付费 Paid」口径不同,**不要对数**。
        dict(top=62, cols=[("date","日期 Date","text"), ("group_name","分组 Group","text"),
-                  ("host_replies","A类回复条数 A-Host Replies","int"),
+                  ("host_replies","回复数 Replies","int"),
                   ("first_token_p50_seconds","首字中位 TTFT p50 s","d2"),
-                  ("first_token_p90_seconds","首字九十分位 TTFT p90 s","d2"),
-                  ("first_token_over_10s_pct","首字超10秒 %","d1"),
                   ("entered_users","进过聊天页 Entered","int"),
-                  ("replied_users","回复 Replied","int"),
-                  ("replied_rate","回复率","pct1"),
-                  ("msg6_users","累计≥6句","int"),  ("msg6_rate","6句率","pct1"),
-                  ("msg10_users","累计≥10句","int"),("msg10_rate","10句率","pct1"),
-                  ("msg20_users","累计≥20句","int"),("msg20_rate","20句率","pct1")],
+                  ("avg_a_hosts","平均A角色数 Avg A Hosts","d2"),
+                  ("ge1_users","累计≥1句","int"),  ("ge1_rate","1句率","pct1"),
+                  ("ge5_users","累计≥5句","int"),  ("ge5_rate","5句率","pct1"),
+                  ("ge10_users","累计≥10句","int"),("ge10_rate","10句率","pct1"),
+                  ("ge15_users","累计≥15句","int"),("ge15_rate","15句率","pct1"),
+                  ("ge20_users","累计≥20句","int"),("ge20_rate","20句率","pct1"),
+                  ("ge25_users","累计≥25句","int"),
+                  ("ge30_users","累计≥30句","int"),
+                  ("ge40_users","累计≥40句","int"),
+                  ("wall_users","撞付费墙","int"), ("wall_rate","撞墙率","pct1"),
+                  ("paid_users","付费 Paid","int"),("paid_rate","付费率","pct1")],
             bar=["entered_users","first_token_p50_seconds"],
-            note='一天两行,只看进过 A 类聊天页的设备,A_仅真实是当天只进过 A 类的,AB_两类都进过是两类都进过的,要和角色类型 A/B 漏斗的 A 类总量对就把两组相加。深度各档的分子是这个人全历史累计发过多少条,不限角色,所以读作今天来的人里有多少是已经聊到那么多句的,不是今天聊了多少。正因为是累计,同一天的数过几天再看会变大。延迟那几列走服务端是实时的,深度那几列走埋点晚一天,最后一天分母偏低不是业务掉了。 ｜ Same definition as the Character Type A/B Funnel; depth is lifetime cumulative.')),
+            note='一天两行,全部来自服务端生产库,数据是实时的。分母是当天打开过角色聊天页的设备,A_仅真实是当天只打开过 A 类的,AB_两类都进过是两类都打开过的,要和角色类型 A/B 漏斗的 A 类总量对就把两组相加。深度各档的分子是这台设备上的人发给任意角色的终身累计条数,读作今天来的人里有多少是已经聊到那么多句的,不是今天聊了多少,也因为是累计,同一天的数过几天再看会变大。首字延迟那两列是当天的。撞墙和付费也都是当天,付费的口径和漏斗那张不一样,不要互相对数。 ｜ Server-side, real-time; depth is lifetime cumulative, latency and paywall/paid are same-day.')),
    # —— 参与广度 · Engagement breadth ——
    ("chat_engaged_new_user_rate", "新用户投入率 · Engaged New-User Rate", "rate",
        dict(rate=("engaged_new_users","new_users"),
