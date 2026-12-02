@@ -1036,24 +1036,6 @@ SECTIONS = [
             bar=["shows_inline","reached_users"],
             note='全时段累计,一行一个档位,不按天拆,按天拆就看不出推进。分母是这一档有任何记录的人,不是只算曝光,有人只有接受没有曝光,只按曝光做分母会算出超过 100% 的接受率。推进率不是转化率,满 24 小时那条路也会推进。｜ Cumulative ladder L1-L5.'
             )),
-   ("energy_arm_comparison", "能量实验两臂对照 · energy_v1 Arm Comparison", "table",
-       # 2026-11-04 新建(Metabase 卡 459)。出处:产品玩法 §15.6 / §十一。
-       dict(cols=[("app_line","业务线 Line","text"),
-                  ("arm","分臂 Arm","text"),
-                  ("users","人数 Users","int"),
-                  ("share_pct","占比 Share %","d1"),
-                  ("spoke","开口 Spoke","int"),
-                  ("spoke_pct","开口率 %","d1"),
-                  ("msg_ge5","≥5条 ≥5 msgs","int"),
-                  ("msg_ge5_pct","≥5率 %","d1"),
-                  ("msg_ge20","≥20条 ≥20 msgs","int"),
-                  ("msg_ge20_pct","≥20率 %","d1"),
-                  ("returned_d1","次日回来 D1","int"),
-                  ("d1_pct","D1率 %","d1"),
-                  ("payers","付费人数 Payers","int"),
-                  ("revenue_usd","收入 USD","d1")],
-            note='一行 = 业务线 × 分臂,2026-10-26 起分组,队列只收注册满 2 天的人。先看占比,control 应在 20% 附近,偏了后面所有对比都不成立。两条业务线的人群完全不同,占比在各自线内算,不要跨线比分臂。分到 energy 臂不等于真进了能量系统,看到的差是下界。｜ ITT comparison, by business line.'
-            )),
    ("paywall_free_quota_line", "免费额度线 · Free Quota Line", "table",
        # 2026-10-22 复活(Metabase 卡 403)。原来窗口是「2026-09-25 起固定」,每天都在长,
        #   必定超 nginx 60 秒代理超时,长期抓不到数;改成近 3 天滚动后 25.8 秒。
@@ -1244,25 +1226,6 @@ SECTIONS = [
    #     「印度·0.99首购率与次日回来」(Metabase 卡名同步改了)。要恢复 434 的话,
    #     **记得把 435 的标题改回带「剔除A类实验广告」**,否则两张卡会同名。
    #   摘牌前的看板配置备份在 scratchpad/dashboard_24.bak_20261027.json
-   ("intro_expiry_per_user", "0.99 首月到期逐人结果 · Intro Expiry Per-User", "table",
-       # 2026-10-21 新建(Metabase 卡 429)。对应 Michael 10-21 反馈 P0 第一条(W43 ③ / D-335)。
-       # 🛑 到期取 MAX(expiration_at),**不能算「首购 + 7 天」** —— 实测周期均值 6.82 天、最长 6.96,
-       #   而且扣款失败时商店会发 SUBSCRIPTION_EXTENDED 把到期往后推,每次推一天。
-       # 🛑「关了自动续费」看最新状态:实测有人 CANCELLATION 之后又 UNCANCELLATION 恢复了。
-       dict(top=100,
-            cols=[("expire_date","到期日 Expire Date","text"),
-                  ("expire_at_sgt","到期时刻(SGT)","text"),
-                  ("purchased_at_sgt","首购时刻(SGT)","text"),
-                  ("user_id","用户 User","text"),
-                  ("country","国家 Country","text"),
-                  ("creative","素材 Creative","text"),
-                  ("network","渠道 Network","text"),
-                  ("price_local","本地价 Price","text"),
-                  ("outcome","结果 Outcome","text"),
-                  ("canceled_at_sgt","关续费时刻 Canceled At","text"),
-                  ("cancel_reason","原因 Reason","text"),
-                  ("was_extended","被推迟过 Extended","int")],
-            note='首购价买家逐人一行,结果按终态优先级判。到期取订阅表里的最大到期时间,不是首购加 7 天,周期实测不到 7 天,而且扣款失败时商店会把到期往后推。首购价的新增已经基本停了,本卡此后只处理存量,不要把到期结局的比率跨 10-30 读。🔴 2026-11-17 14:45:56 paid_intro_v1 实验结束,所有人都走 paid,澳大利亚从完全不要求预付变成 100% 走首购价 ⇒ 跨这一刻任何首购相关的比率都不可比,澳大利亚尤其不能跨读。｜ Outcome resolved by terminal state; the intro experiment ended 2026-11-17 14:45 and AU went from 0% to 100%.')),
    ("energy_repeat_and_monthly", "复购与月卡 · Repeat Purchase & Monthly Card", "table",
        # 2026-11-12 新建(Metabase 卡 462)。出处:需求文档 §4.5 / 团队包看板 4。
        # 🛑 一张卡四块,靠 `section` 列分开 —— 三块的量纲不同(人数 / 能量 / 美元),

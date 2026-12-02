@@ -174,13 +174,6 @@
   "dashboard": 24,
   "file_ok": true
  },
- "0.99 首月到期逐人结果": {
-  "key": "intro_expiry_per_user",
-  "card_id": 429,
-  "sql": "0.99 首月到期逐人结果.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
  "每天新首付": {
   "key": "revenue_first_time_payers",
   "card_id": 430,
@@ -339,13 +332,6 @@
   "key": "energy_ladder_progression",
   "card_id": 458,
   "sql": "能量档位推进.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
- "能量实验两臂对照": {
-  "key": "energy_arm_comparison",
-  "card_id": 459,
-  "sql": "能量实验两臂对照.sql",
   "dashboard": 24,
   "file_ok": true
  },

@@ -93,14 +93,6 @@ EXACT_EN = {
     "B · 主动取消挽回": "B · User-cancel recovery",
     "C · 两条链都不管": "C · Neither chain",
 
-    # —— 0.99 首月到期逐人结果 ——
-    "1_扣全价成功": "1_Full price charged",
-    "2_扣款失败已失效": "2_Billing failed, expired",
-    "3_退订后到期失效": "3_Canceled, then expired",
-    "4_扣款失败重试中": "4_Billing failed, retrying",
-    "5_已关自动续费待到期": "5_Auto-renew off, pending expiry",
-    "7_已到期待回执": "7_Expired, awaiting receipt",
-
     # —— 播放与没出声 ——
     "1 播放结果": "1 Playback result",
     "2 没出声的原因": "2 Why no audio",
