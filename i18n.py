@@ -43,6 +43,10 @@ COLUMN_FIX = {
     "延迟最大(分) max":             ("延迟最大(分) max", "Max Delay (min)"),
     "延迟中位(分) p50":             ("延迟中位(分) p50", "Median Delay (min) p50"),
     "占能量用户 % of Energy":        ("占能量用户 %", "% of Energy Users"),
+    # 2026-12-02 补:「广告组ID」里的 ID 是大写缩写,自动拆会当成英文切走 ——
+    #   实测 split_column('广告组ID Ad Group ID') = ('广告组', 'ID Ad Group ID'),
+    #   中文模式少了 ID、英文模式多出一个 ID。
+    "广告组ID Ad Group ID":         ("广告组ID", "Ad Group ID"),
     "到期时刻(SGT)":                ("到期时刻(SGT)", "Expiry (SGT)"),
     "首购时刻(SGT)":                ("首购时刻(SGT)", "First Purchase (SGT)"),
     "读得出? Readable":            ("读得出?", "Readable"),

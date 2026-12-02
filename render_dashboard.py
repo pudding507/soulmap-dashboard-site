@@ -500,6 +500,7 @@ SECTIONS = [
          dict(top=40,          # 不填 sort = 保持 SQL 的 ORDER BY date DESC, new_users DESC
               cols=[("date","日期 Date","text"),
                     ("adgroup","广告组 Ad Group","text"),
+                    ("adgroup_id","广告组ID Ad Group ID","text"),
                     ("new_users","新用户 New Users","int"),
                     ("first_message","首条消息 First Msg","int"),
                     ("first_message_rate","首条率 Rate","pct0"),
@@ -510,7 +511,7 @@ SECTIONS = [
                     ("retained_d1","D1 回访 D1","int"),
                     ("retention_d1_rate","D1 留存率 Rate","pct0")],
               bar=["new_users","first_message_rate"],
-              note='一行 = 装机日 × 广告主题,设备级。2026-11-04 换了首条消息的判法,改用服务端轮数,绝对数和比率一次性跳高,翻那天以前的截图对不上就是这条。取不到账号的设备记未达、不从分母剔除。次日留存那一列最后一天必然为 0。｜ Day-0 comparison by ad theme; first-message judge fixed 2026-11-04.')),
+              note='一行 = 装机日 × 广告组,设备级。广告组认 ID 不认名字,近 30 天 79 个广告组全部带 ID,而且有 7 个广告组同名不同 ID,只按名字分组会把不同的组并成一行。2026-12-02 之前这一列显示的是日期,那时一行其实是好几个组的合计,跨那天不要按广告组比。2026-11-04 换了首条消息的判法,改用服务端轮数,绝对数和比率一次性跳高,翻那天以前的截图对不上就是这条。取不到账号的设备记未达、不从分母剔除。次日留存那一列最后一天必然为 0。｜ Day-0 comparison by ad theme; first-message judge fixed 2026-11-04.')),
    ("growth_meta_daily_qcd_by_creative", "装机日素材漏斗 · Meta Funnel by Install Date", "table",
        # 2026-09-14 随 SQL 改版:列结构与 growth_meta_funnel_by_creative 对齐,只是多一个 date 维度。
        #   两张卡变成「明细 / 汇总」的关系:本卡按装机日拆,那张按素材汇总,口径完全一致。
@@ -1067,10 +1068,13 @@ SECTIONS = [
        # 2026-09-11 随 SQL 改:付费墙曝光拆出专家墙 / 额度墙两列。
        #   客户端给额度墙补了曝光埋点(复用 paywall_viewed、带 source='plus_sheet'),上线后
        #   总数会从「只有专家墙」变成两墙混合,拆开才看得见那个口径断点、两墙也能各读各的。
+       # 🔴 2026-12-02 删「其中·专家墙」和「其中 0.99」两列(SQL 侧同日删三列)。
+       #   专家墙那个入口末次有数 2026-10-18、0.99 末次 2026-11-10,都是**结构性恒为 0**,
+       #   不是量小 —— 留着会被读成「专家墙没人看 / 没人买 0.99」,实际是这两样已经不存在。
+       #   🛑 曝光现在只剩「额度墙 plus_sheet」一个来源,所以不再有「两墙混读」的问题。
        dict(top=14,
             cols=[("date","日期 Date","text"),
                   ("paywall_users","付费墙曝光 Paywall","int"),
-                  ("expert_paywall_users","其中·专家墙 Expert","int"),
                   ("plus_paywall_users","其中·额度墙 Plus","int"),
                   ("purchase_started_users","发起购买 Started","int"),
                   ("purchase_started_rate","曝光→发起","pct1"),
@@ -1080,13 +1084,12 @@ SECTIONS = [
                   ("energy_pack_users","能量包 Energy","int"),
                   ("pass3day_users","3天通行证 Pass","int"),
                   ("purchase_canceled_users","用户取消 Canceled","int"),
-                  ("intro_users","其中 0.99 Intro","int"),
                   ("paid_users","付费 Paid","int"),
                   ("new_subscription_apple","Apple","int"),
                   ("new_subscription_google","Google","int"),
                   ("restore_success_users","恢复成功 Restored","int")],
             bar=["paywall_users","new_subscription_users"],
-            note='左半走埋点、滞后 1~2 天,右半走服务端、实时,两半不可相加也不可互验,最新一天左半为 0 是数据未到。真实成交等于成交加上找回成交,找回那一笔不会再发成交事件,只数后者约漏 15%。付费墙曝光拆专家墙与额度墙,转化率不要混读。｜ Left telemetry, right server-side.')),
+            note='左半走埋点、滞后 1~2 天,右半走服务端、实时,两半不可相加也不可互验,最新一天左半为 0 是数据未到。真实成交等于成交加上找回成交,找回那一笔不会再发成交事件,只数后者约漏 15%。付费墙曝光现在只有额度墙一个来源,专家墙那个入口 2026-10-18 之后就没有了,相关的列已经删掉。｜ Left telemetry, right server-side.')),
    ("monetize_payment_funnel_by_country", "付费漏斗分国家 · Payment Funnel by Country", "funnel",
        # 2026-09-21 新建。起因:09-18 晚把 Meta 地域定向改到英美加澳,需要一条能持续看
        #   「发达国家 vs 南亚在付费链路上差在哪一环」的线,而不是每次手工取数。
