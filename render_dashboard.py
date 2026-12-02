@@ -756,25 +756,26 @@ SECTIONS = [
        dict(top=60, cols=[("date","日期 Date","text"), ("group_name","分组 Group","text"), ("entered_users","进过聊天页 Entered","int"), ("replied_users","回复 Replied","int"), ("replied_rate","回复率","pct1"), ("msg6_users","累计≥6句","int"), ("msg6_rate","6句率","pct1"), ("msg20_users","累计≥20句","int"), ("msg20_rate","20句率","pct1"), ("ever_subscribed_users","曾开过订阅 Ever Subscribed","int"),
                   ("paid_users","付费 Paid","int")], bar=["entered_users","msg20_rate"], note='一行是一天里的一组。A 是真实类、B 是幻想类,按当天进过哪类角色的聊天页分组,同一天里每台设备只进一组。三个比率列的分母是当天进来的设备,分子是这些人的终身累计状态,所以它读作今天来的人里有多少已经聊到那么多句,不是今天发了那么多句,也因此逐日比率会比整段高,两者不能对比。跨天不要把进过聊天页那一列相加,同一台设备每天来都算一次。试用和付费是靠进过哪类聊天页反推的,合计小于付费漏斗卡是预期不是漏数。｜ A = realistic, B = fictional; rates use today as denominator but lifetime state as numerator.')),
    ("host_a_latency_and_depth", "A 类角色首字延迟与对话深度 · Type A Latency and Depth", "table",
-       # 2026-12-01 建卡(需求方 Hannah);2026-12-02 口径统一 + 并掉卡 483。
-       # 🔴 分母已和「角色类型 A/B 漏斗」统一成「当天进过 A 类聊天页」,实测与埋点
-       #   chat_entry_shown 逐日吻合(11-29 两边都是 73,11-27/28 都是 65)⇒ 不依赖埋点。
-       # 🛑 但分子不同:那张是全历史累计,这张是当天 ⇒ entered 可互核,各档比率不要横着比。
+       # 2026-12-01 建卡(需求方 Hannah);2026-12-02 整卡换口径,与「角色类型 A/B 漏斗」对齐。
+       # 🔴 取数结构逐字照搬那张卡的 entry / message_stat / device_group,**改那张要同步改这张**。
+       #   同时刻实跑对照:A 类两组 进过聊天页/回复/≥6句/≥20句 四个数逐行逐列完全一致。
+       # 🛑 分子是**全历史累计**消息数,只增不减 ⇒ **历史行会随时间往上走**
+       #   (11-30 的 ≥6句:12-01 跑是 22,12-02 再跑是 24)。不要拿旧截图对数。
+       # 🛑 两半时效差一天:深度那半走埋点(T+1)、延迟那半走服务端(实时)
+       #   ⇒ 最后一天会「延迟有数、分母偏低」,那一行的比率不可读。
        dict(top=62, cols=[("date","日期 Date","text"), ("group_name","分组 Group","text"),
-                  ("host_replies","回复数 Replies","int"),
+                  ("host_replies","A类回复条数 A-Host Replies","int"),
                   ("first_token_p50_seconds","首字中位 TTFT p50 s","d2"),
                   ("first_token_p90_seconds","首字九十分位 TTFT p90 s","d2"),
                   ("first_token_over_10s_pct","首字超10秒 %","d1"),
-                  ("entered_units","进过聊天页 Entered","int"),
-                  ("avg_a_hosts","平均A角色数 Avg A Hosts","d2"),
-                  ("ge_1_msg","≥1句 Units","int"),  ("ge_1_msg_pct","≥1句 %","d1"),
-                  ("ge_5_msg","≥5句 Units","int"),  ("ge_5_msg_pct","≥5句 %","d1"),
-                  ("ge_10_msg","≥10句 Units","int"),("ge_10_msg_pct","≥10句 %","d1"),
-                  ("ge_15_msg","≥15句 Units","int"),("ge_15_msg_pct","≥15句 %","d1"),
-                  ("ge_20_msg","≥20句 Units","int"),("ge_20_msg_pct","≥20句 %","d1"),
-                  ("ge_25_msg","≥25句 Units","int"),("ge_30_msg","≥30句 Units","int"),
-                  ("ge_40_msg","≥40句 Units","int")], bar=["entered_units","first_token_p50_seconds"],
-            note='一天两行。按对话是一个用户配一个 A 类角色,按用户是这个人对所有 A 类角色合计,一人同时聊几个角色时按用户的各档一定更高,那是口径差不是矛盾。分母是当天打开过 A 类聊天页的数量,开场白也算打开,老用户每天来都算一次,不要跨天相加。分子是当天发的条数,和同一行的首字延迟是同一段时间。最后三档每天只有个位数,所以只给条数不给比率。 ｜ Two rows per day: per conversation and per user. Denominator is Type A chat pages opened that day.')),
+                  ("entered_users","进过聊天页 Entered","int"),
+                  ("replied_users","回复 Replied","int"),
+                  ("replied_rate","回复率","pct1"),
+                  ("msg6_users","累计≥6句","int"),  ("msg6_rate","6句率","pct1"),
+                  ("msg10_users","累计≥10句","int"),("msg10_rate","10句率","pct1"),
+                  ("msg20_users","累计≥20句","int"),("msg20_rate","20句率","pct1")],
+            bar=["entered_users","first_token_p50_seconds"],
+            note='一天两行,只看进过 A 类聊天页的设备,A_仅真实是当天只进过 A 类的,AB_两类都进过是两类都进过的,要和角色类型 A/B 漏斗的 A 类总量对就把两组相加。深度各档的分子是这个人全历史累计发过多少条,不限角色,所以读作今天来的人里有多少是已经聊到那么多句的,不是今天聊了多少。正因为是累计,同一天的数过几天再看会变大。延迟那几列走服务端是实时的,深度那几列走埋点晚一天,最后一天分母偏低不是业务掉了。 ｜ Same definition as the Character Type A/B Funnel; depth is lifetime cumulative.')),
    # —— 参与广度 · Engagement breadth ——
    ("chat_engaged_new_user_rate", "新用户投入率 · Engaged New-User Rate", "rate",
        dict(rate=("engaged_new_users","new_users"),

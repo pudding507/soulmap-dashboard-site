@@ -216,7 +216,7 @@ COLUMN_EN = {
     "首字超10秒 %": "TTFT >10s %",
     "≥100句 %": "≥100 Msgs %", "≥20率 %": "≥20 Rate %", "≥5率 %": "≥5 Rate %",
     "累计 20 句": "Cumulative 20 Msgs", "累计≥20句": "Cumulative ≥20",
-    "累计≥6句": "Cumulative ≥6", "聊到10条 %": "Reached 10 Msgs %",
+    "累计≥6句": "Cumulative ≥6", "累计≥10句": "Cumulative ≥10", "10句率": "10-Msg Rate %", "聊到10条 %": "Reached 10 Msgs %",
     "聊到30条 %": "Reached 30 Msgs %", "聊深率 %": "Deep Chat %",
     "装机→20句": "Install → 20 Msgs", "装机→发消息": "Install → First Msg",
     "达成 QCD (6句)": "QCD Reached (6 msgs)", "首日≥5条 %": "Day-0 ≥5 Msgs %",
