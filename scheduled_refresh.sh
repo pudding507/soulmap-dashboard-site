@@ -116,8 +116,12 @@ python3 fetch_changes.py >> "$LOG" 2>&1 || log "⚠️ 拉 Lark 变更失败,沿
 #   【数对不对】同一段 SQL 两条路背靠背各跑一次,跑成的逐字一致(2026-12-01 实测 5 张)。
 #     直连的连接排序规则已显式设成和 Metabase 一样的 utf8mb4_unicode_ci,
 #     不对齐的话隐式字符串比较会悄悄给出不同的数且不报错。
-#   【SQL 从哪来】本地 soulmap_dashboard/Metabase/<卡名>.sql,不再从 Metabase 读。
-#     🛑 所以改卡之后要 push_card.py --push 同步到 Metabase,**否则页面和 Metabase 会分叉**。
+#   【SQL 从哪来】🔴 2026-12-02 更正:**仍然从 Metabase 读卡片原文**(--sql-from metabase,默认)。
+#     12-01 这里写的是「读本地 soulmap_dashboard/Metabase/*.sql」,那是错的 —— 那个库只在本机、
+#     没有远程,主机上没有这个目录。12-02 10:34 主机第一次跑直连,84 张卡全报
+#     No such file or directory,0.2 秒整轮失败(护栏拦住了,线上保留上一版)。
+#     读卡是 /api/card/<id> 的小请求(84 张约 1 秒),不碰 60 秒那道墙;**查询仍然直连库跑**。
+#     🛑 所以在本地改完 .sql 要 push_card.py --push 推回 Metabase,**否则管线跑的还是旧那版**。
 #     🛑 加卡 / 改卡名之后要跑 tools/refresh_cards_map.py 重新生成 cards_map.json。
 #   【退回去怎么退】把下面这段换回 `python3 fetch_metabase.py --out raw_metrics.json`。
 #     fetch_metabase.py 原样保留,没有删。

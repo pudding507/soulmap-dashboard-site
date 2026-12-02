@@ -62,8 +62,19 @@
 | | 换之前 | 换之后 |
 |---|---|---|
 | 抓数脚本 | `fetch_metabase.py`(HTTPS 调 Metabase) | **`fetch_sql.py`**(pymysql 直连生产库,只读) |
-| SQL 从哪来 | Metabase 上那份 | **本地 `soulmap_dashboard/Metabase/<卡名>.sql`** |
+| SQL 从哪来 | Metabase 上那份 | **还是 Metabase 上那份**(见下面 12-02 那条) |
 | 一轮 | 30.7 分钟 · 3 轮重试 · 抓到 77/82 | **17.5 分钟 · 1 轮 · 抓到 84/84** |
+
+> 🔴 **2026-12-02 更正:SQL 仍然从 Metabase 读,不是从本地文件读。**
+> 12-01 切直连时这里写的是「读本地 `soulmap_dashboard/Metabase/<卡名>.sql`」,**那是错的** ——
+> 那个库**只在本机、没有任何远程**,刷新主机上压根没有这个目录。12-02 10:34 主机第一次
+> 跑直连,84 张卡全报 `No such file or directory`,0.2 秒整轮失败(护栏拦住了,没出半截页面)。
+> ⇒ 现在 `fetch_sql.py` 默认 `--sql-from metabase`:**读卡用 Metabase,跑查询直连数据库。**
+> 绕开 Metabase 的理由自始至终只是它前面那道 60 秒超时,跟读一段 SQL 文本无关 ——
+> `/api/card/<id>` 几秒就回来。本机和主机因此跑的是同一份 SQL,不会分叉。
+> 读回来的原文存一份在 `data/sql_cache/`,Metabase 挂了就用缓存并大声警告;一张都没有就整轮不跑。
+> 🛑 **代价要认**:在本地改完 `.sql` 必须 `push_card.py --push` 推回 Metabase,
+> 否则管线跑的还是旧那版。`--sql-from local` 保留,只在本机调试时用。
 
 **为什么换** —— Metabase 前面的 nginx 有 60 秒硬超时,它是整条管线的天花板:
 
@@ -105,13 +116,14 @@ launchctl list | grep soulmap      # 定时任务还在不在
 
 ## 二、一张卡要在四个地方登记,漏一处就静默消失
 
-> 🔴 **2026-12-01 起是四处,不是三处。** 抓数改走直连数据库(见第一节),
-> 多了一处 `cards_map.json`,而且 SQL 的权威来源从 Metabase 变成了本地文件。
+> 🔴 **2026-12-01 起是四处,不是三处。** 抓数改走直连数据库(见第一节),多了一处 `cards_map.json`。
+> 🔴 **2026-12-02 更正**:SQL 的权威来源**仍然是 Metabase**(12-01 这里写成了本地文件,是错的,
+> 主机上没有那个目录)。本地 `.sql` 是编辑副本和唯一的变更历史,改完必须推回去才生效。
 
 | 顺序 | 在哪 | 登记什么 | 漏了会怎样 |
 |---|---|---|---|
-| ① | Metabase | 建卡,挂到看板 **24**(常规)或 **25**(能量定价实验) | **不再影响页面**(页面读本地 SQL),但 Metabase 上看不到这张卡,两边分叉 |
-| ①b | **本地 `soulmap_dashboard/Metabase/<卡名>.sql`** | 卡的 SQL 正文。🔴 **2026-12-01 起这里才是页面真正跑的那份** | 页面上这张卡抓不到 |
+| ① | Metabase | 建卡,挂到看板 **24**(常规)或 **25**(能量定价实验) | 🔴 **页面跑的就是这一份** —— 没推上去等于没改 |
+| ①b | 本地 `soulmap_dashboard/Metabase/<卡名>.sql` | 卡的 SQL 正文,**唯一的变更历史**(Metabase 自己不留)。改完 `push_card.py --push` 推回 ① | 以后查不到谁改过什么;只改这里不推,**页面跑的还是旧那版** |
 | ①c | **`soulmap-upload/cards_map.json`** | 卡名 → key / card_id / SQL 文件名。**跑 `tools/refresh_cards_map.py` 生成,不要手写** | `fetch_sql.py` 认不出这张卡,**页面上悄悄没有它** |
 | ② | `fetch_metabase.py` 的 `KEY_OVERRIDE` | `card_id → key`。🛑 **每张卡都必须在这里登记**(2026-11-19 起),不能依赖卡名自动算 —— key 原本是从卡名推的,改一次卡名就全断 | key 变成卡名转的 ASCII(中文卡名会转出 `现状_各国新用户与聊天深度_·_snapshot_—_…` 这种),`SECTIONS` 里对不上 |
 | ③ | `render_dashboard.py` 的 `SECTIONS` | 一行卡片定义 | **抓了但不渲染**,白跑一次查询 |

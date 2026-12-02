@@ -11,7 +11,18 @@
 
 🛑 凭据只从 ~/.soulmap_env 读(定时脚本会先 source),不写进任何会提交的文件。
 🛑 卡名 → metric key 的映射在 cards_map.json,由 tools/refresh_cards_map.py 从 Metabase 生成。
-   运行时不碰 Metabase。卡名改了、加了新卡,要重新生成这个文件。
+   卡名改了、加了新卡,要重新生成这个文件。
+
+SQL 从哪来(2026-12-02 定):**默认从 Metabase 读卡片原文**(--sql-from metabase)。
+  为什么不是本地 .sql 文件:那些文件在 soulmap_dashboard 库里,**只在本机、没有远程**,
+  刷新主机上根本没有这个目录 ⇒ 12-02 10:34 主机第一次跑直连,84 张卡全报
+  「No such file or directory」,0.2 秒整轮失败。
+  绕开 Metabase 的理由自始至终只是它前面 nginx 那道 60 秒超时,跟「能不能读一段 SQL 文本」
+  无关 —— 读卡是 /api/card/<id> 的小请求,几秒钟就回来,**查询仍然直连数据库跑**。
+  这样本机和主机跑的是同一份 SQL,不会分叉。
+  🛑 所以在本地改了 .sql 之后,必须 push_card.py --push 推回 Metabase,否则管线跑的还是旧的。
+  读回来的原文顺手存一份到 data/sql_cache/,Metabase 挂了就用缓存并大声警告。
+  --sql-from local 可以改回读本地文件(只在本机、调试时用)。
 """
 from __future__ import annotations
 import argparse, json, os, socket, sys, threading, time
@@ -23,6 +34,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SQL_DIR = Path.home() / "DataGripProjects/soulmap_dashboard/Metabase"
 CACHE_DIR = HERE / "data" / "cache"
+SQL_CACHE_DIR = HERE / "data" / "sql_cache"   # 从 Metabase 读回的卡 SQL,断网时的兜底
 MAP_FILE = HERE / "cards_map.json"
 
 # ── 增量配置 ──────────────────────────────────────────────────────────────
@@ -136,9 +148,85 @@ def save_cache(card, rows, mode):
                              "saved_at": datetime.now().isoformat(timespec="seconds"),
                              "rows": rows}, ensure_ascii=False), encoding="utf-8")
 
+# ── SQL 从哪来 ────────────────────────────────────────────────────────────
+def _sql_cache_path(card_id):
+    return SQL_CACHE_DIR / ("%s.sql" % card_id)
+
+def load_sql_local(want, mp):
+    """读本地 soulmap_dashboard/Metabase/*.sql。只在本机调试用。"""
+    if not SQL_DIR.is_dir():
+        raise SystemExit("SQL 目录不存在:%s\n"
+                         "   这个目录只在本机有(soulmap_dashboard 库没有远程)。\n"
+                         "   主机上请用默认的 --sql-from metabase。" % SQL_DIR)
+    out = {}
+    for c in want:
+        f = SQL_DIR / mp[c]["sql"]
+        if f.is_file():
+            out[c] = f.read_text(encoding="utf-8")
+        else:
+            _log("   ❌ %s 没有本地 SQL 文件:%s" % (c, f))
+    return out
+
+def load_sql_metabase(want, mp, workers=6):
+    """从 Metabase 读卡片原文。单张读失败就退回 data/sql_cache/ 里的上一份。"""
+    sys.path.insert(0, str(HERE))
+    import fetch_metabase as fm
+    SQL_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+
+    def from_cache(card, why):
+        f = _sql_cache_path(mp[card]["card_id"])
+        if f.is_file():
+            _log("   ⚠️ %s 从 Metabase 读不到(%s),用缓存那份(存于 %s)"
+                 % (card, why, datetime.fromtimestamp(f.stat().st_mtime)
+                    .isoformat(timespec="minutes")))
+            return f.read_text(encoding="utf-8")
+        _log("   ❌ %s 从 Metabase 读不到(%s),本地也没有缓存" % (card, why))
+        return None
+
+    try:
+        tok = fm.login()
+    except Exception as e:
+        # 🛑 Metabase 整个连不上:全部退回缓存。一张都没有就让整轮当场失败,
+        #    不要抓一半发布出去 —— 页面会静默显示大片旧值。
+        _log("⚠️ Metabase 登录失败(%s),整批改用 data/sql_cache/ 里的缓存" % e)
+        out = {c: v for c in want if (v := from_cache(c, "登录失败")) is not None}
+        return out
+
+    out, lock = {}, threading.Lock()
+    def one(card):
+        cid = mp[card]["card_id"]
+        try:
+            card_json = fm._req_retry("/api/card/%s" % cid, tok=tok, label="get card")
+            q = (card_json.get("dataset_query") or {}).get("native") or {}
+            if "query" not in q:
+                return card, from_cache(card, "不是原生 SQL 卡")
+            sql = q["query"]
+            _sql_cache_path(cid).write_text(sql, encoding="utf-8")
+            return card, sql
+        except Exception as e:
+            return card, from_cache(card, "%s: %s" % (type(e).__name__, str(e)[:80]))
+
+    with ThreadPoolExecutor(max_workers=max(1, min(workers, len(want)))) as pool:
+        for f in as_completed([pool.submit(one, c) for c in want]):
+            card, sql = f.result()
+            if sql is not None:
+                with lock:
+                    out[card] = sql
+    return out
+
+def load_sql(source, want, mp):
+    t = time.time()
+    sql = load_sql_local(want, mp) if source == "local" else load_sql_metabase(want, mp)
+    missing = [c for c in want if c not in sql]
+    if not sql:
+        raise SystemExit("一张卡的 SQL 都没拿到(来源:%s)。这一轮不往下跑。" % source)
+    _log("✅ SQL 来源:%s —— 拿到 %d/%d 张 %.1fs%s"
+         % (source, len(sql), len(want), time.time() - t,
+            ";缺 %s" % missing if missing else ""))
+    return sql
+
 # ── 主流程 ────────────────────────────────────────────────────────────────
-def fetch_card(cn, card, info):
-    sql = (SQL_DIR / info["sql"]).read_text(encoding="utf-8")
+def fetch_card(cn, card, info, sql):
     ok, cache, why = inc_ok(card)
     t = time.time()
     if ok:
@@ -176,6 +264,9 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="只跑不写")
     ap.add_argument("--workers", type=int, default=4,
                     help="并发条数。直连没有 60 秒超时,并发只会让每张慢一点,不会让它失败")
+    ap.add_argument("--sql-from", choices=("metabase", "local"), default="metabase",
+                    help="卡的 SQL 从哪读。默认 metabase(主机上只有这条路走得通);"
+                         "local 读 soulmap_dashboard/Metabase/*.sql,只在本机调试用")
     a = ap.parse_args()
 
     mp = json.loads(MAP_FILE.read_text(encoding="utf-8"))
@@ -185,6 +276,10 @@ def main():
         raise SystemExit("cards_map.json 里没有这些卡:%s" % unknown)
 
     connect().close()          # 先探一次,连不上就当场退出,不要开一堆线程再报错
+    # 🛑 SQL 先一次性备齐再开跑。12-02 踩过:SQL 在循环里才读,主机上没有那个目录,
+    #    84 张卡各失败一次、整轮白跑,而且告警写的是「出错或超过 40 分钟」,看着像超时。
+    sqls = load_sql(a.sql_from, want, mp)
+    want = [c for c in want if c in sqls]
     workers = max(1, min(a.workers, len(want)))
     _log("✅ 直连 OK,要跑 %d 张卡,并发 %d" % (len(want), workers))
     out, failed, total, done = {}, [], time.time(), [0]
@@ -193,7 +288,7 @@ def main():
     timings = {}
     def one(card):
         t0 = time.time()
-        rows, how = fetch_card(thread_conn(), card, mp[card])
+        rows, how = fetch_card(thread_conn(), card, mp[card], sqls[card])
         return card, rows, how, time.time() - t0
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -225,7 +320,7 @@ def main():
     meta = raw.setdefault("_meta", {})
     meta.update({
         "run_date": date.today().isoformat(),
-        "source": "直连 MySQL(fetch_sql.py)",
+        "source": "直连 MySQL(fetch_sql.py,SQL 来自 %s)" % a.sql_from,
         "n_asked": len(want), "n_cards": len(out),
         "seconds": wall, "round_seconds": [wall],
         "failed": failed, "timings": timings,

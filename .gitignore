@@ -17,3 +17,7 @@ logs/tests*.log
 # fetch_changes 的连续失败计数,只在本机/主机各自计数,不同步
 .changes_fail_count
 data/cache/
+
+# 🛑 从 Metabase 读回的卡 SQL(断网兜底用)。**这个仓库是 PUBLIC,SQL 绝不能进去** ——
+#    里面有表名列名、测试号名单、实验臂名、商品 ID,等于把整套业务口径公开。
+data/sql_cache/
