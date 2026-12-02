@@ -1021,6 +1021,34 @@ SECTIONS = [
             bar=["g_total","granted_users"],
             note='一行一天,来源做列:今天一共发了多少能量、从哪来。其他来源是兜底列,没单独成列的来源都在里面,所以各个来源列加起来正好等于合计。2026-11-28 从里面拆出了签到、看广告、邀请、活动礼包、创作者奖励、老 Plus 换算六类,拆之前它们全挤在其他来源里,那一列曾经比最大的免费起始还大。改价补偿和换单位不算发放,整个排除在本卡之外。三层能量的过期规则不同,本卡只数发出去多少,不要拿合计当用户手上还有多少,那看能量钱包现状。商品名已不带数字,不能从名字推能量数。｜ Daily energy grants by source. Other is a catch-all, so the source columns add up to the total. Six sources were split out of it on 2026-11-28.'
             )),
+   ("energy_ad_reward_chain", "激励视频到账链路 · Rewarded Ad Credit Chain", "table",
+       # 2026-12-02 新建(Metabase 卡 484)。出处《产品玩法》§15.5,此前看板对这个功能零覆盖。
+       # 🔴 建它是因为出过一次**六天的静默故障**:11-18~11-24 安卓客户端完成 684 次/435 人,
+       #   服务端回调 0、到账 0(AdMob 后台没存回调地址),而 g_ad 那一列只显示 0,
+       #   和「没人看广告」长得一模一样。本卡的「客端未到账率」就是为这件事建的。
+       # 🛑 客户端的**次数不可信**:11-30 实测发了 4,960 条(平时 150~270),
+       #   按人头拆是 32 的整数倍,是重发 bug ⇒ 客户端侧一律 COUNT(DISTINCT uid),
+       #   **不要顺手补一列客户端次数**。
+       # 🛑 两半时效差一天:服务端实时、客户端 T+1 ⇒ 最后一天客户端各列必然是 0。
+       dict(top=31, cols=[("date","日期 Date","text"),
+                  ("srv_callbacks","回调 Callbacks","int"),
+                  ("srv_granted","到账 Granted","int"),
+                  ("srv_granted_users","到账人数 Granted Users","int"),
+                  ("energy_granted","到账能量 Energy","int"),
+                  ("hit_daily_cap_users","撞每日上限 Hit Cap","int"),
+                  ("srv_duplicate","重复 Duplicate","int"),
+                  ("srv_other","其它 Other","int"),
+                  ("cli_users","客端看完人数 Client Users","int"),
+                  ("cli_credited_users","客端到账 Credited","int"),
+                  ("cli_uncredited_users","客端未到账 Uncredited","int"),
+                  ("cli_uncredited_rate","未到账率","pct1"),
+                  ("cli_failed_users","客端报错 Failed","int"),
+                  ("entry_card_users","入口撞墙卡片 Card","int"),
+                  ("entry_balance_users","入口钱包页 Balance","int"),
+                  ("ios_users","iOS 人数 iOS Users","int")],
+            bar=["srv_granted_users","cli_uncredited_rate"],
+            note='一行一天。左半走服务端是实时的,右半走埋点晚一天,所以最后一天客端那几列是 0 不是业务为 0。最该看的是未到账率,它等于当天看完广告但没拿到能量的人占比,11-18 到 11-24 那六天是 91 到 98 个百分点,因为安卓的回调地址没配,11-25 下午补上之后降到 1 个点上下。客端那几列都是当天去重人数,同一个人可能既有到账又有未到账,三列相加会大于看完人数,不要相减。到账能量正常等于到账次数,因为每看完一条给 1 点,不相等说明配置被改过。 ｜ Server side is real-time, client telemetry lags a day.')),
+
    ("energy_wallet_snapshot", "能量钱包现状 · Energy Wallet Snapshot", "table",
        # 2026-11-04 新建(Metabase 卡 460)。原「钱包三层」的存量那一半,一行一个层、没有日期。
        dict(cols=[("app_line","业务线 Line","text"),

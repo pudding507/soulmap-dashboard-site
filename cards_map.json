@@ -517,6 +517,13 @@
   "dashboard": 24,
   "file_ok": true
  },
+ "激励视频到账链路": {
+  "key": "energy_ad_reward_chain",
+  "card_id": 484,
+  "sql": "激励视频到账链路.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
  "语音生成与扣费比": {
   "key": "energy_voice_per_charge",
   "card_id": 473,

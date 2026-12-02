@@ -223,7 +223,9 @@ COLUMN_EN = {
     "累计≥15句": "Cumulative ≥15", "15句率": "15-Msg Rate %",
     "累计≥25句": "Cumulative ≥25", "累计≥30句": "Cumulative ≥30",
     "累计≥40句": "Cumulative ≥40",
-    "撞付费墙": "Hit Paywall", "撞墙率": "Paywall Hit Rate %", "付费率": "Paid Rate %", "聊到10条 %": "Reached 10 Msgs %",
+    "撞付费墙": "Hit Paywall", "撞墙率": "Paywall Hit Rate %", "付费率": "Paid Rate %",
+    # 2026-12-02 补:激励视频到账链路。
+    "未到账率": "Uncredited Rate %", "聊到10条 %": "Reached 10 Msgs %",
     "聊到30条 %": "Reached 30 Msgs %", "聊深率 %": "Deep Chat %",
     "装机→20句": "Install → 20 Msgs", "装机→发消息": "Install → First Msg",
     "达成 QCD (6句)": "QCD Reached (6 msgs)", "首日≥5条 %": "Day-0 ≥5 Msgs %",
