@@ -789,7 +789,7 @@ SECTIONS = [
    # —— 参与广度 · Engagement breadth ——
    ("chat_engaged_new_user_rate", "新用户投入率 · Engaged New-User Rate", "rate",
        dict(rate=("engaged_new_users","new_users"),
-            note='首日发满 5 条的新用户 ÷ 当天注册的账号数。CityPLX 并成一栏,它的投入率低十来个点又占近 7 天注册的六成,Overall 被压低约 3 个百分点,读趋势请看 SoulMap 那条。这里的分母是注册账号,新用户数那张卡数的是启动过的设备,两者近期数值接近但不是同一批人,不要互相相除。｜ Day-0 engaged new users ÷ accounts created that day.',
+            note='首日发满 5 条的新用户 ÷ 当天注册的账号数。CityPLX 并成一栏,它的投入率低十来个点又占近 7 天注册的六成,Overall 被压低约 3 个百分点,读趋势请看 SoulMap 那条。这里的分母是注册账号,新用户数那张卡数的是启动过的设备,两者近期数值接近但不是同一批人,不要互相相除。国家 12-03 起从埋点换成账号上的常住国,以前近一半的人落在 unknown,现在只剩百分之一,国家写成两字母码。｜ Day-0 engaged new users ÷ accounts created that day.',
             rollup={"country": 20},
             dims=[("overall","Overall",None),
                   ("app_line","按业务线 by Line","app_line"),   # 🔴 2026-11-12 D-563
