@@ -319,7 +319,10 @@ def _ord(ser, order):
         if k not in od: od[k] = ser[k]
     return od
 
-_ADG = lambda r: f"{r.get('source')}_{r.get('adgroup')}"   # source×adgroup 组合序列
+# 2026-12-03:去掉 source 前缀。adgroup 换服务端后是完整组名(SM_TB_purchase_Female_IN_
+#   CH01_Lucien_20261102),名字里已含来源/人群/市场,再叠 source 图例会长到放不下。
+#   此前取的是 `_` 末段(显示成 20261102),短是短,但不同广告组被并成一桶 —— 见 SQL 头部。
+_ADG = lambda r: r.get('adgroup')                          # 完整广告组名
 # 2026-09-29:素材名本身已含来源信息(SoulMap_CH01_… / SoulMap_MV1_… / SoulMap_SM_TA_…),
 #   不再叠 source,否则图例会长到放不下。取不到素材的落 others,与自然量混在一起 —— 见 SQL 头部。
 _CRE = lambda r: r.get('creative')
@@ -474,23 +477,25 @@ SECTIONS = [
             bar=["new_users","engaged_ge10_pct"],
             note='一行是某一天某个国家的新用户,按首日句数分三档,分母是该国该天的新用户。空着的百分比是分子不到十人读不出,不是没有数据。右边回访那组另有分母,它要装机满两天才判定,所以最近两天天然是零,不是回访掉了。｜ One row per install date per country; blank percentages mean the numerator is under ten.')),
    ("growth_dau", "日活跃用户数 · DAU", "line", dict(
-            note="当天打开过 App 的用户(session_start) ｜ Users who opened the app that day (session_start)",val="value", cap=12,
+            note="当天冷启动过 App 的设备。2026-12-03 起从客户端埋点改成服务端启动上报,数据当天就有,此前要等一天。换源前后不要直接比:只在后台切回前台的人这边数不到,而没有 Firebase 身份的设备以前数不到、现在能数到。国家是 ISO 两字母码。｜ Devices that cold-started the app that day; server-side since 2026-12-03.",val="value", cap=12,
        rollup={"country": 20},
-       dims=[("overall","Overall",None),("user_type","by user type","user_type"),("source","by source","source"),("adgroup","by source×adgroup",_ADG),("country","by country","country")])),
+       # 2026-12-03 加 by creative:与「新用户数」同源同键,素材来自服务端 app_launch。
+       dims=[("overall","Overall",None),("user_type","by user type","user_type"),
+             ("source","by source","source"),("adgroup","by adgroup",_ADG),
+             ("creative","by creative",_CRE),("country","by country","country")])),
    ("growth_new_user", "新用户数 · New Users", "line", dict(
-            note="当天首次安装 App 的用户(first_open) ｜ Users whose first_open happened that day",val="value", cap=12,
+            note="当天第一次启动 App 的设备。2026-12-03 起从客户端埋点改成服务端启动上报,数据当天就有,此前要等一天。换源后比旧口径高零到四成五,多出来的是拿不到 Firebase 身份、埋点里根本不存在的那批设备,带正常投放归因、不少还注册了账号。分母是设备不是账号,不要和注册数相除。国家是 ISO 两字母码。｜ Devices whose first launch was that day; server-side since 2026-12-03.",val="value", cap=12,
        rollup={"country": 20},
        # 2026-09-09 加 by placement:source 是平台归并(Meta 三版位合成 Facebook),placement 是
        #   pf 原值。实测三个版位的地区结构差别大(Facebook Installs 英语一线 9.0% vs
        #   Off-Facebook 3.5%),合并会抹掉。两个切页都留:汇报看 source,投放看 placement。
        # 2026-09-29 加 by creative:埋点侧没有素材字段(attribution_received 只有 pf/pm/type,
-       #   且 pm 装的是 campaign 名 —— TypeB 测试下三条素材的 pm 完全相同),
-       #   素材来自服务端 app_launch,在 SQL 里 join 进来。
-       #   ⚠️ 2026-09-01 之前的设备 app_instance_id 恒为 0、join 不上,那几天落 others;
-       #      约 2026-10-01 后 09-01 滚出 30 天窗口即自愈。详见 SQL 头部。
+       #   且 pm 装的是 campaign 名 —— TypeB 测试下三条素材的 pm 完全相同),素材只有服务端有。
+       #   🛑 2026-12-03 查实:这个切页配上之后,线上 SQL 一直没有 creative 列,
+       #      **三个多月来一直取不到数**。本次整卡换服务端源,这一列才真正有了。
        dims=[("overall","Overall",None),("source","by source","source"),
              ("placement","by placement","placement"),
-             ("adgroup","by source×adgroup",_ADG),("creative","by creative",_CRE),
+             ("adgroup","by adgroup",_ADG),("creative","by creative",_CRE),
              ("country","by country","country")])),
    ("growth_version_adoption", "版本覆盖率 · Version Adoption", "rate",
          dict(rate=("devices","daily_active_devices"), fmt="pct0", cap=9,
