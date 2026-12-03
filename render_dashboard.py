@@ -853,7 +853,12 @@ SECTIONS = [
        # 2026-10-27 新建(Metabase 卡 448)。起因:2026-10-26 起服务端把社区角色混进 For You,
        #   而算法的 /ai/catalogue/slate 只从自有角色里选、以后也不会加(Javier 回 483/208)。
        #   不拆出来会把服务端的编排算到算法头上。
-       dict(top=30,
+       # 🔴 2026-12-03 换成服务端口径(catalogue_host_impression / _tapped),八个列名没动。
+       #   实时了,137.9s → 38.9s,窗口 10 天 → 31 天。
+       #   🛑 跨 12-03 不可比:社区占比系统性低 0.7~1.3pp、CTR 低 0.05~0.44pp、曝光高 8~16%。
+       #   🛑 顺带:2026-11-30 客户端埋点整体重复上报约 40 倍(埋点 622,488 / 服务端 15,445),
+       #      换源后本卡不受影响,但别的还在用埋点次数的卡那天仍有尖峰。
+       dict(top=31,
             cols=[("date","日期 Date","text"),
                   ("impressions","For You 曝光 Impressions","int"),
                   ("community_impressions","其中社区角色 Community","int"),
@@ -863,7 +868,7 @@ SECTIONS = [
                   ("community_taps","社区点击 Community Taps","int"),
                   ("community_ctr_pct","社区 CTR %","d1")],
             bar=["impressions","community_pct"],
-            note='For You 推荐位里社区角色的占比,数的是曝光和点击次数、没有去重到人,埋点次日入库。这一列至今恒为 0,但同期社区角色在聊天表里有上千条消息、上百人在聊,聊得到却曝光不到,基本可以判定是曝光埋点少带了前缀,判据要改,不能读成没有混入。｜ Community share is still 0; likely a telemetry prefix issue.')),
+            note='For You 推荐位里社区角色的占比,社区角色指用户自建的那些,判据是 host 带 user 前缀。数的是曝光和点击次数、没有去重到人。2026-12-03 起改走服务端,数据是实时的,此前走埋点要等第二天。社区曝光占比在 8 到 9 个点上下,但社区的点击率明显低于自有角色,看的时候两条 CTR 要分开读、不要只看占比。🛑 跨 2026-12-03 不要比:换源之后社区占比会低一个点左右、曝光数会高一成,那是两套埋点的口径差不是业务变化。 ｜ Server-side since 2026-12-03; community = user-created hosts.')),
    ("discover_character_leaderboard", "角色表现榜 · Character Leaderboard", "table",
        dict(top=20, sort="ctr",
             # host_id 排最后:它最长、也最不常看,放前面会把关键列挤出可视区
