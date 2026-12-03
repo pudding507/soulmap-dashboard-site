@@ -1201,30 +1201,13 @@ SECTIONS = [
                   ("err_other","错:其他 Other","int")],
             bar=["orders","credited_rate"],
             note='只统计走完流程的单,十一月十九日起。最便宜的那一档掉得最多,而且失败几乎全是用户主动取消不是报错。空着的比率是分子不足十笔读不出,不是没有数据。要看某一档的逐日变化请用上面那张按天的卡。｜ Completed-flow orders only; the cheapest tier drops the most, mostly via user cancellation.')),
-   ("billing_sheet_success", "付款页成功率与真实失败 · Billing Sheet Success", "table",
-       # 2026-10-22 新建(Metabase 卡 433)。合并了 Michael P1「付款页成功率」与文档 A-7
-       #   「购买失败真实率」—— 同一条链路的两头,分两张会让人跨卡相减、把分母弄错。
-       # 🔴 2026-11-24:**这条链路正在退役,本卡事实上已停更**。实测服务端
-       #   soulmap_interaction_event:`paywall_billing_succeeded` **自 11-13 18:28 起不再出现**,
-       #   而同表的 opened / failed 仍写到今天;opened 的量从 11-12 的 48/天塌到现在 2/天。
-       #   ⇒ 旧订阅付费墙被能量体系接管。**按印度软墙同样的理由保留,不下线** ——
-       #     它是换之前的基线,但分子(成功)已经没有了,不会再有新数据。
-       dict(top=60,
-            cols=[("date","日期 Date","text"),("country","国家 Country","text"),
-                  ("opened_users","打开付款页 Opened","int"),
-                  ("succeeded_users","成功 Done","int"),("success_rate","成功率 %","pct1"),
-                  ("failed_users","失败 Failed","int"),
-                  ("user_cancel_users","其中 用户取消","int"),
-                  ("other_error_users","其中 其他错误","int"),
-                  ("err_store_users","其中 商店报错 Store","int"),
-                  ("err_not_identified_users","其中 认不出用户 Not Identified","int"),
-                  ("err_already_owned_users","其中 已经买过 Already Owned","int"),
-                  ("err_other_users","其中 其余原因 Other","int"),
-                  ("cancel_share_of_fail","取消占失败 %","pct1"),
-                  ("recovered_events","自动找回 Recovered","int"),
-                  ("true_fail_events","真实失败 True Fail","int")],
-            bar=["opened_users","success_rate"],
-            note='🛑 本卡事实上已停更:成功事件自二〇二六年十一月十三日起不再出现,打开付款页的量也从每天四十多塌到个位数,旧订阅付费墙正被能量体系接管。保留它是为了留住换之前的基线,不是故障。分母是打开过付款页的人;从付费墙到付款页之间还有一层流失,那层看五道墙并排。真实失败等于失败减去自动找回,失败后找回时那条失败事件照发、不撤销,直接拿失败数算会高估。四列失败原因按人去重,之和可能大于其他错误,不要相减。｜ True failure = failed − recovered.')),
+   # 🛑 2026-12-03 下线「付款页成功率与真实失败」(Metabase 卡 433,SQL 已删,内容在 git 历史)。
+   #   11-24 曾判「留作换之前的基线,不下线」,12-03 复核推翻:数据已经停了 20 天
+   #   (最后有数 11-13),全表只剩 2~5 行、每行 3 个人,分子远不到十读不出。
+   #   基线的价值是能回看,不是挂在页面上 —— 挂着只会让人把 11-13 的数读成现在。
+   #   衰减是真实的功能退役:服务端 paywall_shown 从 10 月下旬每天 507~1,037 次
+   #   单调掉到 11-18 起每天 3~16 次,旧订阅付费墙被能量体系接管、订阅 11-10 停售。
+   #   能量制的结账看「结账链路(服务端)」和「结账档位对比」两张。
    # 软墙只挂在客户端 paywall_viewed 上 ⇒ 本卡走 host.firebase_event(T+1,最后一天偏低)。
    # 🛑 印度软墙将来要换成能量系统的内联首充卡,换完曝光归零 —— 留着这张才有「换之前」的基线。
    #   换的那天 CUTOVERS、卡头 note、台账切点表三处都要记日期。
