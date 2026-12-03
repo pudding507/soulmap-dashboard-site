@@ -1209,26 +1209,12 @@ SECTIONS = [
    #   单调掉到 11-18 起每天 3~16 次,旧订阅付费墙被能量体系接管、订阅 11-10 停售。
    #   能量制的结账看「结账链路(服务端)」和「结账档位对比」两张。
    # 软墙只挂在客户端 paywall_viewed 上 ⇒ 本卡走 host.firebase_event(T+1,最后一天偏低)。
-   # 🛑 印度软墙将来要换成能量系统的内联首充卡,换完曝光归零 —— 留着这张才有「换之前」的基线。
-   #   换的那天 CUTOVERS、卡头 note、台账切点表三处都要记日期。
-   # 🔴 2026-11-24:**换已经发生了**。`trigger='quota_soft_wall'` 自 **2026-11-17 起恒为 0**
-   #   (最后一次 11-16,只有 2 条;在那之前也只有每天 1~2 条),对应变更表里 11-17 14:45
-   #   「免费额度 · 首充 · 付费墙统一」那一条。
-   #   ⇒ **按上面这条既有决定保留,不下线** —— 它是换之前的基线,但**不会再有新数据**。
-   ("india_soft_wall", "印度软墙转化 · India Soft Wall", "table",
-       dict(top=30,
-            cols=[("date","日期 Date","text"),
-                  ("soft_wall_index","第几次弹 Which","text"),
-                  ("shown_events","曝光次数 Shown","int"),
-                  ("shown_devices","曝光设备 Devices","int"),
-                  ("dismissed","关掉 Dismissed","int"),
-                  ("dismiss_rate_pct","关掉率 %","d1"),
-                  ("sub_tapped","点订阅 Tapped","int"),
-                  ("sheet_opened","开收银台 Sheet","int"),
-                  ("completed","成交 Completed","int"),
-                  ("failed","失败 Failed","int")],
-            bar=["shown_events","dismiss_rate_pct"],
-            note='🛑 本卡自二〇二六年十一月十七日起不再更新:软墙在那天随免费额度与付费墙统一被取消,曝光归零。保留它是为了留住换之前的基线,不是故障。印度非会员聊到第 10、20 条时弹的可关掉的弹窗。成交一直是 0,曝光数与关掉数精确相等。曝光正在快速衰减,能量系统的内联首充卡正在替换它,换完这张卡会归零,保留是为了留住旧机制的基线。两行的曝光设备数不能相加。埋点次日入库,最后一天天然缺。｜ Soft wall: zero conversions, impressions decaying.')),
+   # 🛑 2026-12-03 下线「印度软墙转化」(SQL 已删,内容在 git 历史)。
+   #   11-24 曾判「留作换之前的基线,不下线」,12-03 复核推翻,两条理由:
+   #   ① 量已经读不出:近 7 天每天只有 1 条曝光、dismiss 100%、下游(点订阅/付款页/成交)全 0,
+   #      最后有数 11-28。`trigger='quota_soft_wall'` 自 11-17 起恒为 0。
+   #   ② **内容重复**:「五道付费墙对比」里本来就有「软墙(印度·可关)」那一行,同一批数。
+   #   ⇒ 基线留在 git 历史和 backup/metabase_cards 里,不必挂在页面上。
    ("energy_free_voice_trial", "免费语音体验 · Energy Free Voice Trial", "table",
        # 2026-10-29 新建(Metabase 卡 454)。出处:产品玩法 §15.5 末「免费语音体验单独计数,不用能量」。
        dict(top=30,
@@ -1243,17 +1229,11 @@ SECTIONS = [
                   ("refunded_uses","退回 Refunded","int")],
             bar=["uses","users"],
             note='免费语音体验不消耗能量,单独计数,两类各免费 4 次。不要和每天能量进出里的语音扣费相加,那是免费额度用完之后才开始扣的。人均次数接近 4 说明这批人快用完了。语音回复连续多天退回两到四成,而另一类几乎不退,问题出在语音生成那一路。｜ Free trial does not consume energy.')),
-   ("churn_before_after_speaking", "退订时点分讲话前后 · Churn Before/After Speaking", "table",
-       # 2026-10-22 新建(Metabase 卡 436)。对应 Michael 10-21 反馈 P1 第 8 项(D-210)。
-       dict(top=60,
-            cols=[("unsub_date","退订日 Date","text"),("country","国家 Country","text"),
-                  ("sub_type","订阅类型 Type","text"),
-                  ("unsub_users","主动退订 Unsub","int"),
-                  ("spoke_then_churned","讲过话才退 Spoke","int"),
-                  ("churned_before_speaking","一句没说就退 Silent","int"),
-                  ("before_speaking_rate","没说话就退 %","pct1")],
-            bar=["unsub_users","before_speaking_rate"],
-            note='分母只算主动退订,不含扣款失败,两者合起来算退订率会把支付问题当成产品问题。判据是消息落在订阅开始到退订之间,不是有没有聊过天,后者会把订阅前聊过、订阅后没碰的人误判。实测约 17% 的人一句话没说就退了。｜ Voluntary churn only; billing failures are a different thing.')),
+   # 🛑 2026-12-03 下线「退订时点分讲话前后」(Metabase 卡 436,SQL 已删,内容在 git 历史)。
+   #   订阅 11-10 停售后主动退订自然枯竭:全卡只剩 23 行、**每天 1 个退订人**,
+   #   `before_speaking_rate` 因此非 0 即 100% —— 在一个人身上算比率没有意义,
+   #   而页面上它看起来仍是一条会波动的曲线,比没有这张卡更容易读错。
+   #   新建时(10-22)的那个结论「约 17% 的人一句话没说就退」留在 git 历史里备查。
    # 🛑 2026-10-27 摘牌:「印度·0.99首购率与次日回来 · India Intro & Return」(Metabase 卡 434)。
    #   原因:和下面这张只差一个 WHERE,**剔除版才是对的**(A 类实验广告的落地链路是断的,会污染分母),
    #   两个数并存只会在会上被问「到底看哪个」。
