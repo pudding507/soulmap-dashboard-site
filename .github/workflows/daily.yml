@@ -65,8 +65,17 @@ permissions:
 jobs:
   # 🔴 2026-11-20 新增。这一步决定今天要不要跑 —— 见上面 schedule 那段。
   #    依据是仓库里的 `logs/runs.jsonl` 最后一行(主机每轮都会推上来)。
-  #    🛑 **同时看 run_date 和 n_cards**:只看日期的话,主机「跑了但抓砸了」
+  #    🛑 **同时看时间差和 n_cards**:只看轮数的话,主机「跑了但抓砸了」
   #       (guard 拦下、没发布)也会被当成跑过,那天就彻底没人补位了。
+  # 🔴 2026-12-04 改:原来比的是「最后一轮的 run_date 是不是等于今天(SGT)」,
+  #    **跨午夜会误判**。GitHub cron 是 best-effort(上面注释里自己写了「常晚
+  #    40min~2.5h」),而本 workflow 排在 SGT 22:20,距主机最后一轮 21:20 只留 1 小时。
+  #    2026-12-03 那次延迟 2h21m 起跑 ⇒ 落到 SGT 12-04 00:41,`date +%F` 变成 12-04,
+  #    仓库里最后一轮还是 12-03 ⇒ 判成「主机今天没跑成」,接手跑了一轮,
+  #    并用**缺 16 张卡**的结果覆盖掉主机 21:51 那轮完整的 81 张。
+  #    (缺卡是因为 Actions 走 Metabase API、撞 60 秒网关超时,那 16 张耗时全是 61.0 秒;
+  #     主机走直连数据库,同样的卡能跑 400~900 秒,不撞这堵墙。)
+  #    ⇒ 改成比**时间差**:主机最近一轮距今不足 8 小时就不接手,跨不跨午夜都一样。
   standby-check:
     runs-on: ubuntu-latest
     outputs:
@@ -79,18 +88,44 @@ jobs:
             echo "手动触发,不做补位判断,直接跑"
             echo "should_run=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          TODAY=$(TZ=Asia/Singapore date +%F)
-          LAST=$(tail -1 logs/runs.jsonl 2>/dev/null || echo '{}')
-          RUN_DATE=$(echo "$LAST" | python3 -c "import sys,json;print((json.load(sys.stdin) or {}).get('run_date',''))" 2>/dev/null || echo '')
-          N=$(echo "$LAST" | python3 -c "import sys,json;print((json.load(sys.stdin) or {}).get('n_cards',0))" 2>/dev/null || echo 0)
-          echo "今天=$TODAY  仓库里最后一轮=$RUN_DATE  抓到 $N 张"
-          if [ "$RUN_DATE" = "$TODAY" ] && [ "$N" -ge 35 ]; then
-            echo "✅ 主机今天已经跑过并发布($N 张),补位不用跑"
-            echo "should_run=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "⚠️ 仓库里最后一轮是 $RUN_DATE / $N 张 —— 主机今天没跑成,这次接手"
-            echo "should_run=true" >> "$GITHUB_OUTPUT"
-          fi
+          python3 - <<'PY'
+          import datetime, json, os
+          from zoneinfo import ZoneInfo
+
+          # 主机最近一轮距今不足 MIN_HOURS 小时就不接手。
+          # 8 小时的来由:主机四轮排 12:20 / 14:20 / 17:20 / 21:20,最大间隔是
+          # 21:20 → 次日 12:20 的 15 小时;本 workflow 排 22:20,正常情况下距
+          # 21:20 那轮只有 1 小时上下,就算延迟 2.5 小时也还在 8 小时内。
+          # 主机真整夜没跑,到起跑时必然早超过 8 小时,补位照样触发。
+          MIN_HOURS = 8
+
+          try:
+              last = json.loads(open('logs/runs.jsonl', encoding='utf-8').read().strip().split('\n')[-1])
+          except Exception as exc:
+              print(f'读不出 logs/runs.jsonl({exc}),按「主机没跑成」处理')
+              last = {}
+
+          at = last.get('at', '')
+          n = int(last.get('n_cards', 0) or 0)
+          now = datetime.datetime.now(ZoneInfo('Asia/Singapore')).replace(tzinfo=None)
+          try:
+              hours = (now - datetime.datetime.strptime(at, '%Y-%m-%d %H:%M')).total_seconds() / 3600
+          except Exception:
+              hours = 999.0
+
+          print(f'现在(SGT)={now:%Y-%m-%d %H:%M}  仓库里最后一轮={at or "无"}  '
+                f'抓到 {n} 张  距今 {hours:.1f} 小时')
+          if n >= 35 and hours < MIN_HOURS:
+              print(f'✅ 主机 {hours:.1f} 小时前刚跑过并发布({n} 张),补位不用跑')
+              should_run = 'false'
+          else:
+              print(f'⚠️ 最后一轮 {at or "无"} / {n} 张 / 距今 {hours:.1f} 小时 —— '
+                    f'主机没跑成,这次接手')
+              should_run = 'true'
+
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as fh:
+              fh.write(f'should_run={should_run}\n')
+          PY
 
   build:
     needs: standby-check
