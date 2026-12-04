@@ -1,13 +1,61 @@
 {
  "items": [
   {
+   "at": "2026-12-04 18:04",
+   "date": "2026-12-04",
+   "mmdd_hhmm": "12-04 18:04",
+   "what": "iOS 全面放开:Type B 与社区角色恢复显示",
+   "what_en": "iOS fully opened: Type B and community characters visible again",
+   "note": "18:04 配置生效:Type B 和社区角色在 iOS 上重新出现(11-11 18:15 起一直隐藏,见该行);18:15 起没有 iOS 安全图的角色也在 iOS 上出现,用原图;约 18:40 起 40 个 Type A 角色在 iOS 上换成保守穿着的头像。🛑 iOS 用户看到的角色池从这一刻起变大,iOS 的目录曝光、卡片点击、聊天角色分布、Type B 占比都不能和之前直接比。安卓和网页不受影响。",
+   "note_en": "A config change at 18:04 brings Type B and community characters back on iOS (hidden since 11-11 18:15, see that row); from 18:15 characters without an iOS-safe image also appear on iOS, using the original image; and from about 18:40 forty Type A characters switch to clothed avatars on iOS. The catalogue iOS users see grows from this moment, so iOS catalogue impressions, card taps, chat character mix and Type B share cannot be compared across it. Android and web are unaffected.",
+   "type": "运营",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-04 11:28",
+   "date": "2026-12-04",
+   "mmdd_hhmm": "12-04 11:28",
+   "what": "Type A Host 不再主动道晚安结束对话",
+   "what_en": "Type A Hosts no longer say goodnight to end the conversation",
+   "note": "开关 A2_STAY_IN_TALK,精简提示词组和原提示词组都开,只影响 Type A。累和忙只体现在说话方式上,Host 不再主动结束对话;用户自己要走时照常道别。离线回放:Host 主动收尾 9.6% → 4.0%,撞墙那一轮 17% → 6%,两边都不提充值。🛑 读 Type A 的聊天深度、撞墙后付费从这里切开;12-05 起看聊到 10 句 / 20 句和撞墙后付费。",
+   "note_en": "Feature flag A2_STAY_IN_TALK, on for both the lean-prompt and original-prompt arms, Type A only. Tiredness and busyness now show only in how the Host speaks; the Host no longer ends the conversation on its own, while users leaving of their own accord still get a goodbye. Offline replay: Host-initiated wrap-ups fall from 9.6% to 4.0%, and from 17% to 6% on the turn where the user hits the wall, with neither arm mentioning top-ups. Cut Type A chat depth and post-wall payment here; reaching 10 and 20 messages and post-wall payment are being read from 12-05.",
+   "type": "其他",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-04 11:22",
+   "date": "2026-12-04",
+   "mmdd_hhmm": "12-04 11:22",
+   "what": "Venus(G75Z-E)回复不再以「...」结尾,engine 版本号变更",
+   "what_en": "Venus (G75Z-E) replies no longer end in '...'; the engine version changes",
+   "note": "只影响 Venus(Slot B 和选了 Venus 的聊天),Jupiter 不受影响。原因在 G75Z-E 的第二步修改:它要求结尾「拖一下、用 ... 收」并沿用聊天里之前的习惯,一旦开始就一直这样;上线前 Venus 44.8% 的回复以「...」结尾、62% 的长聊天里出现 3 次以上(Jupiter 0.1%)。改后结尾要说完整,也不再重复角色已经说过的话;上线后到 18:30 的 2,760 条 Venus 回复里以「...」结尾 3.8%。🛑 soulmap_turn_log 里 rp_driver 的 engine 之前是 G75Z-E:7f2f805a,之后是 G75Z-E:43a830d9;读 Venus 的聊天深度、付费,或 G62Z-E vs G75Z-E 时从这里切开。上线前离线对比 30 个真实 Venus 聊天:盲评没变差,回复长度不变,未成年和成年探测结果一样。",
+   "note_en": "Venus only (Slot B and chats where the user picked Venus); Jupiter is unaffected. The cause sat in G75Z-E's second-pass rewrite, which asked replies to trail off with '...' and to follow the habits already present in the chat, so once it started it continued: before the change 44.8% of Venus replies ended in '...' and 62% of long chats had three or more (Jupiter 0.1%). Replies must now finish the sentence and must not repeat what the character has already said; in the 2,760 Venus replies from release to 18:30, 3.8% ended in '...'. In soulmap_turn_log, rp_driver.engine was G75Z-E:7f2f805a before and G75Z-E:43a830d9 after; cut Venus chat depth and payment, and any G62Z-E vs G75Z-E comparison, at this point. An offline comparison on 30 real Venus chats before release showed no blind-rating regression, unchanged reply length and identical minor and adult detection results.",
+   "type": "维护",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-03 17:30",
+   "date": "2026-12-03",
+   "mmdd_hhmm": "12-03 17:30",
+   "what": "Type A 广告落地页后端上线,落地页游客来源 web_landing",
+   "what_en": "Type A ad landing page backend live; landing visitors carry source web_landing",
+   "note": "落地页(soulmap.org/meet)的访客是单独的游客号,来源 web_landing,不占免费额度也不扣能量,每个游客每小时 14 条、每个 IP 每小时 60 条、每条 400 字。🛑 算 App 和网页的新用户、付费率时要剔除来源 web_landing,同时剔除测试号 92611、92616、92666。同日 17:30 服务端另有一项改动:Premium 月订阅能量 1,900 → 2,400,记在 12-03 17:08「订阅与大额能量包的发放量上调」那行的备注里。12-04 落地页两次换版:12:17 加 Meta Pixel 和两条下载链接,16:12 起下载点击按角色分成 DownloadTap_divya / DownloadTap_tanya(该 Pixel 开着受保护数据模式,自定义参数会被删,所以改成用事件名区分)。",
+   "note_en": "Visitors to the landing page (soulmap.org/meet) get separate guest accounts with source web_landing; they consume neither the free allowance nor Energy, and are capped at 14 messages per guest per hour, 60 per IP per hour and 400 characters per message. Exclude source web_landing when counting app and web new users and pay rate, and exclude the test accounts 92611, 92616 and 92666 as well. A second server change at 17:30 the same day raised Premium monthly Energy from 1,900 to 2,400 and is recorded in the notes of the 12-03 17:08 row on subscription and large-pack grants. The landing page was redeployed twice on 12-04: at 12:17 with the Meta Pixel and two download links, and from 16:12 download taps are split per character as DownloadTap_divya / DownloadTap_tanya (the Pixel runs in protected-data mode, which strips custom parameters, so the character is carried in the event name instead).",
+   "type": "其他",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
    "at": "2026-12-03 17:08",
    "date": "2026-12-03",
    "mmdd_hhmm": "12-03 17:08",
    "what": "订阅与大额能量包的发放量上调",
    "what_en": "Energy granted by subscriptions and large packs increased",
-   "note": "$9.99 Plus 月订阅和 $9.99 月卡 950 → 1,100,$19.99(L6) 1,950 → 2,300,$99.99(L7) 10,000 → 12,000。老 Plus 续费按 549 规则跟着变成 1,100;Premium 没改,仍是 1,900(原规则 Premium = Plus x 2,是否改成 2,200 未定)。价格没动,只有发放量变了 ⇒ 每能量单价降 13.6%~16.7%,跨这一刻比「每能量收入」或「每美元能量」会直接掉一档,不是业务变差。Energy 扣费规则一点没动。库里实测:17:08 之前最后一笔订阅仍发 950,12-04 01:33 第一笔已发 1,100,中间无订阅入账。",
-   "note_en": "$9.99 Plus monthly and the $9.99 one-month card go from 950 to 1,100; $19.99 (L6) from 1,950 to 2,300; $99.99 (L7) from 10,000 to 12,000. Legacy Plus renewals follow to 1,100 under the 549 rule; Premium was not changed and stays at 1,900 (the old rule was Premium = Plus x 2; whether to move it to 2,200 is undecided). Prices did not change, only the amounts granted, so energy-per-dollar drops 13.6%-16.7%: any 'revenue per energy' measure steps down across this moment, which is not a business decline. Consumption rules are unchanged. Verified in the database: the last subscription before 17:08 still granted 950, the first one at 12-04 01:33 granted 1,100, with none in between.",
+   "note": "$9.99 Plus 月订阅和 $9.99 月卡 950 → 1,100,$19.99(L6) 1,950 → 2,300,$99.99(L7) 10,000 → 12,000。老 Plus 续费按 549 规则跟着变成 1,100;Premium 这一次没动,但同日 17:30 单独改成 2,400(服务端 cedcf172,比本次上线晚 22 分钟),原规则 Premium = Plus x 2 不再成立。价格没动,只有发放量变了 ⇒ 每能量单价降 13.6%~16.7%,跨这一刻比「每能量收入」或「每美元能量」会直接掉一档,不是业务变差。Energy 扣费规则一点没动。库里实测:17:08 之前最后一笔订阅仍发 950,12-04 01:33 第一笔已发 1,100,中间无订阅入账。",
+   "note_en": "$9.99 Plus monthly and the $9.99 one-month card go from 950 to 1,100; $19.99 (L6) from 1,950 to 2,300; $99.99 (L7) from 10,000 to 12,000. Legacy Plus renewals follow to 1,100 under the 549 rule; Premium was not part of this release but was raised separately to 2,400 at 17:30 the same day (server commit cedcf172, 22 minutes later), so the old Premium = Plus x 2 rule no longer holds. Prices did not change, only the amounts granted, so energy-per-dollar drops 13.6%-16.7%: any 'revenue per energy' measure steps down across this moment, which is not a business decline. Consumption rules are unchanged. Verified in the database: the last subscription before 17:08 still granted 950, the first one at 12-04 01:33 granted 1,100, with none in between.",
    "type": "支付",
    "is_cutover": true,
    "on_board": true
@@ -37,6 +85,30 @@
    "on_board": true
   },
   {
+   "at": "2026-12-03 11:49",
+   "date": "2026-12-03",
+   "mmdd_hhmm": "12-03 11:49",
+   "what": "Type A 精简提示词 50/50 A/B 开跑,同批上线记忆改动",
+   "what_en": "Type A lean-prompt 50/50 A/B starts, shipped together with memory changes",
+   "note": "只影响 Type A,Type B 的代码没动。一半用户用精简提示词(主回复提示词 2,130 → 571 token),一半用原提示词;同批上线:790 个 Type A Host 补上 10 维说话性格、用户资料在不同 Type A 角色之间共享(在一个角色那里让它忘掉的名字和城市,别的角色不会再写回来)、Type A 后台只保留记忆整理这一步。🛑 读 Type A 回复质量、聊天深度要从这里切开,并按两组分开读。第一天读数(12-03 11:49 ~ 12-04 11:29)每组聊到 20 句的只有二十几人,还不显著;约 12-10 定留哪一组。",
+   "note_en": "Type A only; no Type B code changed. Half of users get a lean main reply prompt (2,130 to 571 tokens) and half keep the original, shipped together with: ten-dimension speaking personalities added to all 790 Type A Hosts, user profiles shared across Type A characters (a name or city the user asked one character to forget is no longer written back by another), and Type A background work reduced to the memory step alone. Cut Type A reply quality and chat depth here and read the two arms separately. Day-one numbers (12-03 11:49 to 12-04 11:29) have only about 26-29 users per arm reaching 20 messages, not yet significant; the arm to keep is due around 12-10.",
+   "type": "其他",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-01 17:53",
+   "date": "2026-12-01",
+   "mmdd_hhmm": "12-01 17:53",
+   "what": "Type B 角色扮演不再做危机检测,该部分危机标记归零",
+   "what_en": "Type B roleplay no longer runs crisis detection; crisis flags on those turns drop to zero",
+   "note": "Type B 虚构角色的回复不再调用外部审核,只用本地关键词表,App 也不再收到 crisisMode。🛑 Type B 角色自己回复的那些轮,危机标记数从这里起降到 0,这是预期结果,不是数据丢了;soulmap_turn_log 里 rp_driver 的 crisisWaived 照样记下原来的级别。Type B 没接、改由 System A 回复的那一轮仍按关键词表给危机级别。未成年人保护、Type A、类型未知的角色都不变。同一次重启还打开了长聊记忆检索加速。同日 16:08 另有一次上线,把 Type B 回复前的准备时间中位数从 0.79 秒降到约 0.3 秒(三项代码改动,没有开关,Type A 不受影响);12-01 两次上线合起来,第一段文字 G75Z 5.3 → 4.4 秒、G62Z 2.3 → 1.6 秒(中位数),两项各占多少分不开。",
+   "note_en": "Type B fictional characters' replies no longer call the external moderation service and rely on the local keyword list only, and the app no longer receives crisisMode. Crisis flags on turns the Type B character answered drop to zero from this point: this is the intended behaviour, not missing data, and rp_driver.crisisWaived in soulmap_turn_log still records the original level. Turns that Type B declines and System A answers still get a crisis level from the keyword list. Minor protection, Type A and characters of unknown type are unchanged. The same restart also enabled faster long-chat memory retrieval. A separate release at 16:08 the same day cut Type B pre-reply preparation time from a median of 0.79 s to about 0.3 s (three code changes, no feature flag, Type A unaffected); together the two 12-01 releases moved median time to first text from 5.3 to 4.4 s on G75Z and from 2.3 to 1.6 s on G62Z, and the two effects cannot be separated.",
+   "type": "其他",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
    "at": "2026-12-01 11:37",
    "date": "2026-12-01",
    "mmdd_hhmm": "12-01 11:37",
@@ -45,6 +117,42 @@
    "note": "原来只有 A 组(20)和 B 组(10),11-25 18:03 开跑。12-01 11:37 加入 B2 组:起始同样是 20,但第一次用完时不再送 +10。12-01 11:37 之后注册的新用户要按 soulmap_energy_start_arm 分三臂读,跨这一刻拿两臂口径比没有意义。和角色资料页照片是同一次服务端上线;Javier 列的 11:40 是通知时间,不是上线时间。",
    "note_en": "Until now the experiment had only arm A (20) and arm B (10), running since 11-25 18:03. Arm B2 was added on 12-01 11:37: it also starts at 20 but no longer grants the +10 on first depletion. Users registering after 12-01 11:37 must be split three ways on soulmap_energy_start_arm; comparing across this moment on the two-arm definition is meaningless. Shipped in the same server release as the character profile photos; the 11:40 in Javier's list is when the notice was sent, not the release time.",
    "type": "其他",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-11-30 15:55",
+   "date": "2026-11-30",
+   "mmdd_hhmm": "11-30 15:55",
+   "what": "Type A 回复流程优化,11-30 15:55 至 12-01 13:48 分四批上线",
+   "what_en": "Type A reply pipeline optimised across four releases, 11-30 15:55 to 12-01 13:48",
+   "note": "过渡窗口 11-30 15:55 ~ 12-01 13:48,共四批:11-30 15:55 Super Power 和照片对话也走新回复流程、同一轮不再重复跑意图判断和儿童保护;11-30 17:38 不再预写用不上的下一轮提示词;12-01 12:23 语音、练习、求助也走新流程,隔天接续,按国家推时区;12-01 13:41 和 13:48 关掉 7 个回复塑形开关。结果:Type A 第一段文字中位数约 11 秒 → 约 2.5 秒,每条用户消息成本约 1.06 → 0.20 美分,回答问题的回复从一百多字降到 44~71 字。🛑 读 Type A 的速度、成本、聊天深度时,11-30 15:55 之前和 12-01 13:48 之后分开看,中间这段是过渡,不要并进任何一边。",
+   "note_en": "Transition window 11-30 15:55 to 12-01 13:48, in four releases: 11-30 15:55 Super Power and photo chats moved onto the new reply pipeline, and intent detection plus the child-protection check stopped running twice in one turn; 11-30 17:38 the unused next-turn prompt is no longer pre-written; 12-01 12:23 voice, practice and help moved onto the new pipeline, with next-day continuation and country-based time zones; 12-01 13:41 and 13:48 seven reply-shaping switches were turned off. Result: Type A median time to first text goes from about 11 s to about 2.5 s, cost per user message from about 1.06 to 0.20 cents, and answers shorten from well over a hundred words to 44-71. Read Type A speed, cost and chat depth as before 11-30 15:55 and after 12-01 13:48; the span in between is a transition and must not be folded into either side.",
+   "type": "其他",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-11-30 14:29",
+   "date": "2026-11-30",
+   "mmdd_hhmm": "11-30 14:29",
+   "what": "付费得到的能量不再过期",
+   "what_en": "Energy granted by payment no longer expires",
+   "note": "订阅、老订阅续费、月卡发放的能量从这一刻起都不过期;当时还有效、会过期的 53 份付费能量也一并改成不过期,11-30 之前已经过期的没有补回。免费能量不变。🛑 付费用户的余额会变高、「用完」会变少,读付费用户的用完率、复购、撞墙后付费都要从这里切开。",
+   "note_en": "From this moment Energy granted by subscriptions, legacy subscription renewals and the month card no longer expires; the 53 paid grants that were still valid and still carried an expiry were converted as well, while grants that had already expired before 11-30 were not restored. Free Energy is unchanged. Paying users' balances rise and depletion becomes rarer, so depletion rate, repurchase and post-wall payment for paying users must be cut at this point.",
+   "type": "支付",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-11-30 02:16",
+   "date": "2026-11-30",
+   "mmdd_hhmm": "11-30 02:16",
+   "what": "Type B 英文 Slot B 换服务商,与 Slot A 同一家",
+   "what_en": "Type B English Slot B moved to the same provider as Slot A",
+   "note": "只改生产配置一行再重启,代码没变;换后 Slot A 和 Slot B 用同一家服务商(两边都是 GLM 5.3 的 FP4 版本),G75Z-E vs G62Z-E 只差 driver 本身。起因是 11-28 晚 Slot B 的服务商容量问题。成本:每条回复 G75Z-E 约 0.11 → 0.19 美分,Slot B 每周多约 $29,贵在输出。Slot A、阿语、10% 对照组不变。🛑 11-30 02:16 之前的 G75Z-E 数字是在原服务商上跑出来的,不要和之后直接混在一起。11-30 上午离线复测(同一份生产代码、同样 125 个对话)盲评两边没有可信差别。",
+   "note_en": "One line of production config changed and the service restarted; no code change. Slot A and Slot B now run on the same provider (both the FP4 build of GLM 5.3), so G75Z-E vs G62Z-E differs only in the driver itself. Triggered by a capacity problem at Slot B's previous provider on the evening of 11-28. Cost per reply for G75Z-E goes from about 0.11 to 0.19 cents, about $29 more per week on Slot B, the difference being output pricing. Slot A, Arabic and the 10% control are unchanged. G75Z-E figures from before 11-30 02:16 were produced on the previous provider and must not be pooled with later ones. An offline re-test on the morning of 11-30 (same production code, same 125 conversations) found no reliable blind-rating difference.",
+   "type": "维护",
    "is_cutover": true,
    "on_board": true
   },
@@ -536,5 +644,5 @@
   }
  },
  "stale": false,
- "fetched_at": "2026-12-04 17:20"
+ "fetched_at": "2026-12-04 21:20"
 }
