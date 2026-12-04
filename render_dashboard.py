@@ -1200,7 +1200,7 @@ SECTIONS = [
                   ("err_not_allowed","错:不允许购买 Not Allowed","int"),
                   ("err_other","错:其他 Other","int")],
             bar=["orders","credited_rate"],
-            note='只统计走完流程的单,十一月十九日起。最便宜的那一档掉得最多,而且失败几乎全是用户主动取消不是报错。空着的比率是分子不足十笔读不出,不是没有数据。要看某一档的逐日变化请用上面那张按天的卡。｜ Completed-flow orders only; the cheapest tier drops the most, mostly via user cancellation.')),
+            note='只统计走完流程的单,十一月十九日起。最便宜的那一档掉得最多,而且失败几乎全是用户主动取消不是报错。空着的比率是分子不足十笔读不出,不是没有数据。要看某一档的逐日变化请用上面那张按天的卡。🛑 十二月三日下午五点零八分起,澳洲和美国的充值页也改成显示完整五档,和印度同一套。那之后冒出来的新档位是显示改了,不是需求突然出现。同一时刻各档的发放量也上调了,价格没动。｜ Completed-flow orders only; the cheapest tier drops the most, mostly via user cancellation. 🛑 From Dec 3 17:08 SGT AU and US show all five tiers, and the energy granted per tier was raised.')),
    # 🛑 2026-12-03 下线「付款页成功率与真实失败」(Metabase 卡 433,SQL 已删,内容在 git 历史)。
    #   11-24 曾判「留作换之前的基线,不下线」,12-03 复核推翻:数据已经停了 20 天
    #   (最后有数 11-13),全表只剩 2~5 行、每行 3 个人,分子远不到十读不出。
@@ -1522,7 +1522,7 @@ SECTIONS = [
                   ("users","人数 Users","int"),
                   ("energy_spent","扣掉能量 Energy","int")],
             bar=["charges","users"],
-            note='Super Power 按档位逐日数扣费。定稿要活动每条扣 2、研究扣 10 和 50 三档,现在只有活动这一档在扣,研究两档一笔都没有,哪一档不出现就是还没上。档位靠扣费金额认,没有单独的类型列,以后两种价格撞到一起就分不开。没有扣费的日子不出行,不是补零。总共只有十八个人用过,单日的数不要单独下结论。｜ Super Power charges by tier; research tiers still zero.'))
+            note='🛑 这张卡数的不是 Super Power。十二月三日核实:每条扣两能量的那些笔,全部能对回聊天记录,扣的是 A 类角色的回复,和照片任务没有关系 —— 照片走的是次数额度,一个能量都不扣,两批人只重叠八个。卡名和定稿里的研究两档还留着是因为服务端尚未答复,那两档从十一月十三日建卡至今一笔都没有。档位靠扣费金额认,没有单独的类型列。没有扣费的日子不出行,不是补零。｜ 🛑 Despite the name, the rows here are Type A character replies charged 2 energy each, not Super Power photo tasks (those consume no energy). The two research tiers have never fired.'))
  ]),
  # ╔══════════════════════════════════════════════════════════════════════════╗
  # ║ 2026-11-19 新增:能量定价实验(Metabase 看板 25,卡 467~476)              ║
@@ -1572,7 +1572,7 @@ SECTIONS = [
                   ('margin_pct', '毛利率 %', 'd1'),
                   ],
             bar=['takehome_usd', 'margin_usd'],
-            note='一行一天。毛利等于到手收入减服务成本,不含广告花费和人力。成本从 11-06 中午起才记齐,更早的日子毛利率会偏高。当天没有成交也照样出一行,跳过会让趋势看起来比实际好。 ｜ One row per day. Margin is takehome less serving cost, excluding ad spend. Days with no sales still get a row.')),
+            note='一行一天。毛利等于到手收入减服务成本,不含广告花费和人力。成本从 11-06 中午起才记齐,更早的日子毛利率会偏高。当天没有成交也照样出一行,跳过会让趋势看起来比实际好。🛑 十二月三日下午五点零八分,订阅和大额能量包的发放量上调了,价格没动,等于每能量单价降了一成三到一成七,跨这一刻的每能量口径不要连起来读。 ｜ One row per day. Margin is takehome less serving cost, excluding ad spend. Days with no sales still get a row. 🛑 On Dec 3 17:08 SGT the energy granted per purchase was raised (prices unchanged), cutting unit price by 13.6-16.7%; do not read per-energy figures across that moment.')),
    ('energy_margin_band', '分条数段的每条毛利 · Margin by Message Number', 'table',
        dict(top=10,
             cols=[('message_band', '第几条 Message No.', 'text'),
@@ -1586,7 +1586,7 @@ SECTIONS = [
                   ('numerator_over_denominator', '分子/分母 Numerator', 'text'),
                   ],
             bar=['messages', 'margin_pct'],
-            note='一行一个条数档,分母是该档内的消息数。只统计近十四天注册的新用户,因为第几条是在窗口内从一数起的,放进老用户会把前十条那一档混满中段对话。聊得越久每条成本越高。换一个窗口长度,聊得最深那一档就会换成另一批人,两次读数不要直接比。 ｜ One row per message band; the denominator is messages in that band. Only users who signed up in the last 14 days, because the message number is counted from the start of the window.')),
+            note='一行一个条数档,分母是该档内的消息数。只统计近十四天注册的新用户,因为第几条是在窗口内从一数起的,放进老用户会把前十条那一档混满中段对话。聊得越久每条成本越高。换一个窗口长度,聊得最深那一档就会换成另一批人,两次读数不要直接比。🛑 十二月三日下午五点零八分,订阅和大额能量包的发放量上调了,价格没动,等于每能量单价降了一成三到一成七,跨这一刻的每能量口径不要连起来读。 ｜ One row per message band; the denominator is messages in that band. Only users who signed up in the last 14 days, because the message number is counted from the start of the window. 🛑 On Dec 3 17:08 SGT the energy granted per purchase was raised (prices unchanged), cutting unit price by 13.6-16.7%; do not read per-energy figures across that moment.')),
    ('energy_per_energy_country', '分国家每能量到手 · Revenue per Energy by Country', 'table',
        dict(top=25,
             cols=[('country', '国家 Country', 'text'),
@@ -1600,7 +1600,7 @@ SECTIONS = [
                   ('net_usd', '净额 Net $', 'd2'),
                   ],
             bar=['energy_consumed', 'takehome_usd_per_energy'],
-            note='一行一个国家,国家按注册时的地理位置判定,不是手机语言设置也不是商店地区。每能量到手等于该国到手收入除以该国消耗的能量,分子是付过钱的人,分母是所有消耗能量的人,两边不是同一批。消耗不足一百能量或买家不到十人的标读不出,澳洲就是后一种,四个买家里一个人占了绝大部分。净额不含广告花费。 ｜ One row per signup country. Revenue per energy is takehome divided by energy spent; the numerator and denominator are different groups of people. Rows with under 100 energy or fewer than 10 buyers are marked unreadable.')),
+            note='一行一个国家,国家按注册时的地理位置判定,不是手机语言设置也不是商店地区。每能量到手等于该国到手收入除以该国消耗的能量,分子是付过钱的人,分母是所有消耗能量的人,两边不是同一批。消耗不足一百能量或买家不到十人的标读不出,澳洲就是后一种,四个买家里一个人占了绝大部分。净额不含广告花费。🛑 十二月三日下午五点零八分,订阅和大额能量包的发放量上调了,价格没动,等于每能量单价降了一成三到一成七,跨这一刻的每能量口径不要连起来读。 ｜ One row per signup country. Revenue per energy is takehome divided by energy spent; the numerator and denominator are different groups of people. Rows with under 100 energy or fewer than 10 buyers are marked unreadable. 🛑 On Dec 3 17:08 SGT the energy granted per purchase was raised (prices unchanged), cutting unit price by 13.6-16.7%; do not read per-energy figures across that moment.')),
    ('energy_top_spenders', '大客户与取消 · Top Spenders & Cancellations', 'table',
        dict(top=20,
             cols=[('spend_rank', '排名 Rank', 'int'),
@@ -1620,8 +1620,13 @@ SECTIONS = [
    ('energy_start_arm', '起始能量两臂对照 · Starting Energy Arm Comparison', 'table',
        # 2026-11-28 新建(Metabase 卡 481)。起始能量 A/B 11-25 18:05 开跑,此前看板零覆盖。
        #   只建这一张:上一个实验(能量定价 D-594)建了十张,停掉时七张要一起下线。
-       dict(top=10,
-            cols=[('arm', '分组 Arm', 'text'),
+       # 🔴 2026-12-04:队列按 12-01 11:37 切两段。那一刻加了第三臂 B2,同时 B 臂停止分配,
+       #   三臂的队列窗口完全不同(A 全程 · B 11-25~12-01 · B2 12-01 起)。原来三行并排,
+       #   付费率和到手收入是「分组至今」累计 ⇒ A 有 9 天、B2 只有 3 天,B2 必然偏低。
+       #   现在 A 臂在两段各算各的分母:前段比 A vs B,后段比 A vs B2。
+       dict(top=12,
+            cols=[('stage', '队列段 Stage', 'text'),
+                  ('arm', '分组 Arm', 'text'),
                   ('surface', '端 Surface', 'text'),
                   ('start_energy', '起始能量 Start Energy', 'int'),
                   ('users', '分组人数 Users', 'int'),
@@ -1637,7 +1642,7 @@ SECTIONS = [
                   ('numerator_over_denominator', '分子/分母 Numerator', 'text'),
                   ],
             bar=['users', 'msg5_rate'],
-            note='一行一组,A 组起始 20 能量、B 组 10,实验 11-25 18:05 开跑。发满几条的分母是该组全部人,不是聊过天的人。次日回访另算一个分母,只含已经过完次日的人,所以那一列的分母比人数小。付费走服务端口径,到手按实收比例算,取不到时用 0.85。网页和 App 要分开看,不要把两端合起来比两臂。 ｜ One row per arm and surface. The message columns are shared over everyone in the arm; D1 return has its own smaller, matured denominator.'))
+            note='实验分两段读。十一月二十五日开跑时是 A 组起始二十能量、B 组十;十二月一日中午加了 B2 组,起始也是二十但第一次用完不再送十,同一时刻 B 组停止分组。所以前段比 A 和 B,后段比 A 和 B2,A 组在两段各算各的分母。🛑 不要跨段比,也不要把两段的 A 相加,那是同一批人被切开。后段开始得晚,付费相关的列还在累积。发满几条的分母是该组全部人;次日回访另算一个只含已过完次日的分母。网页和 App 分开看。 ｜ Read the two stages separately: A vs B before Dec 1 11:37, A vs B2 after. Arm A has its own denominator in each stage; never add the two A rows together.'))
  ]),
  ("⑭ 附录 · Appendix", [
    ("retention_d1", "留存 D1(设备) · Retention D1", "long_dim",
