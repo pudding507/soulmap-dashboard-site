@@ -1,6 +1,54 @@
 {
  "items": [
   {
+   "at": "2026-12-03 17:08",
+   "date": "2026-12-03",
+   "mmdd_hhmm": "12-03 17:08",
+   "what": "订阅与大额能量包的发放量上调",
+   "what_en": "Energy granted by subscriptions and large packs increased",
+   "note": "$9.99 Plus 月订阅和 $9.99 月卡 950 → 1,100,$19.99(L6) 1,950 → 2,300,$99.99(L7) 10,000 → 12,000。老 Plus 续费按 549 规则跟着变成 1,100;Premium 没改,仍是 1,900(原规则 Premium = Plus x 2,是否改成 2,200 未定)。价格没动,只有发放量变了 ⇒ 每能量单价降 13.6%~16.7%,跨这一刻比「每能量收入」或「每美元能量」会直接掉一档,不是业务变差。Energy 扣费规则一点没动。库里实测:17:08 之前最后一笔订阅仍发 950,12-04 01:33 第一笔已发 1,100,中间无订阅入账。",
+   "note_en": "$9.99 Plus monthly and the $9.99 one-month card go from 950 to 1,100; $19.99 (L6) from 1,950 to 2,300; $99.99 (L7) from 10,000 to 12,000. Legacy Plus renewals follow to 1,100 under the 549 rule; Premium was not changed and stays at 1,900 (the old rule was Premium = Plus x 2; whether to move it to 2,200 is undecided). Prices did not change, only the amounts granted, so energy-per-dollar drops 13.6%-16.7%: any 'revenue per energy' measure steps down across this moment, which is not a business decline. Consumption rules are unchanged. Verified in the database: the last subscription before 17:08 still granted 950, the first one at 12-04 01:33 granted 1,100, with none in between.",
+   "type": "支付",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-03 17:08",
+   "date": "2026-12-03",
+   "mmdd_hhmm": "12-03 17:08",
+   "what": "AU / US 充值页改为显示完整五档,和印度同一套",
+   "what_en": "AU / US top-up page now shows the full five tiers, same ladder as India",
+   "note": "五档五步:$0.49=80 / $0.99=130 / $1.99=220 / $4.99=500 / $9.99=1,020。其他国家不变,网页仍不卖 $0.49。🛑 不是「AU 第一次能买 $0.49」—— AU 历史上零星买到过 l1(最早 11-03,累计 15 笔),这次改的是充值页的档位显示。库里实测:AU 的 $0.49 档 12-03 当天 17:08 之前 0 笔,18:03 起连出 6 笔;$1.99 档同样只在 17:08 之后出现。630 的 L1 行写「12-04 上线」是更早的计划,以 631 文件头和这里的实测为准。",
+   "note_en": "Five tiers: $0.49=80 / $0.99=130 / $1.99=220 / $4.99=500 / $9.99=1,020. Other countries unchanged; the web store still does not sell $0.49. Note this is not 'AU can buy $0.49 for the first time' - AU had occasional l1 purchases before (earliest 11-03, 15 in total); what changed is which tiers the top-up page displays. Verified in the database: AU's $0.49 tier had zero purchases on 12-03 before 17:08 and six from 18:03 onward; the $1.99 tier likewise appears only after 17:08. The '12-04' in row L1 of doc 630 was the earlier plan; the header of doc 631 and this evidence supersede it.",
+   "type": "支付",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-03 17:08",
+   "date": "2026-12-03",
+   "mmdd_hhmm": "12-03 17:08",
+   "what": "聊天内模型选择:服务端上线(客户端入口未上)",
+   "what_en": "In-chat model picker: server side live (client entry point not yet shipped)",
+   "note": "新表 soulmap_chat_model_choice(一个聊天一行,只存选了哪个模型)和 soulmap_chat_model_switch(每次切换记一行)。Energy 扣费不变,所有模型一样。算法出错或超时时 showPicker 返回 false,入口自动藏起来。🛑 客户端入口还没上,用户暂时选不了 ⇒ 对现有读数没有影响,本条不作读数切点;入口放开那天另登一条。",
+   "note_en": "Two new tables: soulmap_chat_model_choice (one row per chat, holding only which model was picked) and soulmap_chat_model_switch (one row per switch). Energy consumption is unchanged and identical across models. If the algorithm errors or times out, showPicker returns false and the entry point hides itself. The client entry point has not shipped, so users cannot pick a model yet and no current readout is affected; this row is therefore not marked as an analysis cutover. A separate row will be logged on the day the entry point opens.",
+   "type": "其他",
+   "is_cutover": false,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-01 11:37",
+   "date": "2026-12-01",
+   "mmdd_hhmm": "12-01 11:37",
+   "what": "新用户起始能量实验加第三臂 B2:初始 20、不送首次用完的 +10",
+   "what_en": "Starting-energy experiment adds a third arm B2: 20 to start, no +10 on first depletion",
+   "note": "原来只有 A 组(20)和 B 组(10),11-25 18:03 开跑。12-01 11:37 加入 B2 组:起始同样是 20,但第一次用完时不再送 +10。12-01 11:37 之后注册的新用户要按 soulmap_energy_start_arm 分三臂读,跨这一刻拿两臂口径比没有意义。和角色资料页照片是同一次服务端上线;Javier 列的 11:40 是通知时间,不是上线时间。",
+   "note_en": "Until now the experiment had only arm A (20) and arm B (10), running since 11-25 18:03. Arm B2 was added on 12-01 11:37: it also starts at 20 but no longer grants the +10 on first depletion. Users registering after 12-01 11:37 must be split three ways on soulmap_energy_start_arm; comparing across this moment on the two-arm definition is meaningless. Shipped in the same server release as the character profile photos; the 11:40 in Javier's list is when the notice was sent, not the release time.",
+   "type": "其他",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
    "at": "2026-11-27 20:19",
    "date": "2026-11-27",
    "mmdd_hhmm": "11-27 20:19",
@@ -488,5 +536,5 @@
   }
  },
  "stale": false,
- "fetched_at": "2026-12-03 21:20"
+ "fetched_at": "2026-12-04 12:20"
 }
