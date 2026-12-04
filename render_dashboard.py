@@ -499,7 +499,7 @@ SECTIONS = [
              ("country","by country","country")])),
    ("growth_version_adoption", "版本覆盖率 · Version Adoption", "rate",
          dict(rate=("devices","daily_active_devices"), fmt="pct0", cap=9,
-              note="当天活跃设备按 App 版本拆分;设备一天内跨版本时归入较高版本 ｜ Daily active devices by app version; a device spanning versions in one day counts to the higher one",
+              note="当天活跃设备按 App 版本拆分,设备一天内跨版本时归入较高版本。十二月四日起把四段版本号算进来,此前像 3.9.9.1 这样的号整批没进分母,所以十一月二十七日到十二月三日这段的旧版占比偏高,不要跟那之前的数直接比。 ｜ Daily active devices by app version; a device spanning versions in one day counts to the higher one. Four-part version numbers are included from Dec 4; before that versions such as 3.9.9.1 were excluded from the denominator, so the older share from Nov 27 to Dec 3 reads too high and is not comparable with earlier figures.",
               dims=[("app_version","","app_version")])),
      ("growth_adgroup_d0_comparison", "广告组首日对照 · Ad-Group D0 Comparison", "table",
          dict(top=40,          # 不填 sort = 保持 SQL 的 ORDER BY date DESC, new_users DESC
