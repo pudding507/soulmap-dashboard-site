@@ -1505,7 +1505,7 @@ SECTIONS = [
                   ("load_failed_devices","加载失败 Load Failed","int")],
             bar=["entry_tap_devices","nonempty_rate"],
             note='有内容率低是正常的,不是故障:入口对所有角色显示,大部分人的回忆本来就是空的。三级不是严格嵌套,加载完可能多于页面打开,不要相除当转化率,只看量级是否匹配。埋点次日入库,最后一天通常偏低。｜ A low non-empty rate is expected; the three steps are NOT a nested funnel.')),
-   ("acceptance_power_charges", "Super Power 扣费验收 · Super Power Charges", "table",
+   ("acceptance_power_charges", "Power 扣费验收 · Power-Source Energy Charges", "table",
        # 2026-11-13 新建(Metabase 卡 465)。出处:WW48 定稿 〇.8 待办 8(D-564)。
        # 🔴 定稿要三档都扣(活动每条 2、研究 10 / 50),实测**只上了活动这一档**:
        #   2026-11-10 14:08:56 第一笔,到 11-13 共 70 笔 / 18 人;研究两档 0 笔。
@@ -1617,7 +1617,7 @@ SECTIONS = [
                   ],
             bar=['takehome_usd', 'net_usd'],
             note='一行一个人,近 30 天按到手收入排序,占比的分母是全部到手收入,不是前 20 名的和。净额出现负数不是算错,聊得多的人服务成本会高过他付的钱。取消续费不是退款,关掉自动续费时这一期的钱并没有退回去,真正的退款现在没有数据源。 ｜ One row per person, ranked by takehome over 30 days. Negative net is not an error. Cancellations are not refunds.')),
-   ('energy_start_arm', '起始能量两臂对照 · Starting Energy Arm Comparison', 'table',
+   ('energy_start_arm', '起始能量分臂对照 · Starting Energy Arm Comparison', 'table',
        # 2026-11-28 新建(Metabase 卡 481)。起始能量 A/B 11-25 18:05 开跑,此前看板零覆盖。
        #   只建这一张:上一个实验(能量定价 D-594)建了十张,停掉时七张要一起下线。
        # 🔴 2026-12-04:队列按 12-01 11:37 切两段。那一刻加了第三臂 B2,同时 B 臂停止分配,

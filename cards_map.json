@@ -200,14 +200,14 @@
   "card_id": 433,
   "sql": "付款页成功率与真实失败.sql",
   "dashboard": 24,
-  "file_ok": true
+  "file_ok": false
  },
  "退订时点分讲话前后": {
   "key": "churn_before_after_speaking",
   "card_id": 436,
   "sql": "退订时点分讲话前后.sql",
   "dashboard": 24,
-  "file_ok": true
+  "file_ok": false
  },
  "分市场实收价": {
   "key": "price_by_market",
@@ -221,7 +221,7 @@
   "card_id": 440,
   "sql": "印度软墙转化.sql",
   "dashboard": 24,
-  "file_ok": true
+  "file_ok": false
  },
  "退订与挽回链路": {
   "key": "churn_winback",
@@ -363,10 +363,10 @@
   "dashboard": 24,
   "file_ok": true
  },
- "Super Power 扣费验收": {
+ "Power 扣费验收": {
   "key": "acceptance_power_charges",
   "card_id": 465,
-  "sql": "Super Power 扣费验收.sql",
+  "sql": "Power 扣费验收.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -559,10 +559,10 @@
   "dashboard": 25,
   "file_ok": true
  },
- "起始能量两臂对照": {
+ "起始能量分臂对照": {
   "key": "energy_start_arm",
   "card_id": 481,
-  "sql": "起始能量两臂对照.sql",
+  "sql": "起始能量分臂对照.sql",
   "dashboard": 25,
   "file_ok": true
  }
