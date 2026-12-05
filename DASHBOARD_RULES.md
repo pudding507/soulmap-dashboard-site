@@ -37,13 +37,13 @@
 
 2026-11-19 那四次定时全是空跑(账号 billing 锁住,job 1 秒就被拒),所以改成跑在公司常开的那台机器上。
 ✅ **billing 那件已经修好了** —— 实测 11-24 起每一轮 Actions 都是 success,
-它现在是 22:20 的兜底(主机整天没跑成才接手,见下面的降级说明)。
+它现在是每天 **07:30** 的兜底(主机整夜没跑成才接手,见下面的降级说明)。
 
 | | |
 |---|---|
 | 机器 | 公司常开的那台 mac(macOS 15.8.1 · Python 3.9.6),和 cityplx、invader 两套看板同机。🛑 **地址和账号不写在这里** —— 本仓库是公开的,见本地 `CLAUDE.md` |
 | 目录 | `~/DataGripProjects/soulmap-upload` |
-| 定时 | launchd `com.soulmap.dashboard.refresh`,新加坡 12:20 / 14:20 / 17:20 / 21:20(和原 Actions 一致) |
+| 定时 | launchd `com.soulmap.dashboard.refresh`,新加坡 **每两小时一轮,偶数点 :15**(00:15 / 02:15 / … / 22:15,一天 12 轮)。2026-12-05 由一天 4 次改成这样;分钟位 :15 是为避开同机其它任务,小时位取偶数是为让换日后第一轮落在 12:15、离 ETL 有 73 分钟余量 |
 | 脚本 | `scheduled_refresh.sh`,装 / 重载用 `tools/install_primary.sh` |
 | 凭据 | `~/.soulmap_env`、`~/.lark_env`(600),**不进仓库、不随代码同步** |
 | 推送 | GitHub deploy key `~/.ssh/id_ed25519_soulmap`,只对这一个仓库有写权限 |

@@ -360,9 +360,9 @@ def render(raw_path: Path, out_path: Path, artifact: bool = False):
                       f"This page is a static snapshot taken on {meta.get('run_date', '?')} and does not "
                       "refresh on its own. Ask Chris to re-run the pipeline and republish for current numbers.")
     else:
-        freshness = T("数据直接查生产库,实时。每天跟主看板一起刷新 4 次(新加坡时间 12:20 / 14:20 / 17:20 / 21:20)。",
-                      "All cards query the production database live. Refreshed four times a day alongside the "
-                      "main dashboard (12:20 / 14:20 / 17:20 / 21:20 SGT).")
+        freshness = T("数据直接查生产库,实时。每天跟主看板一起刷新 12 次(新加坡时间每两小时一轮,偶数点 :15)。",
+                      "All cards query the production database live. Refreshed 12x daily alongside the "
+                      "main dashboard (every 2 hours, even hours at :15 SGT).")
 
     hdr = (f'<button id="langToggle" type="button">EN</button>'
            f'<header><h1>{title}</h1>'

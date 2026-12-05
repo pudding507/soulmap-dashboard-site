@@ -55,7 +55,7 @@ def append(raw_path: Path) -> int:
         print("⚠️ 没有 _meta,这一轮不记录")
         return 0
     failed = meta.get("failed") or []
-    # 🔴 2026-11-20 新增 runner。主机(launchd,一天四次)和 GitHub Actions(22:20 补位)
+    # 🔴 2026-11-20 新增 runner。主机(launchd,每两小时一轮)和 GitHub Actions(07:30 补位)
     #    都会往这个文件追加,不标来源的话排查时只能靠提交时间倒推,很别扭。
     #    判据:Actions 的 runner 上 GITHUB_ACTIONS=true,这是官方保证一直有的环境变量。
     runner = "actions" if os.environ.get("GITHUB_ACTIONS") == "true" else "host"

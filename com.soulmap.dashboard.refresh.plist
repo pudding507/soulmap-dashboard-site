@@ -2,9 +2,19 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
   SoulMap 看板定时刷新。装到主机器:tools/install_primary.sh 会把 __HOME__ 换成真实路径。
-  时间沿用 GitHub Actions 那版:新加坡 12:20 / 14:20 / 17:20 / 21:20。
-  🛑 主机器时区要是新加坡,不然这四个点对不上 ETL(firebase 实测 11:02 上下落库)。
+
+  🔴 2026-12-05 改:原来一天 4 次(12:20 / 14:20 / 17:20 / 21:20),夜里空 15 小时。
+     现在 **全天每 2 小时一轮,偶数小时 :15**,一天 12 轮。
+
+  🛑 分钟位是 :15,不要挪回整点或 10 的倍数。同一台机器上还跑着另外几套看板和同步任务,
+     它们占着 :00、:30、每 10 分钟整、:40、:05 —— :15 是唯一离它们都有 5 分钟以上余量的位置。
+  🛑 小时位必须是偶数。firebase 的 ETL 实测落在 11:02 上下:偶数制下换日后第一轮是 12:15,
+     余量 73 分钟;改成奇数就成了 11:15,只剩 13 分钟,ETL 稍微晚一点整天都拿前天的埋点数。
+  🛑 主机器时区要是新加坡,不然这些点全部对不上 ETL。
   🛑 不设 RunAtLoad —— 装的时候不该立刻抓一轮,手动跑用 bash scheduled_refresh.sh。
+
+  一轮墙上时间中位 31 分钟(最慢 39.9),离 120 分钟间隔还远,不会叠加;
+  scheduled_refresh.sh 另有锁(logs/.lock),上一轮没跑完就跳过。
 -->
 <plist version="1.0">
 <dict>
@@ -32,10 +42,18 @@
 
   <key>StartCalendarInterval</key>
   <array>
-    <dict><key>Hour</key><integer>12</integer><key>Minute</key><integer>20</integer></dict>
-    <dict><key>Hour</key><integer>14</integer><key>Minute</key><integer>20</integer></dict>
-    <dict><key>Hour</key><integer>17</integer><key>Minute</key><integer>20</integer></dict>
-    <dict><key>Hour</key><integer>21</integer><key>Minute</key><integer>20</integer></dict>
+    <dict><key>Hour</key><integer>0</integer><key>Minute</key><integer>15</integer></dict>
+    <dict><key>Hour</key><integer>2</integer><key>Minute</key><integer>15</integer></dict>
+    <dict><key>Hour</key><integer>4</integer><key>Minute</key><integer>15</integer></dict>
+    <dict><key>Hour</key><integer>6</integer><key>Minute</key><integer>15</integer></dict>
+    <dict><key>Hour</key><integer>8</integer><key>Minute</key><integer>15</integer></dict>
+    <dict><key>Hour</key><integer>10</integer><key>Minute</key><integer>15</integer></dict>
+    <dict><key>Hour</key><integer>12</integer><key>Minute</key><integer>15</integer></dict>
+    <dict><key>Hour</key><integer>14</integer><key>Minute</key><integer>15</integer></dict>
+    <dict><key>Hour</key><integer>16</integer><key>Minute</key><integer>15</integer></dict>
+    <dict><key>Hour</key><integer>18</integer><key>Minute</key><integer>15</integer></dict>
+    <dict><key>Hour</key><integer>20</integer><key>Minute</key><integer>15</integer></dict>
+    <dict><key>Hour</key><integer>22</integer><key>Minute</key><integer>15</integer></dict>
   </array>
 
   <key>StandardOutPath</key>

@@ -2481,8 +2481,11 @@ def render(raw_path: Path, out_path: Path, write_history: bool = False):
     #   不是 Meta 导出的表格(那个在「战情室/素材级对账」本地管线里,不进看板)。
     # 不说清楚的话,同一页上把「服务端今天的数」和「客户端昨天的数」并排读会误判。
     lag_note = i18n.bi(
-        '每天自动刷新 4 次(新加坡时间 12:20 / 14:20 / 17:20 / 21:20)',
-        'Auto-refreshed 4x daily (12:20 / 14:20 / 17:20 / 21:20 SGT)')
+        '每天自动刷新 12 次(新加坡时间每两小时一轮,偶数点 :15)。'
+        '客户端埋点表要等 11:00 的 ETL ⇒ <b>12:15 之前那几轮,埋点卡的最后一天是前天</b>',
+        'Auto-refreshed 12x daily (every 2 hours, even hours at :15 SGT). '
+        'Client-side event tables wait for the 11:00 ETL, so on runs before 12:15 '
+        '<b>those cards end one day earlier</b>')
     source_note = i18n.bi(
         '🛑 本页全部来自生产库,但两类表的新鲜度差一天:'
         '<b>服务端表</b>(额度墙 / 付费墙 / 邀请 / 回传对账 / 参考照 / 推送发送)= <b>实时</b>;'
