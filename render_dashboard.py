@@ -2490,13 +2490,20 @@ def render(raw_path: Path, out_path: Path, write_history: bool = False):
         '🛑 本页全部来自生产库,但两类表的新鲜度差一天:'
         '<b>服务端表</b>(额度墙 / 付费墙 / 邀请 / 回传对账 / 参考照 / 推送发送)= <b>实时</b>;'
         '<b>客户端埋点表</b> host.firebase_event(版本覆盖 / 语音 / 回忆页 / 各国首日深度)= <b>T+1</b>,'
-        '每天 11:00(SGT) 前入库前一天的数据 ⇒ <b>这些卡最后一天偏低或为 0,是没入库不是业务为 0</b>。',
+        '每天 11:00(SGT) 前入库前一天的数据 ⇒ <b>这些卡最后一天偏低或为 0,是没入库不是业务为 0</b>。'
+        '🛑 埋点表有两个坏日子:<b>11-30</b> 次数虚高约 37 倍;<b>12-04</b> 只入库 18% 的设备,'
+        '次数虚高约 11 倍、而且<b>分母完整分子塌陷</b>(如「渠道启动成功率」12-04 那行的 2.7%),'
+        '这两天的埋点卡一律不作数。',
         '🛑 Every card queries the production database, but the two kinds of tables are a day apart: '
         '<b>server tables</b> (quota wall, paywall, invites, postback reconciliation, reference photos, '
         'push sends) are <b>live</b>; the <b>client telemetry table</b> host.firebase_event (version '
         'adoption, voice, memories page, day-0 depth by country) is <b>T+1</b>, landing the previous '
         'day before 11:00 SGT ⇒ <b>a low or zero last day on those cards means not yet loaded, '
-        'not zero business</b>.')
+        'not zero business</b>. '
+        '🛑 Two bad days in the telemetry table: on <b>Nov 30</b> event counts are inflated ~37x; '
+        'on <b>Dec 4</b> only 18% of devices were loaded, so counts are inflated ~11x and '
+        '<b>denominators stay intact while numerators collapse</b> (e.g. the 2.7% on Dec 4 in '
+        'Channel Start Success). Telemetry cards do not count on these two days.')
     _boards = ",".join(str(x) for x in (meta.get("dashboard_ids") or [meta.get("dashboard_id","?")]))
     _n = sum(len(s["cards"]) for s in sections)
     _meta_zh = (f'数据 {meta.get("run_date","?")} · Metabase 看板 {_boards} · {_n} 卡'
