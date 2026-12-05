@@ -313,6 +313,21 @@ def main():
     raw_p = Path(a.raw)
     raw = json.loads(raw_p.read_text(encoding="utf-8")) if raw_p.exists() else {"_meta": {}, "metrics": {}}
     raw.setdefault("metrics", {}).update(out)
+    # 🔴 2026-12-05:清掉已下线卡留在文件里的残骸。
+    #    raw_metrics.json 是**累积**的(新抓的覆盖、没抓的保留,这是为了某张卡抓砸时
+    #    页面能继续显示上一版)。但一张卡下线之后再也不会被抓,它的数据就永远留在文件里:
+    #    12-05 实测 cards_map 只有 78 张,文件里却有 81 个 key,多出来的三张停在 12-03。
+    #    后果:① n_cards / timings 虚报(12-05 实际抓 78,记成 81,我自己就被骗过一次)
+    #          ② 谁直接读这个文件,会把三周前的数当成现在的
+    #    🛑 只在**全量跑**时清理。带 --cards 只跑几张时 mp 仍是全量,但那种场景下
+    #       文件里本来就该留着没跑的那些卡,不能按 out 来删。
+    if not a.cards:
+        known = {v["key"] for v in mp.values()}
+        stale = [k for k in raw["metrics"] if k not in known]
+        for k in stale:
+            del raw["metrics"][k]
+        if stale:
+            _log("🧹 清掉 %d 个已下线卡的残留:%s" % (len(stale), ", ".join(sorted(stale))))
     # 🛑 下游 log_run.py / check_stale_cards.py 认的是 Metabase 那套 _meta 字段
     #    (run_date / seconds / failed / timings)。不写这几个,运行日志和陈旧卡告警
     #    不会报错,只是**悄悄记不到东西** —— 2026-12-01 切直连时差点漏掉。
