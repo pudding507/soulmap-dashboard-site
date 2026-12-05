@@ -113,8 +113,29 @@ jobs:
           #    宁可页面旧 8 小时,也不要用 63 张覆盖 81 张。
           MIN_HOURS = 8
 
+          # 🔴 2026-12-05:改成**往前找最近一次真正成功的那轮**,不再只看最后一行。
+          #    此前主机抓数失败时 log_run.py 会照抄上一轮的 raw_metrics.json,
+          #    写出一行「81/81 卡 · 缺 0」的假成功 ⇒ 这里永远判成「主机刚跑过」,补位从不触发。
+          #    log_run.py 已同步修好(失败记 ok=false / n_cards=0),这里再加一道:
+          #    ok 为 false、或抓到不足 35 张的行,都当作没跑成,跳过去看更早的。
+          #    🛑 不能简单地「最后一行是失败就接手」—— 那会绕过 MIN_HOURS 保护:
+          #       主机偶发失败一轮(两小时后自己就好了)不该换成缺十几张卡的 Actions 版本。
+          #       所以仍然用「最近一次成功距今多久」来判。
           try:
-              last = json.loads(open('logs/runs.jsonl', encoding='utf-8').read().strip().split('\n')[-1])
+              rows = []
+              for line in open('logs/runs.jsonl', encoding='utf-8').read().strip().split('\n'):
+                  try: rows.append(json.loads(line))
+                  except Exception: pass
+              last = {}
+              skipped = 0
+              for r in reversed(rows):
+                  if r.get('ok') is False or int(r.get('n_cards', 0) or 0) < 35:
+                      skipped += 1
+                      continue
+                  last = r
+                  break
+              if skipped:
+                  print(f'跳过最近 {skipped} 行没跑成的记录,取更早那次成功的轮次来判断')
           except Exception as exc:
               print(f'读不出 logs/runs.jsonl({exc}),按「主机没跑成」处理')
               last = {}

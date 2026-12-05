@@ -132,7 +132,7 @@ python3 fetch_changes.py >> "$LOG" 2>&1 || log "⚠️ 拉 Lark 变更失败,沿
 fetch(){ perl -e 'alarm shift; exec @ARGV' 2400 python3 fetch_sql.py --workers 6 \
            --raw raw_metrics.json >> "$LOG" 2>&1; }
 log "开始抓数(直连)"
-if ! fetch; then log "抓数出错或超过 40 分钟,不发布"; python3 log_run.py >> "$LOG" 2>&1
+if ! fetch; then log "抓数出错或超过 40 分钟,不发布"; python3 log_run.py --fetch-failed >> "$LOG" 2>&1
   alert "抓数失败,这一轮没发布" "直连抓数出错或超过 40 分钟上限。线上保留上一版。\n日志尾部:\n$(tail -6 \"$LOG\")"
   exit 1; fi
 

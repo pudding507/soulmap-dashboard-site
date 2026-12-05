@@ -45,7 +45,25 @@ def load_runs():
     return out
 
 
-def append(raw_path: Path) -> int:
+def append(raw_path: Path, fetch_failed: bool = False) -> int:
+    # 🔴 2026-12-05 新增 fetch_failed。此前抓数失败时 scheduled_refresh.sh 也调一次本脚本,
+    #    但它照常去读 raw_metrics.json —— 那个文件还是**上一轮成功**的产物 ⇒
+    #    记出来的是一行「81/81 卡 · 缺 0 · 1768.1s」的假成功,数字一字不差来自上一轮。
+    #    实例:12-05 20:15 那轮跑到 48/78 撞 40 分钟上限被掐、没发布,
+    #    runs.jsonl 里却留下 `2026-12-05 20:55 · 81/81 · 缺 0`。
+    #    🛑 危害不只是看错:GitHub Actions 的 standby-check 用 runs.jsonl 判断主机是否正常,
+    #       假成功让它**永远不接手** —— 补位机制等于没有。
+    if fetch_failed:
+        runner = "actions" if os.environ.get("GITHUB_ACTIONS") == "true" else "host"
+        row = {"at": datetime.now(SGT).strftime("%Y-%m-%d %H:%M"), "runner": runner,
+               "ok": False, "run_date": None, "n_asked": None, "n_cards": 0,
+               "n_failed": None, "seconds": None, "round_seconds": [],
+               "failed": [], "timings": {}, "rounds_taken": {}}
+        LOG.parent.mkdir(parents=True, exist_ok=True)
+        with LOG.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        print(f"⚠️ 记了一轮**失败**:{row['at']} [{runner}] · 抓数没跑完,线上保留上一版")
+        return 0
     try:
         meta = json.loads(raw_path.read_text(encoding="utf-8")).get("_meta", {})
     except Exception as e:
@@ -62,6 +80,7 @@ def append(raw_path: Path) -> int:
     row = {
         "at": datetime.now(SGT).strftime("%Y-%m-%d %H:%M"),
         "runner": runner,
+        "ok": True,                       # 2026-12-05 新增,和上面 fetch_failed 那支成对
         "run_date": meta.get("run_date"),
         "n_asked": meta.get("n_asked"),
         "n_cards": meta.get("n_cards"),
@@ -134,6 +153,8 @@ def main() -> int:
     ap.add_argument("--show", type=int, metavar="N", help="看最近 N 轮")
     ap.add_argument("--slow", type=int, metavar="N", help="看最近一轮最慢的 N 张卡")
     ap.add_argument("--trend", metavar="卡名", help="看某张卡的耗时变化")
+    ap.add_argument("--fetch-failed", action="store_true",
+                    help="抓数没跑完时用:记一行失败,不去读上一轮的 raw_metrics.json")
     a = ap.parse_args()
     if a.show:
         return show(a.show)
@@ -141,7 +162,7 @@ def main() -> int:
         return slow(a.slow)
     if a.trend:
         return trend(a.trend)
-    return append(Path(a.raw))
+    return append(Path(a.raw), fetch_failed=a.fetch_failed)
 
 
 if __name__ == "__main__":
