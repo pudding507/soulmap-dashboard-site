@@ -195,33 +195,12 @@
   "dashboard": 24,
   "file_ok": true
  },
- "付款页成功率与真实失败": {
-  "key": "billing_sheet_success",
-  "card_id": 433,
-  "sql": "付款页成功率与真实失败.sql",
-  "dashboard": 24,
-  "file_ok": false
- },
- "退订时点分讲话前后": {
-  "key": "churn_before_after_speaking",
-  "card_id": 436,
-  "sql": "退订时点分讲话前后.sql",
-  "dashboard": 24,
-  "file_ok": false
- },
  "分市场实收价": {
   "key": "price_by_market",
   "card_id": 438,
   "sql": "分市场实收价.sql",
   "dashboard": 24,
   "file_ok": true
- },
- "印度软墙转化": {
-  "key": "india_soft_wall",
-  "card_id": 440,
-  "sql": "印度软墙转化.sql",
-  "dashboard": 24,
-  "file_ok": false
  },
  "退订与挽回链路": {
   "key": "churn_winback",
@@ -279,17 +258,17 @@
   "dashboard": 24,
   "file_ok": true
  },
- "每天发放能量(按来源)": {
-  "key": "energy_daily_grants",
-  "card_id": 452,
-  "sql": "每天发放能量(按来源).sql",
-  "dashboard": 24,
-  "file_ok": true
- },
  "免费语音体验": {
   "key": "energy_free_voice_trial",
   "card_id": 454,
   "sql": "免费语音体验.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "每天发放能量(按来源)": {
+  "key": "energy_daily_grants",
+  "card_id": 452,
+  "sql": "每天发放能量(按来源).sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -377,10 +356,10 @@
   "dashboard": 24,
   "file_ok": true
  },
- "推送发送与送达": {
-  "key": "retention_push_delivery",
-  "card_id": 379,
-  "sql": "推送发送与送达.sql",
+ "对话时长": {
+  "key": "chat_session_duration",
+  "card_id": 351,
+  "sql": "对话时长.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -430,6 +409,13 @@
   "key": "discover_character_daily_ctr",
   "card_id": 382,
   "sql": "每日角色 CTR.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "推送发送与送达": {
+  "key": "retention_push_delivery",
+  "card_id": 379,
+  "sql": "推送发送与送达.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -486,13 +472,6 @@
   "key": "chat_daily_msgs_per_user",
   "card_id": 349,
   "sql": "当天人均消息数.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
- "对话时长": {
-  "key": "chat_session_duration",
-  "card_id": 351,
-  "sql": "对话时长.sql",
   "dashboard": 24,
   "file_ok": true
  },
