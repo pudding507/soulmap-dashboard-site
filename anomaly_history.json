@@ -122,9 +122,9 @@
   "2026-12-06": [
    "discover_character_coverage",
    "growth_version_adoption",
+   "retention_d1_effective",
    "discover_click_position_distribution",
-   "growth_new_user",
-   "growth_dau"
+   "growth_new_user"
   ]
  }
 }
