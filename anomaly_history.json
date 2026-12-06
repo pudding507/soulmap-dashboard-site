@@ -121,8 +121,8 @@
   ],
   "2026-12-06": [
    "discover_character_coverage",
-   "growth_version_adoption",
    "retention_d1_effective",
+   "growth_version_adoption",
    "discover_click_position_distribution",
    "growth_new_user"
   ]
