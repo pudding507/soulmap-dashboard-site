@@ -125,6 +125,13 @@
    "growth_version_adoption",
    "discover_click_position_distribution",
    "growth_new_user"
+  ],
+  "2026-12-07": [
+   "discover_character_coverage",
+   "growth_version_adoption",
+   "chat_engaged_new_user_rate",
+   "growth_new_user",
+   "growth_dau"
   ]
  }
 }
