@@ -51,6 +51,12 @@ INC_CARDS = {
 
 def _log(m): print(m, flush=True)
 
+
+def write_json_atomic(path, data):
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    temporary.replace(path)
+
 # ── 连接 ──────────────────────────────────────────────────────────────────
 def creds():
     need = ("SOULMAP_DB_HOST", "SOULMAP_DB_USER", "SOULMAP_DB_PASS")
@@ -144,9 +150,9 @@ def inc_merge(card, cache, recent, days):
 def save_cache(card, rows, mode):
     cfg = INC_CARDS[card]; f = cache_path(card); f.parent.mkdir(parents=True, exist_ok=True)
     through = max((str(r[cfg["date_col"]])[:10] for r in rows), default=date.today().isoformat())
-    f.write_text(json.dumps({"through": through, "mode": mode,
-                             "saved_at": datetime.now().isoformat(timespec="seconds"),
-                             "rows": rows}, ensure_ascii=False), encoding="utf-8")
+    write_json_atomic(f, {"through": through, "mode": mode,
+                          "saved_at": datetime.now().isoformat(timespec="seconds"),
+                          "rows": rows})
 
 # ── SQL 从哪来 ────────────────────────────────────────────────────────────
 def _sql_cache_path(card_id):
@@ -262,12 +268,16 @@ def main():
     ap.add_argument("--raw", default="raw_metrics.json", help="并进这个文件(不存在就新建)")
     ap.add_argument("--out", help="写到哪;默认原地改 --raw")
     ap.add_argument("--dry-run", action="store_true", help="只跑不写")
+    ap.add_argument("--checkpoint", action="store_true",
+                    help="每张卡完成后保存到本轮 --out，由调用方决定是否发布")
     ap.add_argument("--workers", type=int, default=4,
                     help="并发条数。直连没有 60 秒超时,并发只会让每张慢一点,不会让它失败")
     ap.add_argument("--sql-from", choices=("metabase", "local"), default="metabase",
                     help="卡的 SQL 从哪读。默认 metabase(主机上只有这条路走得通);"
                          "local 读 soulmap_dashboard/Metabase/*.sql,只在本机调试用")
     a = ap.parse_args()
+    if a.checkpoint and (a.dry_run or not a.out or Path(a.out).resolve() == Path(a.raw).resolve()):
+        ap.error("--checkpoint 需要独立的 --out，并且不能与 --dry-run 一起用")
 
     mp = json.loads(MAP_FILE.read_text(encoding="utf-8"))
     want = [c.strip() for c in a.cards.split(",")] if a.cards else list(mp)
@@ -279,73 +289,86 @@ def main():
     # 🛑 SQL 先一次性备齐再开跑。12-02 踩过:SQL 在循环里才读,主机上没有那个目录,
     #    84 张卡各失败一次、整轮白跑,而且告警写的是「出错或超过 40 分钟」,看着像超时。
     sqls = load_sql(a.sql_from, want, mp)
-    want = [c for c in want if c in sqls]
-    workers = max(1, min(a.workers, len(want)))
-    _log("✅ 直连 OK,要跑 %d 张卡,并发 %d" % (len(want), workers))
-    out, failed, total, done = {}, [], time.time(), [0]
-    lock = threading.Lock()
-
+    runnable = [card for card in want if card in sqls]
+    workers = max(1, min(a.workers, len(runnable)))
+    _log("✅ 直连 OK,要跑 %d 张卡,并发 %d" % (len(runnable), workers))
+    started = time.monotonic()
     timings = {}
+    completed_at = {}
+    raw_path = Path(a.raw)
+    if not a.dry_run and raw_path.exists():
+        raw = json.loads(raw_path.read_text(encoding="utf-8"))
+    else:
+        raw = {"_meta": {}, "metrics": {}}
+    metrics = raw.setdefault("metrics", {})
+    meta = raw.setdefault("_meta", {})
+    previous = meta.get("sql_direct") or {}
+    last_success = dict(previous.get("last_success") or {})
+    for key in previous.get("cards") or []:
+        if previous.get("run_at"):
+            last_success.setdefault(key, previous["run_at"])
+    if not a.cards:
+        known = {info["key"] for info in mp.values()}
+        for key in metrics.keys() - known:
+            del metrics[key]
+        last_success = {key: stamp for key, stamp in last_success.items() if key in known}
+
+    def save_result():
+        wall = round(time.monotonic() - started, 1)
+        meta.update({
+            "run_date": date.today().isoformat(),
+            "source": "直连 MySQL(fetch_sql.py,SQL 来自 %s)" % a.sql_from,
+            "n_asked": len(want), "n_cards": len(timings),
+            "seconds": wall, "round_seconds": [wall],
+            "failed": [card for card in want if card not in timings],
+            "timings": timings, "rounds_taken": {card: 1 for card in timings},
+        })
+        meta["sql_direct"] = {
+            "run_at": datetime.now().isoformat(timespec="seconds"),
+            "workers": workers, "cards": sorted(completed_at),
+            "last_success": last_success,
+            "requested_keys": [mp[card]["key"] for card in want],
+        }
+        write_json_atomic(Path(a.out or a.raw), raw)
+
     def one(card):
-        t0 = time.time()
+        start = time.monotonic()
         rows, how = fetch_card(thread_conn(), card, mp[card], sqls[card])
-        return card, rows, how, time.time() - t0
+        return rows, how, time.monotonic() - start
 
+    # 外层 40 分钟硬限制可能突然结束进程。只在独立暂存文件原子写入，
+    # 每次快照都把尚未成功的卡标记在 failed；主机读取时不依赖进程收尾。
+    if a.checkpoint:
+        save_result()
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        futs = {pool.submit(one, c): c for c in want}
-        for f in as_completed(futs):
-            card = futs[f]
-            with lock:
-                done[0] += 1; i = done[0]
+        futures = {pool.submit(one, card): card for card in runnable}
+        for index, future in enumerate(as_completed(futures), 1):
+            card = futures[future]
             try:
-                _, rows, how, sec = f.result()
-                out[mp[card]["key"]] = rows
-                timings[card] = round(sec, 1)
-                _log("  [%d/%d] %-24s %s" % (i, len(want), card, how))
-            except Exception as e:
-                failed.append(card)
-                _log("  [%d/%d] %-24s ❌ %s" % (i, len(want), card, str(e)[:160]))
-    _log("\n共 %.1f 分钟,成功 %d 张,失败 %d 张 %s"
-         % ((time.time()-total)/60, len(out), len(failed), failed or ""))
+                rows, how, seconds = future.result()
+            except Exception as error:
+                _log("  [%d/%d] %-24s ❌ %s" % (index, len(runnable), card, str(error)[:160]))
+                continue
+            key = mp[card]["key"]
+            stamp = datetime.now().isoformat(timespec="seconds")
+            completed_at[key] = stamp
+            last_success[key] = stamp
+            metrics[key] = rows
+            timings[card] = round(seconds, 1)
+            if a.checkpoint:
+                save_result()
+            _log("  [%d/%d] %-24s %s" % (index, len(runnable), card, how))
 
+    failed = [card for card in want if card not in timings]
+    _log("\n共 %.1f 分钟,成功 %d 张,失败 %d 张 %s"
+         % ((time.monotonic() - started) / 60, len(timings), len(failed), failed or ""))
     if a.dry_run:
         return 0
-    raw_p = Path(a.raw)
-    raw = json.loads(raw_p.read_text(encoding="utf-8")) if raw_p.exists() else {"_meta": {}, "metrics": {}}
-    raw.setdefault("metrics", {}).update(out)
-    # 🔴 2026-12-05:清掉已下线卡留在文件里的残骸。
-    #    raw_metrics.json 是**累积**的(新抓的覆盖、没抓的保留,这是为了某张卡抓砸时
-    #    页面能继续显示上一版)。但一张卡下线之后再也不会被抓,它的数据就永远留在文件里:
-    #    12-05 实测 cards_map 只有 78 张,文件里却有 81 个 key,多出来的三张停在 12-03。
-    #    后果:① n_cards / timings 虚报(12-05 实际抓 78,记成 81,我自己就被骗过一次)
-    #          ② 谁直接读这个文件,会把三周前的数当成现在的
-    #    🛑 只在**全量跑**时清理。带 --cards 只跑几张时 mp 仍是全量,但那种场景下
-    #       文件里本来就该留着没跑的那些卡,不能按 out 来删。
-    if not a.cards:
-        known = {v["key"] for v in mp.values()}
-        stale = [k for k in raw["metrics"] if k not in known]
-        for k in stale:
-            del raw["metrics"][k]
-        if stale:
-            _log("🧹 清掉 %d 个已下线卡的残留:%s" % (len(stale), ", ".join(sorted(stale))))
-    # 🛑 下游 log_run.py / check_stale_cards.py 认的是 Metabase 那套 _meta 字段
-    #    (run_date / seconds / failed / timings)。不写这几个,运行日志和陈旧卡告警
-    #    不会报错,只是**悄悄记不到东西** —— 2026-12-01 切直连时差点漏掉。
-    wall = round(time.time() - total, 1)
-    meta = raw.setdefault("_meta", {})
-    meta.update({
-        "run_date": date.today().isoformat(),
-        "source": "直连 MySQL(fetch_sql.py,SQL 来自 %s)" % a.sql_from,
-        "n_asked": len(want), "n_cards": len(out),
-        "seconds": wall, "round_seconds": [wall],
-        "failed": failed, "timings": timings,
-        "rounds_taken": {c: 1 for c in timings},
-    })
-    meta["sql_direct"] = {"run_at": datetime.now().isoformat(timespec="seconds"),
-                          "workers": workers, "cards": sorted(out)}
-    Path(a.out or a.raw).write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
+    save_result()
     _log("已并进 %s" % (a.out or a.raw))
-    return 1 if failed else 0
+    # 暂存模式的成功仅表示快照可用，实际发布门槛由主机判断。
+    return 1 if failed and not a.checkpoint else 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

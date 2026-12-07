@@ -50,7 +50,8 @@ if [ -d logs/.lock ] && [ $(( $(date +%s) - $(stat -f %m logs/.lock) )) -gt 4200
   log "锁已超过 70 分钟,当成旧锁清掉"; rmdir logs/.lock 2>/dev/null
 fi
 if ! mkdir logs/.lock 2>/dev/null; then log "上一次还在跑,跳过"; exit 0; fi
-trap 'rmdir logs/.lock 2>/dev/null' EXIT
+stage_dir=""
+trap 'if [ -n "$stage_dir" ]; then rm -f "$stage_dir/result.json" "$stage_dir/result.json.tmp"; rmdir "$stage_dir"; fi; rmdir logs/.lock 2>/dev/null' EXIT
 
 log "===== 开始 ====="
 for v in METABASE_USER METABASE_PASSWORD; do
@@ -129,12 +130,30 @@ python3 fetch_changes.py >> "$LOG" 2>&1 || log "⚠️ 拉 Lark 变更失败,沿
 #     🛑 加卡 / 改卡名之后要跑 tools/refresh_cards_map.py 重新生成 cards_map.json。
 #   【退回去怎么退】把下面这段换回 `python3 fetch_metabase.py --out raw_metrics.json`。
 #     fetch_metabase.py 原样保留,没有删。
+stage_dir=$(mktemp -d logs/.fetch.XXXXXXXX) || exit 1
+stage_result="$stage_dir/result.json"
 fetch(){ perl -e 'alarm shift; exec @ARGV' 2400 python3 fetch_sql.py --workers 6 \
-           --raw raw_metrics.json >> "$LOG" 2>&1; }
+           --raw raw_metrics.json --out "$stage_result" --checkpoint >> "$LOG" 2>&1; }
 log "开始抓数(直连)"
-if ! fetch; then log "抓数出错或超过 40 分钟,不发布"; python3 log_run.py --fetch-failed >> "$LOG" 2>&1
-  alert "抓数失败,这一轮没发布" "直连抓数出错或超过 40 分钟上限。线上保留上一版。\n日志尾部:\n$(tail -6 \"$LOG\")"
+fetch_rc=0
+fetch || fetch_rc=$?
+# Perl 的 SIGALRM 退出码是 128+14。它可能在最后几张卡尚未返回时截断进程，
+# 这时读取本轮最后一个原子快照。其他异常按整轮失败处理。
+if [ "$fetch_rc" -ne 0 ] && [ "$fetch_rc" -ne 142 ]; then
+  log "抓数出错($fetch_rc),不发布"; python3 log_run.py --fetch-failed >> "$LOG" 2>&1
+  alert "抓数失败,这一轮没发布" "直连抓数出错($fetch_rc)。线上保留上一版。"
   exit 1; fi
+
+# 只数本轮成功的卡；累计保留的旧数据不能算进 35 张发布门槛。
+n=$(python3 -c 'import json,sys; m=json.load(open(sys.argv[1]))["_meta"]; print(m["n_cards"])' "$stage_result" 2>/dev/null) || n=0
+if [ "$n" -lt 35 ]; then
+  log "只抓到 $n 张新卡(门槛 35),不发布,线上保留上一版"
+  python3 log_run.py --fetch-failed >> "$LOG" 2>&1
+  alert "抓到的卡太少,这一轮没发布" "本轮只抓到 $n 张(门槛 35)，线上保留上一版。"
+  exit 1; fi
+if [ "$fetch_rc" -eq 142 ]; then log "触及 40 分钟上限,发布已抓到的 $n 张卡"; fi
+mv -f "$stage_result" raw_metrics.json || { log "暂存结果合并失败,不发布"; exit 1; }
+log "抓到 $n 张卡"
 
 # 这一轮抓了多久、哪几张慢、哪几张没抓到 → logs/runs.jsonl
 python3 log_run.py >> "$LOG" 2>&1 || log "⚠️ 记录运行日志失败(不影响发布)"
@@ -143,13 +162,6 @@ python3 log_run.py >> "$LOG" 2>&1 || log "⚠️ 记录运行日志失败(不影
 #    页面上这些卡只是「沿用旧值」,不报错、不缺卡,门槛 35 那条护栏也拦不住 ——
 #    实测 11-25~11-27 有四张卡长期抓不到,一直没人发现。
 python3 check_stale_cards.py >> "$LOG" 2>&1 || log "⚠️ 陈旧卡检查失败(不影响发布)"
-
-# 护栏:抓到的卡太少就不发布,线上保留上一版,别出半截页面
-n=$(python3 -c "import json;print(len(json.load(open('raw_metrics.json')).get('metrics',{})))" 2>/dev/null || echo 0)
-if [ "$n" -lt 35 ]; then log "❌ 只抓到 $n 张卡(门槛 35),不发布,线上保留上一版"
-  alert "抓到的卡太少,这一轮没发布" "只抓到 $n 张(门槛 35)。线上保留上一版,不会出半截页面。"
-  exit 1; fi
-log "抓到 $n 张卡"
 
 # 抓完数再跑一次:百分比量纲那条要有 raw_metrics.json 才验得了
 # 同上:不拦截,只告警。这一轮里**唯一真会显示错数**的是百分比量纲那条

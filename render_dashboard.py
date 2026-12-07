@@ -2191,11 +2191,11 @@ def _carry(prev_cards: dict, mid: str, prev_date: str | None,
     #   而且页头的「缺 N」数不到它(它被当成"沿用旧值"而不是"缺")。
     #   改后:上次失败 + 这次没抓到 → 这张卡**不显示**,并计入「缺 N」。
     #   宁可少一张,也不要显示一张带错误的僵尸卡。
-    if card.get("error") is not None: return None
-    stale = card.get("stale") or prev_date
+    if card.get("error") is not None or card.get("kind") == "unavailable": return None
+    stale = card.get("stale") or card.get("fetched_at") or prev_date
     if not stale: return None
     try:
-        age = (datetime.now().date() - datetime.strptime(stale, "%Y-%m-%d").date()).days
+        age = (datetime.now().date() - datetime.fromisoformat(stale).date()).days
     except ValueError:
         return None
     if age > STALE_MAX_DAYS: return None
@@ -2498,12 +2498,29 @@ def render(raw_path: Path, out_path: Path, write_history: bool = False):
     for a, c in ALIAS.items():          # 现卡名 → 权威 metric_id,两种都能认
         if a in metrics and c not in metrics: metrics[c] = metrics[a]
     prev_cards, prev_date = _load_prev(out_path)   # 必须在覆盖 out_path 之前读
+    direct = meta.get("sql_direct") or {}
+    requested = set(direct.get("requested_keys") or [])
+    refreshed = set(direct.get("cards") or [])
+    last_success = direct.get("last_success") or {}
+    missed = requested - refreshed
+    fresh_metrics = {key: rows for key, rows in metrics.items() if key not in missed}
     sections, carried = [], []
     for sec, cards in SECTIONS:
         built = []
         for spec in cards:
-            card = build_card(metrics, *spec)
-            if card is None:                       # 抓失败 / 无数据 → 沿用上一次
+            key, title, _, settings = spec
+            if key in missed:
+                # 保留上一次的列和口径说明，避免把旧数贴上刚改的口径。
+                card = _carry(prev_cards, key, last_success.get(key) or prev_date)
+                if card:
+                    carried.append(title)
+                else:
+                    card = dict(id=key, title=title, kind="unavailable", note=settings.get("note"))
+            else:
+                card = build_card(fresh_metrics, *spec)
+                if card and key in refreshed:
+                    card["fetched_at"] = last_success.get(key)
+            if card is None:                       # 无数据 → 沿用上一次
                 card = _carry(prev_cards, spec[0], prev_date,
                               title=spec[1],
                               note=(spec[3].get("note") if len(spec) > 3
@@ -2557,10 +2574,10 @@ def render(raw_path: Path, out_path: Path, write_history: bool = False):
     _boards = ",".join(str(x) for x in (meta.get("dashboard_ids") or [meta.get("dashboard_id","?")]))
     _n = sum(len(s["cards"]) for s in sections)
     _meta_zh = (f'数据 {meta.get("run_date","?")} · Metabase 看板 {_boards} · {_n} 卡'
-                + (f' · 缺 {len(failed)}' if failed else '')
+                + (f' · 本轮未更新 {len(failed)}' if failed else '')
                 + (f' · 沿用旧值 {len(carried)}' if carried else ''))
     _meta_en = (f'Data {meta.get("run_date","?")} · Metabase dashboards {_boards} · {_n} cards'
-                + (f' · {len(failed)} missing' if failed else '')
+                + (f' · {len(failed)} not refreshed' if failed else '')
                 + (f' · {len(carried)} carried over' if carried else ''))
     hdr = (f'<header><h1>SoulMap 看板 · SoulMap Dashboard</h1><div class="meta">'
            + i18n.bi(_meta_zh, _meta_en) +
@@ -2570,7 +2587,7 @@ def render(raw_path: Path, out_path: Path, write_history: bool = False):
            # 2026-10-28:「今天变化最大的 5 个数」放在横幅之后、卡片之前 ——
            # Michael 要的是「看板顶部」,但它不能盖住上面那条新鲜度说明,
            # 因为这张榜的第一条口径(只比完整的天)正是从那条说明来的。
-           + _movers_html(*_movers(metrics, meta.get("run_date")),
+           + _movers_html(*_movers(fresh_metrics, meta.get("run_date")),
                           run_date=meta.get("run_date"), write_history=write_history)
            # 2026-10-30:changelog 放在 Movers **之后** —— Movers 是「今天的数怎么变的」,
            # changelog 是「为什么会这么变」,先看现象再看原因。
@@ -2754,10 +2771,11 @@ function build(){
       const lv=$('span','latest');hd.appendChild(lv);el.appendChild(hd);
       // 这次没抓到 → 沿用旧值,标在卡片左下角(挂在 el 末尾,三种卡型都落在图下方)
       const staleFoot=card.stale
-        ? $('div','stalefoot','沿用 '+card.stale.slice(5).replace('-','/')+' 数据 ｜ stale')
+        ? $('div','stalefoot','沿用 '+card.stale.replace('T',' ').slice(0,16)+' 抓取的数据 ｜ Carried over from '+card.stale.replace('T',' ').slice(0,16))
         : null;
       const markStale=()=>{if(staleFoot)el.appendChild(staleFoot);};
       if(card.note)el.appendChild($('div','cnote',card.note));
+      if(card.kind==='unavailable'){el.appendChild($('div','empty','暂无数据 ｜ No data yet'));g.appendChild(el);return;}
       if(card.error){el.appendChild($('div','empty','渲染失败: '+card.error));g.appendChild(el);return;}
 
       if(card.kind==='table'){
