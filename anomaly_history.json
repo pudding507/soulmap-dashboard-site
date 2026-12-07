@@ -138,7 +138,7 @@
    "discover_click_position_distribution",
    "growth_new_user",
    "chat_engaged_new_user_rate",
-   "growth_dau"
+   "retention_d1_effective"
   ]
  }
 }
