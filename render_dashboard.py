@@ -517,6 +517,17 @@ SECTIONS = [
                     ("retention_d1_rate","D1 留存率 Rate","pct0")],
               bar=["new_users","first_message_rate"],
               note='一行 = 装机日 × 广告组,设备级。广告组认 ID 不认名字,近 30 天 79 个广告组全部带 ID,而且有 7 个广告组同名不同 ID,只按名字分组会把不同的组并成一行。2026-12-02 之前这一列显示的是日期,那时一行其实是好几个组的合计,跨那天不要按广告组比。2026-12-03 整卡换成服务端启动记录,新用户和 D1 回访都比以前多约一成七,比率只差两个点以内,跨那天绝对数不要比。2026-11-04 换了首条消息的判法,改用服务端轮数,绝对数和比率一次性跳高。取不到账号的设备记未达、不从分母剔除。次日留存那一列最后一天必然为 0。｜ Day-0 comparison by ad theme; first-message judge fixed 2026-11-04.')),
+   ("growth_meta_ad_cost_daily", "Meta 广告花费 · Meta Ad Spend", "table",
+        dict(cols=[("date","报表日期 Report Date","text"),
+                   ("platform","平台 Platform","text"),
+                   ("currency","币种 Currency","text"),
+                   ("spend","广告花费 Ad Spend","d2"),
+                   ("impressions","曝光 Impressions","int"),
+                   ("clicks","点击 Clicks","int"),
+                   ("meta_installs","广告安装 Meta Installs","int"),
+                   ("cost_per_install","单次安装成本 Cost per Install","d2"),
+                   ("in_progress","当日进行中 In Progress","text")],
+             note="近 30 天，报表日期沿用 Meta 广告账户时区。● 表示新加坡当天，数据仍可能变化。安装成本等于花费除以 Meta 报表安装数，安装数为零时留空。数据自 2026-12-02 开始，当前覆盖 SoulMap Android，金额按账户原币种展示。 ｜ Last 30 days by Meta account report date. ● marks the current Singapore date, whose figures may change. Cost per install uses Meta-reported installs and is blank when installs are zero. Data starts on Dec 2, 2026, currently covers SoulMap Android, and is shown in the account currency.")),
    ("growth_meta_daily_qcd_by_creative", "装机日素材漏斗 · Meta Funnel by Install Date", "table",
        # 2026-09-14 随 SQL 改版:列结构与 growth_meta_funnel_by_creative 对齐,只是多一个 date 维度。
        #   两张卡变成「明细 / 汇总」的关系:本卡按装机日拆,那张按素材汇总,口径完全一致。

@@ -216,6 +216,7 @@ KEY_OVERRIDE = {
     374: "retention_d1_effective",        # 有效留存 D1(账号)
     375: "growth_version_adoption",       # 版本覆盖率
     376: "growth_adgroup_d0_comparison",  # 广告组首日对照
+    485: "growth_meta_ad_cost_daily",     # Meta 广告花费
     377: "discover_character_coverage",   # 角色覆盖
     378: "retention_push_funnel",         # 推送权限与注册
     379: "retention_push_delivery",       # 推送发送与送达
