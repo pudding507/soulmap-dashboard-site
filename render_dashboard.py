@@ -400,7 +400,7 @@ SECTIONS = [
  #   广告还没按 A/B 拆分,全部进「未分摊广告」行;A/B 行只到毛利。
  #   汇率 0.77 是示意值,待 Michael 定;广告数据 2026-12-02 起才入库,更早的周净利润为空。
  ("⓪ 净利润 · Net Profit", [
-   ("energy_net_profit_weekly", "净利润 A-B · Net Profit A-B", "table",
+   ("energy_net_profit_weekly", "净利润 A-B 周表 · Net Profit A-B Weekly", "table",
        dict(top=40,
             cols=[("date", "周起始 Week Start", "text"),
                   ("line_type", "线 Type", "text"),
