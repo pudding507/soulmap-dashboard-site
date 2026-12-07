@@ -258,10 +258,10 @@
   "dashboard": 24,
   "file_ok": true
  },
- "免费语音体验": {
-  "key": "energy_free_voice_trial",
-  "card_id": 454,
-  "sql": "免费语音体验.sql",
+ "每天能量进出": {
+  "key": "energy_daily_in_out",
+  "card_id": 451,
+  "sql": "每天能量进出.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -272,10 +272,10 @@
   "dashboard": 24,
   "file_ok": true
  },
- "每天能量进出": {
-  "key": "energy_daily_in_out",
-  "card_id": 451,
-  "sql": "每天能量进出.sql",
+ "免费语音体验": {
+  "key": "energy_free_voice_trial",
+  "card_id": 454,
+  "sql": "免费语音体验.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -440,13 +440,6 @@
   "dashboard": 24,
   "file_ok": true
  },
- "Meta 广告花费": {
-  "key": "growth_meta_ad_cost_daily",
-  "card_id": 485,
-  "sql": "Meta 广告花费.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
  "新用户投入率": {
   "key": "chat_engaged_new_user_rate",
   "card_id": 373,
@@ -507,6 +500,20 @@
   "key": "energy_ad_reward_chain",
   "card_id": 484,
   "sql": "激励视频到账链路.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "Meta 广告花费": {
+  "key": "growth_meta_ad_cost_daily",
+  "card_id": 485,
+  "sql": "Meta 广告花费.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "净利润 A-B 周表": {
+  "key": "energy_net_profit_weekly",
+  "card_id": 486,
+  "sql": "净利润 A-B 周表.sql",
   "dashboard": 24,
   "file_ok": true
  },

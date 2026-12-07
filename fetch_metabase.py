@@ -248,6 +248,8 @@ KEY_OVERRIDE = {
     471: "energy_ab_engagement",       472: "energy_ab_conversation_length",
     473: "energy_voice_per_charge",    474: "energy_ab_country",
     475: "energy_company_margin",      476: "energy_top_spenders",
+    # 2026-12-07 新建。W52 北极星:净利润 = 到手收入 − 服务成本 − 广告费,A/B 分开。
+    486: "energy_net_profit_weekly",
     414: "voice_arm_comparison",        415: "voice_latency_miss",
     416: "voice_playback_reasons",
     425: "paywall_triggers_side_by_side",   # 2026-10-20 新建
