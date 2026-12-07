@@ -514,9 +514,16 @@ SECTIONS = [
                     ("turns_10plus","10+轮 10+ Turns","int"),
                     ("turns_10plus_rate","10+轮率 Rate","pct0"),
                     ("retained_d1","D1 回访 D1","int"),
-                    ("retention_d1_rate","D1 留存率 Rate","pct0")],
+                    ("retention_d1_rate","D1 留存率 Rate","pct0"),
+                    ("currency","币种 Currency","text"),
+                    ("spend","广告花费 Ad Spend","d2"),
+                    ("impressions","曝光 Impressions","int"),
+                    ("clicks","点击 Clicks","int"),
+                    ("meta_installs","广告安装 Meta Installs","int"),
+                    ("cost_per_install","单次安装成本 Cost per Install","d2")],
+              optional_cols=("currency","spend","impressions","clicks","meta_installs","cost_per_install"),
               bar=["new_users","first_message_rate"],
-              note='一行 = 装机日 × 广告组,设备级。广告组认 ID 不认名字,近 30 天 79 个广告组全部带 ID,而且有 7 个广告组同名不同 ID,只按名字分组会把不同的组并成一行。2026-12-02 之前这一列显示的是日期,那时一行其实是好几个组的合计,跨那天不要按广告组比。2026-12-03 整卡换成服务端启动记录,新用户和 D1 回访都比以前多约一成七,比率只差两个点以内,跨那天绝对数不要比。2026-11-04 换了首条消息的判法,改用服务端轮数,绝对数和比率一次性跳高。取不到账号的设备记未达、不从分母剔除。次日留存那一列最后一天必然为 0。｜ Day-0 comparison by ad theme; first-message judge fixed 2026-11-04.')),
+              note='一行 = 装机日 × 广告组,设备级。广告组认 ID 不认名字,近 30 天 79 个广告组全部带 ID,而且有 7 个广告组同名不同 ID,只按名字分组会把不同的组并成一行。2026-12-02 之前这一列显示的是日期,那时一行其实是好几个组的合计,跨那天不要按广告组比。2026-12-03 整卡换成服务端启动记录,新用户和 D1 回访都比以前多约一成七,比率只差两个点以内,跨那天绝对数不要比。2026-11-04 换了首条消息的判法,改用服务端轮数,绝对数和比率一次性跳高。取不到账号的设备记未达、不从分母剔除。次日留存那一列最后一天必然为 0。Meta 数据按广告组编号和相同的日期标签并排。左侧装机日用新加坡时区，Meta 日期用账户报表时区。缺记录、同日同编号有多个漏斗行或币种不唯一时留空。单次安装成本只用 Meta 安装数。当日 Meta 数据可能回补。 ｜ Day-0 comparison by ad theme; first-message judge fixed 2026-11-04. Meta metrics match on ad group ID and the same date label. The cohort uses Singapore dates, and Meta uses account report dates. Missing, ambiguous, or mixed-currency matches are blank. Cost per install uses only Meta-reported installs. Current-day Meta figures may change.')),
    ("growth_meta_ad_cost_daily", "Meta 广告花费 · Meta Ad Spend", "table",
         dict(top=40,
              cols=[("date","报表日期 Report Date","text"),
@@ -539,6 +546,7 @@ SECTIONS = [
        dict(top=30,          # 不填 sort = 保持 SQL 的 ORDER BY date DESC, installs DESC
             cols=[("date","装机日 Install Date","text"),
                   ("creative","素材 Creative","text"),
+                  ("ad_id","广告编号 Ad ID","text"),
                   ("installs","装机 Installs","int"),
                   ("reached_first_message","发过消息 Any Msg","int"),
                   ("first_message_rate","装机→发消息","pct0"),
@@ -551,9 +559,16 @@ SECTIONS = [
                   ("energy_revenue_usd","能量实收 USD","d2"),
                   ("paid_users","付费 Paid","int"),
                   ("retained_d1_rate","D1 回访率","pct1"),
-                  ("retained_d7_window_rate","D7窗 回访率 (5\u20139d)","pct1")],
+                  ("retained_d7_window_rate","D7窗 回访率 (5\u20139d)","pct1"),
+                  ("currency","币种 Currency","text"),
+                  ("spend","广告花费 Ad Spend","d2"),
+                  ("impressions","曝光 Impressions","int"),
+                  ("clicks","点击 Clicks","int"),
+                  ("meta_installs","广告安装 Meta Installs","int"),
+                  ("cost_per_install","单次安装成本 Cost per Install","d2")],
+            optional_cols=("ad_id","currency","spend","impressions","clicks","meta_installs","cost_per_install"),
             bar=["installs","qcd_rate"],
-            note='上一张卡的按装机日明细,列与口径相同,滤掉装机不足 10 的素材-日。按天拆分母更小,读比率前先看装机列。发起购买走埋点,滞后 1~2 天。｜ Per-install-date detail of the card above; Started is telemetry, lagged 1–2 days.')),
+            note='按装机日和素材展示账号级漏斗，保留装机至少 10 的素材日。按天拆分母更小,读比率前先看装机列。发起购买走埋点,滞后 1~2 天。Meta 数据按素材尾部的广告编号和相同的日期标签并排。左侧装机日用新加坡时区，Meta 日期用账户报表时区。缺记录、同日同编号有多个漏斗行或币种不唯一时留空。单次安装成本只用 Meta 安装数。当日 Meta 数据可能回补。 ｜ Account-level funnel by creative and install date, with at least 10 installs per row. Started is telemetry, lagged 1–2 days. Meta metrics match on the ad ID in the creative label and the same date label. The cohort uses Singapore dates, and Meta uses account report dates. Missing, ambiguous, or mixed-currency matches are blank. Cost per install uses only Meta-reported installs. Current-day Meta figures may change.')),
    ("growth_meta_funnel_by_creative", "素材汇总漏斗 · Meta Funnel by Creative", "table",
        # 漏斗四级:装机 → 发消息 → QCD(6句) → 累计20句,「20 句」是全历史累计口径。
        # 变现三级「点击试用 → 试用生效 → 最终付费」必须分开:产品是点 7 天试用、到期才扣费、
@@ -1856,7 +1871,9 @@ def build_card(metrics, mid, title, kind, p):
                     f"抓到的不是行数组({type(rows).__name__}),很可能是 Metabase 的错误响应:"
                     f"{str(rows)[:160]}")
             cols = p["cols"]                      # [(列名, 表头, 格式)] 顺序即显示顺序
-            miss = [c for c, _l, _f in cols if c not in rows[0]]
+            # 发布期间若抓数回退到旧 SQL 缓存，只把明确标为可缺的新增列留空。
+            optional_cols = p.get("optional_cols", ())
+            miss = [c for c, _l, _f in cols if c not in rows[0] and c not in optional_cols]
             if miss:
                 raise ValueError(f"table 卡缺列 {miss},SQL 实际列: {list(rows[0])}")
             # sort 不填 = 保持 SQL 的 ORDER BY(2026-08-20 改)。
@@ -2492,8 +2509,8 @@ def render(raw_path: Path, out_path: Path, write_history: bool = False):
     # 2026-10-20 扩写。原来只说了客户端埋点的延迟,但本页从 10-20 起同时抓看板 18 和 24,
     # 服务端表的卡(额度墙/付费墙/邀请/回传对账/参考照)是**实时**的,和客户端埋点表差一天。
     # 🛑 看板上没有任何手动导入的数据 —— 全是 Metabase 跑 SQL 查生产库。
-    #   385/386 虽然叫「Meta 素材全链路」,数据源也是 soulmap_app_launch 的归因字段,
-    #   不是 Meta 导出的表格(那个在「战情室/素材级对账」本地管线里,不进看板)。
+    #   385/386 的漏斗来自 soulmap_app_launch 归因。376/386 的 Meta 指标及卡 485
+    #   来自 host.meta_ad_cost_daily，使用广告账户报表日。
     # 不说清楚的话,同一页上把「服务端今天的数」和「客户端昨天的数」并排读会误判。
     lag_note = i18n.bi(
         '每天自动刷新 12 次(新加坡时间每两小时一轮,偶数点 :15)。'
