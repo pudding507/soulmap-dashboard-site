@@ -70,6 +70,18 @@ class TestSplitColumn(unittest.TestCase):
 
 
 class TestManualTables(unittest.TestCase):
+    def test_net_profit_line_values_are_translated(self):
+        table = i18n.build([])
+        for label, english in {
+            "A/B 混合": "Mixed A/B",
+            "用户自建角色": "User-created characters",
+            "其它": "Other",
+            "语音 TTS": "Voice TTS",
+            "未分摊广告": "Unallocated ad spend",
+            "合计": "Total",
+        }.items():
+            self.assertEqual(table.get(label), english)
+
     def test_no_duplicate_keys(self):
         """🛑 dict 字面量里重复的 key **不报错**,后面那条静默覆盖前面的。
         2026-11-19 踩过:在表头加了一条,表尾早就有同 key 的一条,加的那条无效。"""

@@ -62,6 +62,14 @@ COLUMN_FIX = {
 # 🛑 广告素材名 / 系列名(SoulMap_CH15_..._想象_...)**故意不翻译**:
 #    它们是标识符,要和 Meta 导出对得上,翻了就对不上。
 EXACT_EN = {
+    # —— 净利润周表的业务线（SQL 返回的枚举） ——
+    "A/B 混合": "Mixed A/B",
+    "用户自建角色": "User-created characters",
+    "其它": "Other",
+    "语音 TTS": "Voice TTS",
+    "未分摊广告": "Unallocated ad spend",
+    "合计": "Total",
+
     # —— 列名:英文侧以数字或符号开头,自动规则不敢切 ——
     "10+轮 10+ Turns": "10+ Turns",
     "5+轮 5+ Turns": "5+ Turns",
@@ -397,6 +405,7 @@ JS = r"""
   const EN2 = '[^' + CJ + ']*[A-Za-z]{2,}[^' + CJ + ']*';       // 英文半边(可以数字开头)
   const ENL = '[A-Za-z][^' + CJ + ']*';                         // 英文半边(必须字母开头)
   const PATTERNS = [
+    [/^(\d+) 行$/,                  m => m[1] + (m[1] === '1' ? ' row' : ' rows')],
     [/^展开全部 (\d+) 行 ↓$/,        m => 'Show all ' + m[1] + ' rows ↓'],
     [/^收起 · 只看前 (\d+) 行$/,      m => 'Collapse to first ' + m[1] + ' rows'],
     [/^最新 (.+)$/,                  m => 'Latest ' + m[1]],
@@ -445,6 +454,13 @@ JS = r"""
       const want = (lang === 'en' && en) ? en : node.__zh;
       if (node.nodeValue !== want) node.nodeValue = want;
     }
+    // 表格单元格悬停提示和可见文字使用同一份翻译。
+    document.querySelectorAll('td[title]').forEach(function (cell) {
+      if (cell.__zhTitle === undefined) cell.__zhTitle = cell.title;
+      const en = lang === 'en' ? translate(cell.__zhTitle) : null;
+      const want = en || cell.__zhTitle;
+      if (cell.title !== want) cell.title = want;
+    });
     document.documentElement.lang = (lang === 'en') ? 'en' : 'zh';
     const btn = document.getElementById('langToggle');
     if (btn) btn.textContent = (lang === 'en') ? '中文' : 'EN';
