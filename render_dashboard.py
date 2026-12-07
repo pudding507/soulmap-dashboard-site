@@ -397,21 +397,23 @@ PREFERENCE_DIMS = dict(
 # rate 卡: 加 rate=(num,den); long_dim: SQL 自带 dimension/dimension_value 列; funnel: 无参
 SECTIONS = [
  # 2026-12-07 新建(Metabase 卡 486)。W52 定稿的北极星:净利润 = 到手收入 − 服务成本 − 广告费。
- #   广告还没按 A/B 拆分,全部进「未分摊广告」行;A/B 行只到毛利。
- #   汇率 0.77 是示意值,待 Michael 定;广告数据 2026-12-02 起才入库,更早的周净利润为空。
+ #   截至前一天；广告按 campaign_name 分 A/B/未分摊，覆盖不足或正式汇率未定时净利润留空。
  ("⓪ 净利润 · Net Profit", [
    ("energy_net_profit_weekly", "净利润 A-B 周表 · Net Profit A-B Weekly", "table",
        dict(top=40,
             cols=[("date", "周起始 Week Start", "text"),
+                  ("through_date", "统计截至 Through Date", "text"),
                   ("line_type", "线 Type", "text"),
                   ("takehome_usd", "到手 Takehome $", "d2"),
                   ("serving_cost_usd", "服务成本 Cost $", "d2"),
                   ("margin_usd", "毛利 Margin $", "d2"),
                   ("ad_spend_sgd", "广告费 Ad Spend S$", "d2"),
+                  ("ad_report_days", "广告已报天数 Ad Days Reported", "int"),
+                  ("expected_ad_days", "广告应报天数 Ad Days Expected", "int"),
                   ("fx_sgd_usd", "汇率 FX", "d4"),
                   ("net_profit_usd", "净利润 Net $", "d2")],
             bar=["takehome_usd", "margin_usd"],
-            note='一行一个周起始日期乘一条线。收入按用户近三十天聊过的角色类型归类，成本按每次调用的角色类型归类，所以混合用户只有收入、没有单独成本。广告数据从十二月二日起，更早的周净利润为空；汇率按 1 新元折 0.77 美元示意，待确认。 ｜ One row per week start and line. Revenue follows the character types a user chatted with in the last 30 days, while cost follows each call, so mixed users have revenue but no separate cost. Ad data starts Dec 2, so earlier weeks have no net profit. The rate of 0.77 US dollars per Singapore dollar is illustrative.')),
+            note='只统计到新加坡时间昨天。收入按用户聊过的角色类型归类，成本按每次调用归类。广告沿用账户报表日，按广告系列名称拆 A、B 和未分摊。已报天数以入库记录计，历史日期仍可回补。广告覆盖不足或正式汇率待确认时，净利润留空。 ｜ Figures run through yesterday in Singapore. Revenue follows the character types users chatted with and cost follows each call. Ads use account report dates and campaign names to assign A, B or unallocated spend. Reported ad dates may be backfilled. Net profit is blank when ad coverage is incomplete or the official FX rate is pending.')),
  ]),
 
 
