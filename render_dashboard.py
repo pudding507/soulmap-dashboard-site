@@ -545,6 +545,7 @@ SECTIONS = [
    ("growth_type_a_ad_d0_talk", "A 类广告首日开口 · Type A Ads Day-0 Talk", "table",
         dict(top=40,
              cols=[("date","装机日 Install Date","text"),
+                   ("acquisition_channel","投放渠道 Acquisition Channel","text"),
                    ("adgroup","广告组 Ad Group","text"),
                    ("adgroup_id","广告组ID Ad Group ID","text"),
                    ("new_users","新设备 New Devices","int"),
@@ -553,7 +554,8 @@ SECTIONS = [
                    ("first_message_rate","开口率 Talk Rate","pct1"),
                    ("talked_to_ad_host","向广告角色开口 Spoke to Ad Host","int"),
                    ("talked_to_ad_host_rate","向广告角色开口率 Ad Host Talk Rate","pct1")],
-             note="按完整的新加坡装机日和广告组展示 Divya Product、Divya secondq 与 Tanya 的 Meta App 新设备。两种开口率分母均为可归因新设备，含未关联账号的设备。开口按首启后当天发给官方角色的用户消息判断，通过启动记录关联账号。 ｜ By completed Singapore install date and ad group for new Meta App devices attributed to Divya Product, Divya secondq, or Tanya. Both rates use all attributed new devices, including those without a linked account. Talk requires a user message to an official host after first launch on the same date, linked through the account recorded at launch.")),
+             optional_cols=("acquisition_channel",),
+             note="按完整的新加坡装机日、投放渠道和广告组展示 Meta App 及经 /meet 进入 App 的新设备。两种开口率分母均为可归因新设备，含未关联账号的设备。开口按首启后当天发给官方角色的用户消息判断，通过启动记录关联账号。 ｜ By completed Singapore install date, acquisition channel, and ad group for new devices from Meta App ads and the /meet landing page. Both rates use all attributed new devices, including those without a linked account. Talk requires a user message to an official host after first launch on the same date, linked through the account recorded at launch.")),
    ("growth_meta_ad_cost_daily", "Meta 广告花费 · Meta Ad Spend", "table",
         dict(top=40,
              cols=[("date","报表日期 Report Date","text"),
@@ -843,9 +845,12 @@ SECTIONS = [
                   ("ge30_users","累计≥30句","int"),
                   ("ge40_users","累计≥40句","int"),
                   ("wall_users","撞付费墙","int"), ("wall_rate","撞墙率","pct1"),
-                  ("paid_users","付费 Paid","int"),("paid_rate","付费率","pct1")],
+                  ("paid_users","付费 Paid","int"),("paid_rate","付费率","pct1"),
+                  ("retained_d1","次日开口设备 D1 Messaging Devices","int"),
+                  ("retention_d1_rate","次日开口率 D1 Messaging Rate","pct1")],
+            optional_cols=("retained_d1","retention_d1_rate"),
             bar=["entered_users","first_token_p50_seconds"],
-            note='一天两行,全部来自服务端生产库,数据是实时的。分母是当天打开过角色聊天页的设备,A_仅真实是当天只打开过 A 类的,AB_两类都进过是两类都打开过的,要和角色类型 A/B 漏斗的 A 类总量对就把两组相加。深度各档的分子是这台设备上的人发给任意角色的终身累计条数,读作今天来的人里有多少是已经聊到那么多句的,不是今天聊了多少,也因为是累计,同一天的数过几天再看会变大。首字延迟那两列是当天的。撞墙和付费也都是当天,付费的口径和漏斗那张不一样,不要互相对数。 ｜ Server-side, real-time; depth is lifetime cumulative, latency and paywall/paid are same-day.')),
+            note='按新加坡日期和设备分组。A_仅真实只打开过 A 类聊天，AB_两类都进过打开过两类聊天。深度是向官方角色发出的终身累计句数；首字延迟、撞墙和付费取当天。次日开口率沿用当天进过聊天页的设备分母；当天关联的任一账号次日发出用户消息即算回访，次日未结束时留空。 ｜ Server-side metrics by Singapore date and device cohort. A-only devices opened only Type A chats and mixed devices opened both types. Depth counts lifetime messages to official hosts. Latency, paywall hits and payments are same-day. D1 uses the original device cohort and counts devices with a user message from any linked cohort-day account on the next calendar day. Unfinished D1 windows are blank.')),
    # —— 参与广度 · Engagement breadth ——
    ("chat_engaged_new_user_rate", "新用户投入率 · Engaged New-User Rate", "rate",
        dict(rate=("engaged_new_users","new_users"),
@@ -2676,7 +2681,7 @@ function drawTable(el,card){
     rows.forEach(r=>{h+='<tr>'+cols.map(c=>{
       const v=r[c.k],isNum=c.fmt&&c.fmt!=='text';
       const nv=isNum?toNum(v):null;
-      const txt=isNum?fmtV(nv,c.fmt):(v==null?'':String(v));
+      const txt=isNum?fmtV(v,c.fmt):(v==null?'':String(v));
       const safe=String(txt).replace(/"/g,'&quot;');
       if(c.max){const w=(c.max>0&&isFinite(nv))?Math.max(0,Math.min(100,nv/c.max*100)):0;
         return '<td class="num bar" title="'+safe+'"><i style="width:'+w.toFixed(1)+'%"></i>'+txt+'</td>';}
