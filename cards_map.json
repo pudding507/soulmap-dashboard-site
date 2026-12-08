@@ -440,6 +440,13 @@
   "dashboard": 24,
   "file_ok": true
  },
+ "A 类广告首日开口": {
+  "key": "growth_type_a_ad_d0_talk",
+  "card_id": 487,
+  "sql": "A 类广告首日开口.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
  "新用户投入率": {
   "key": "chat_engaged_new_user_rate",
   "card_id": 373,
