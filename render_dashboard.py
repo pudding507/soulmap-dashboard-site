@@ -1742,7 +1742,7 @@ SECTIONS = [
             note='每个子 tab 里点击落在哪些位次档,占该 tab 当天点击的比例,只用点击侧数据、不含曝光。搜索这一档跨 10-26 和 10-28 都不可比,那两天换了召回集合又做了全量重排;其余 tab 的排序没动,照常比。本卡按天出行、不跨天汇总,要当心的是把 30 天平着看。｜ Tap-side only.')),
    ("discover_character_daily_ctr", "每日角色 CTR · Daily CTR by Character", "long_dim",
        dict(rate=("numerator","denominator"), fmt="pct1", **CHAR_DAILY_CTR_DIMS,
-            note='每天各角色在目录里的点击 ÷ 曝光,按累计点击取前 10,不足 20 次曝光的角色不出。跨 2026-10-29 不要前后对比,那天 For You 进了曝光白名单,分母涨了 5.6 倍。搜索有意不算。曝光少的角色开头几天 CTR 会偏高再回落,那是小样本收敛,不是变差。｜ Daily taps ÷ impressions, top 10.')),
+            note='每天各角色在目录里的点击 ÷ 曝光,按累计点击取前 10,不足 20 次曝光的角色不出。Overall 从 2026-12-08 起分成旧版和 4.0 两条线,两边的展示位置不一样,各自算各自的,不要互相比高低;按角色看的那一栏仍是两版相加。点击不足 10 次的点不画。2026-12-04 和 12-06 两天数据不完整,偏少,不是真实波动。跨 2026-10-29 不要前后对比,那天 For You 进了曝光白名单,分母涨了 5.6 倍。搜索有意不算。曝光少的角色开头几天 CTR 会偏高再回落,那是小样本收敛,不是变差。｜ Overall splits into legacy and 4.0 lines from 2026-12-08; the two cover different surfaces, so read each on its own. Data for 2026-12-04 and 12-06 is incomplete.')),
    ("discover_character_coverage", "角色覆盖 · Character Coverage", "line",
        dict(val="characters", cap=4,
             note='每天被曝光或被点击过的角色个数,不是用户数,近 14 天。对照基数是上线可见角色 763 个。搜索有意不算。跨 2026-10-29 不要前后对比,那天 For You 进了白名单、窗口同时由 30 天缩到 14 天。｜ Distinct characters impressed or tapped per day.',
