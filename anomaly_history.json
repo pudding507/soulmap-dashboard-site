@@ -146,6 +146,13 @@
    "discover_character_daily_ctr",
    "growth_new_user",
    "growth_version_adoption"
+  ],
+  "2026-12-10": [
+   "discover_character_daily_ctr",
+   "growth_version_adoption",
+   "growth_dau",
+   "discover_character_coverage",
+   "discover_click_position_distribution"
   ]
  }
 }
