@@ -1,6 +1,18 @@
 {
  "items": [
   {
+   "at": "2026-12-08 02:53",
+   "date": "2026-12-08",
+   "mmdd_hhmm": "12-08 02:53",
+   "what": "安卓 4.0.0 上架",
+   "what_en": "Android 4.0.0 released",
+   "note": "仅安卓,iOS 没有 4.0.0。安卓 12-08 02:53 起放量,当天 313 台设备;埋点里 12-05 00:44、12-07、12-08 另有 1~5 台 iOS 报 4.0.0,数量级是测试机不是上架,12-06 当天一条都没有。四个口径起点:一、Explore 顶部精选卡 CTR 从这里起偏高——「精选卡→详情→开聊」这条路原先漏发 host_tapped,4.0 补发了,不是精选卡效果变好;二、首购卡位置 4.0 起变了,首购转化前后不可直接比;三、guest_login_failed 含义变成「重试后仍失败」,量会降,前后不可比;四、experiment_assigned 的 C 臂定名为 C,起始版本待 Kang 确认,不排除早于 4.0.0。",
+   "note_en": "Android only; no iOS 4.0.0. Android rollout from 12-08 02:53 (313 devices day one); 1-5 iOS devices reporting 4.0.0 since 12-05 are test devices, not a store release. Four cutovers: featured-card CTR rises because host_tapped was previously missed on the detail-page path (not a real improvement); first-purchase card moved; guest_login_failed now means \"still failed after retry\"; experiment_assigned C arm renamed to C (start version TBC with Kang).",
+   "type": "发版",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
    "at": "2026-12-04 18:04",
    "date": "2026-12-04",
    "mmdd_hhmm": "12-04 18:04",
@@ -644,5 +656,5 @@
   }
  },
  "stale": false,
- "fetched_at": "2026-12-09 14:15"
+ "fetched_at": "2026-12-09 16:15"
 }
