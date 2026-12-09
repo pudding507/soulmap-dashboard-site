@@ -1,6 +1,18 @@
 {
  "items": [
   {
+   "at": "2026-12-09 13:45",
+   "date": "2026-12-09",
+   "mmdd_hhmm": "12-09 13:45",
+   "what": "首购挽回上线:单次购买者沉默 20~32 小时送 60 能量,20% 对照组",
+   "what_en": "First-buyer win-back live: 60 free Energy after 20-32h silence, 20% holdout",
+   "note": "对象:只买过一次能量的人(同一次坐下买几包算一次),付费那次坐下结束后沉默 20~32 小时,且当地时间 08-12 点或 18-23 点,每 15 分钟检查一次。送 60 免费能量(13:45~13:49 之间是 30),每人一辈子一次,同时发推送和邮件;App 内弹窗已存好但要等 Kang 的版本发布才可见,目前没人看得到。对照组固定 20% 什么都不收到,分组可自算:int(sha256(\"winback_v1:<user_id>\")[:8],16) % 100 < 20。🛑 所有第二次付费、回来率的读数从这一刻切开,之后的首购用户要按 treat / holdout 分开看,或把被送礼的人拿掉。认它:soulmap_energy_txn 的 source=winback_gift;13:41 一次性补发的 4 人 ref_key 以 winback_backfill: 开头,不算进实验。触达有限:推送只有约 25% 的人开着、邮件只有 Google 登录的约 34% 有 ⇒ 实际触达远低于判定人数,读数的分母要用被判定过的人而不是收到礼物的人。出处:Javier REPLY-Chris-226 回件(存档 260 号)。",
+   "note_en": "Who: users who bought Energy exactly once (several packs in one sitting count once), quiet for 20-32 hours after the paying sitting ended, in a local 08-12 or 18-23 slot, checked every 15 minutes. They get 60 free Energy (30 between 13:45 and 13:49), once per person ever, plus a push and an email; the in-app popup is stored but invisible until Kang ships the supporting build. A fixed 20% holdout gets nothing; the split is deterministic: int(sha256(\"winback_v1:<user_id>\")[:8],16) % 100 < 20. Cut every second-purchase and return read at this moment; afterwards read treat and holdout separately or drop gifted users. Find it via soulmap_energy_txn source=winback_gift; the 4 users backfilled at 13:41 have ref_key starting winback_backfill: and are not part of the experiment. Reach is limited: only ~25% have push on and only ~34% (Google logins) have an email, so actual reach is far below the number evaluated - use everyone evaluated as the denominator, not everyone gifted. Source: Javier reply to Chris 226 (archived as 260).",
+   "type": "其他",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
    "at": "2026-12-08 02:53",
    "date": "2026-12-08",
    "mmdd_hhmm": "12-08 02:53",
@@ -656,5 +668,5 @@
   }
  },
  "stale": false,
- "fetched_at": "2026-12-09 18:15"
+ "fetched_at": "2026-12-09 20:15"
 }
