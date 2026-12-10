@@ -43,7 +43,8 @@
 |---|---|
 | 机器 | 公司常开的那台 mac(macOS 15.8.1 · Python 3.9.6),和 cityplx、invader 两套看板同机。🛑 **地址和账号不写在这里** —— 本仓库是公开的,见本地 `CLAUDE.md` |
 | 目录 | `~/DataGripProjects/soulmap-upload` |
-| 定时 | launchd `com.soulmap.dashboard.refresh`,新加坡 **每两小时一轮,偶数点 :15**(00:15 / 02:15 / … / 22:15,一天 12 轮)。2026-12-05 由一天 4 次改成这样;分钟位 :15 是为避开同机其它任务,小时位取偶数是为让换日后第一轮落在 12:15、离 ETL 有 73 分钟余量 |
+| 定时 | launchd `com.soulmap.dashboard.refresh`,新加坡 **每两小时一轮,单数点 :15**(01:15 / 03:15 / … / 23:15,一天 12 轮)。2026-12-05 由一天 4 次改成每两小时;**2026-12-10 由偶数点改为单数点**,为的是让 **05:15 那一轮做完整重抓**(其余轮次走增量)。分钟位 :15 是为避开同机其它任务 |
+| 增量 | `fetch_sql.py` 的 `INC_CARDS` 列出走增量的卡(2026-12-10 起 6 张),平时只重抓最近 4 天再与缓存合并,**周一强制完整重抓**,`scheduled_refresh.sh` 在 05 点那轮设 `SOULMAP_FULL_INC=1` 再加一次每天的完整重抓。合并前会拿重叠那天两边对账,对不上就退回完整。🛑 **加卡前必须单独跑两轮实测**(并发里测的数不可信),判据和已排除的卡见 `fetch_sql.py` 里 `INC_CARDS` 上方的注释 |
 | 脚本 | `scheduled_refresh.sh`,装 / 重载用 `tools/install_primary.sh` |
 | 凭据 | `~/.soulmap_env`、`~/.lark_env`(600),**不进仓库、不随代码同步** |
 | 推送 | GitHub deploy key `~/.ssh/id_ed25519_soulmap`,只对这一个仓库有写权限 |
