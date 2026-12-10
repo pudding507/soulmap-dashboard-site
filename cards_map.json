@@ -568,7 +568,7 @@
  },
  "新用户 7 天内付费": {
   "key": "newuser_pay_within_7d",
-  "card_id": null,
+  "card_id": 488,
   "sql": "新用户 7 天内付费.sql",
   "dashboard": 24,
   "file_ok": true
