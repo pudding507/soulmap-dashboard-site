@@ -974,9 +974,26 @@ SECTIONS = [
                   ("sub_renew_usd","订阅续费 Renew","d1"),
                   ("other_usd","其他购买 Other","d1"),
                   ("total_usd","合计 Total","d1"),
-                  ("payers","付费人数 Payers","int")],
+                  ("payers","付费人数 Payers","int"),
+                  # 2026-12-10 新增:每付费人收入。分子分母都在本卡,口径天然一致。
+                  ("arppu_usd","每付费人 ARPPU $","d2")],
             bar=["total_usd"],
-            note='一行一天,新加坡时区,四类加合计。订阅首购按事件类型判,和每天新首付那张卡不是一个口径,两张的首购数对不上是正常的,不要互相校验。能量版 Plus 算在订阅里。收入是商店流水价,没扣抽成也没扣税。当天那一行没结束,不要和昨天比。｜ Daily revenue split four ways.'
+            note='一行一天,新加坡时区,四类加合计。订阅首购按事件类型判,和每天新首付那张卡不是一个口径,两张的首购数对不上是正常的,不要互相校验。能量版 Plus 算在订阅里。收入是商店流水价,没扣抽成也没扣税。当天那一行没结束,不要和昨天比。ARPPU 是合计除以付费人数,和净利润那张卡的到手口径不同。｜ Daily revenue split four ways. ARPPU is total divided by paying users, at store price.'
+            )),
+   # 2026-12-10 新建。缺口来自《看板指标缺口核对_2026-12-10》:内网指标站有 new.pay7 和
+   #   new.rev_acct7,看板两个都没有,周五 review 每周手工查。本卡一次覆盖两个。
+   # 🛑 四行不能相加当「全部」—— 三条非 App 线的分母不是同一批人(见 SQL 口径 ⑦)。
+   ("newuser_pay_within_7d", "新用户 7 天内付费 · New-User 7-Day Pay Rate", "table",
+       dict(top=40,
+            cols=[("date","注册日 Signup Date","text"),
+                  ("source_line","来源 Source","text"),
+                  ("new_accounts","新账号 New Accounts","int"),
+                  ("payers_7d","7 天内付费 Payers","int"),
+                  ("pay_rate_7d_pct","付费率 Pay Rate %","d2"),
+                  ("revenue_7d_usd","7 天内收入 Revenue $","d2"),
+                  ("revenue_per_account_usd","每账号收入 Rev/Account $","d3")],
+            bar=["pay_rate_7d_pct"],
+            note='一行是一个注册日和一个来源。七天按自然日算,从注册当天零点起到第八天零点为止,和次日留存那几张卡一致。只显示注册满七天的日期,没满七天的队列分子还不全。四个来源分开成行,不要相加当全部:CityPLX 是另一条业务线,落地页用户不占免费额度也没装 App,三者分母不是同一批人。收入是商店流水价,没扣抽成也没扣税。｜ One row per signup day and source. Seven days are counted as calendar days from midnight on the signup day. Only cohorts that have completed seven days are shown. The four sources are separate populations and must not be summed.'
             )),
    ("revenue_first_time_payers", "每天新首付 · First-Time Payers", "table",
        # 2026-10-21 新建(Metabase 卡 430)。与「每天续费」成对,按 pay_seq 互斥切分。
