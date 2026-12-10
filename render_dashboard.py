@@ -991,7 +991,7 @@ SECTIONS = [
                   ("payers_7d","7 天内付费 Payers","int"),
                   ("pay_rate_7d_pct","付费率 Pay Rate %","d2"),
                   ("revenue_7d_usd","7 天内收入 Revenue $","d2"),
-                  ("revenue_per_account_usd","每账号收入 Rev/Account $","d3")],
+                  ("revenue_per_account_usd","每账号收入 Rev/Account $","d2")],
             bar=["pay_rate_7d_pct"],
             note='一行是一个注册日和一个来源。七天按自然日算,从注册当天零点起到第八天零点为止,和次日留存那几张卡一致。只显示注册满七天的日期,没满七天的队列分子还不全。四个来源分开成行,不要相加当全部:CityPLX 是另一条业务线,落地页用户不占免费额度也没装 App,三者分母不是同一批人。收入是商店流水价,没扣抽成也没扣税。｜ One row per signup day and source. Seven days are counted as calendar days from midnight on the signup day. Only cohorts that have completed seven days are shown. The four sources are separate populations and must not be summed.'
             )),

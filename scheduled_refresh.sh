@@ -134,6 +134,14 @@ stage_dir=$(mktemp -d logs/.fetch.XXXXXXXX) || exit 1
 stage_result="$stage_dir/result.json"
 fetch(){ perl -e 'alarm shift; exec @ARGV' 2400 python3 fetch_sql.py --workers 6 \
            --raw raw_metrics.json --out "$stage_result" --checkpoint >> "$LOG" 2>&1; }
+# 🔴 2026-12-10:05 点那轮完整重抓,其余轮次走增量(INC_CARDS 里的卡只重抓最近 4 天)。
+#   `SOULMAP_FULL_INC` 是 fetch_sql.py 里现成的开关,不是新写的。
+#   周一本来就强制完整重抓(inc_ok 里判 weekday()==0),这里只多加一个每天的全量点。
+#   🛑 全量轮比增量轮慢得多,05:15 这个点是为了落在库最闲的时段。改点要同步改 plist。
+if [ "$(date +%H)" = "05" ]; then
+  export SOULMAP_FULL_INC=1
+  log "05 点整轮:完整重抓(不走增量)"
+fi
 log "开始抓数(直连)"
 fetch_rc=0
 fetch || fetch_rc=$?

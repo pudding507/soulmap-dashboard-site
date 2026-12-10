@@ -184,6 +184,9 @@ SKIP_CARDS = {
 # 看板 24 的卡名是中文,safe_metric_id 转出来没法用。这里显式给 key。
 # 🛑 改 key 要同步改 render_dashboard.py 的 SECTIONS,否则那张卡会静默不显示。
 KEY_OVERRIDE = {
+    # 🔴 2026-12-10 建卡当天漏登,补上。漏登的后果:fetch 不会去抓它,
+    #    raw_metrics.json 里没有这个 key,页面上那张卡一直是空的,而且不报错。
+    488: "newuser_pay_within_7d",
     417: "snapshot_country_depth",      418: "snapshot_voice_text_share",
     420: "intro_by_client_version",     421: "intro_by_country",
     422: "intro_rollout_coverage",

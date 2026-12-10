@@ -44,10 +44,40 @@ MAP_FILE = HERE / "cards_map.json"
 # 没列在这里的卡一律完整重跑。
 INC_RECENT_DAYS = 4        # 平时只重抓最近几天(覆盖晚到的记录和未成熟的窗口)
 INC_MAX_DAYS    = 10       # 缓存截至日超过这么多天就完整重抓
+# 🔴 2026-12-10:名单由 2 张扩到 13 张。入选的四个条件,少一个都不能加 ——
+#   ① 有 `date` 列(按天,老日期的值不随时间变:留存 / 回访 / QCD / 7 天内付费一律不收)
+#   ② 卡自己那个窗口的 `INTERVAL N DAY` 在 SQL 里**只出现一次**(inc_sql 会 assert,
+#      多一次就整轮挂掉。`A 类角色首字延迟`30 出现 5 次、`装机日素材漏斗`14 出现 3 次,都因此没收)
+#   ③ `measure` 必须是**可相加的计数量**(对账靠它两边求和比)。不要用序号、比率或单价:
+#      `每天续费` 用 renewals 不用 pay_seq、`分市场实收价` 用 purchases 不用 price_local
+#   ④ window 要大于 INC_RECENT_DAYS(4),否则省不下什么。`免费额度线`window=3,因此没收
 INC_CARDS = {
-    "日活跃用户数":        {"window": 30, "date_col": "date", "measure": "value",      "cache": "dau.json"},
+    "日活跃用户数":        {"window": 30, "date_col": "date", "measure": "value",       "cache": "dau.json"},
     "每日角色 CTR":        {"window": 14, "date_col": "date", "measure": "denominator", "cache": "host_ctr.json"},
+    "点击位次分布":        {"window": 30, "date_col": "date", "measure": "numerator",   "cache": "click_position.json"},
+    "角色覆盖":            {"window": 14, "date_col": "date", "measure": "characters",  "cache": "host_coverage.json"},
+    "版本覆盖率":          {"window": 30, "date_col": "date", "measure": "devices",     "cache": "version_adoption.json"},
+    # 🛑 window 是 21 不是 30:这张卡有两个时间条件,`add_on >= 30 天`只圈启动表,
+    #    真正决定输出天数的是 `u.create_time >= CURRENT_DATE - INTERVAL 21 DAY`。
+    #    12-10 配成 30 时实测:recent 返回了全部 21 天,和缓存里的旧行重复叠加,78 行变 127 行。
+    "广告用户落地角色":    {"window": 21, "date_col": "date", "measure": "ad_users",    "cache": "ad_landing.json"},
 }
+# ── 2026-12-10 实测:哪些卡不该配增量 ─────────────────────────────────────
+# 🛑 **加卡前必须单独跑两轮实测,不能凭耗时猜,更不能在并发里测。**
+#    同一张日活卡:6 张并发时测出 24.7s → 109.9s(像是慢了 3 倍),单独跑是 57.2s → 19.1s(省 67%)。
+#    并发时各卡抢库,耗时互相干扰,结论会完全反过来。
+# 🛑 **判据是「瓶颈在不在窗口」,不是耗时的绝对值。** 2026-12-10 单独实测(全量 → 增量):
+#      日活跃用户数 57.2s → 19.1s 省 67% ✅ 查 4 天比查 30 天少扫 7.5 倍的行
+#      当天人均消息数 34.8s → 33.5s 省 3.7% ❌ 只查 4 天还是 33 秒,瓶颈在 JOIN/聚合不在窗口
+#      语音与文字使用占比 25.8s → 24.8s 省 3.9% ❌ 同上
+#      每天续费 2.7s · 每天新首付 3.0s ❌ 全量就两三秒,省不出东西
+#    ⇒ 经验线:**单独测下来省不到 30% 就别配** —— 配了也只是多一层出错的地方。
+# 🛑 **数据稀疏的卡配了也会每轮退回完整。** inc_merge 固定取 day0 做重叠日对账,
+#    那天两边都是 0 行就判不出来,只能退回。实测退回的三张:
+#      四种模式入口三层(55 行/28 天) · 回忆页使用情况(28 行/29 天) · 分市场实收价(24 行/21 天)
+#    要收它们得先让 inc_merge 会挑「一个有数据的重叠日」,而不是固定 day0。
+# 🛑 **卡里有多个时间条件时,window 要填决定输出天数的那个。** 填错不报错,
+#    会让缓存旧行和新抓的行重复叠加(广告用户落地角色填 30 时 78 行变 127 行)。
 
 def _log(m): print(m, flush=True)
 
