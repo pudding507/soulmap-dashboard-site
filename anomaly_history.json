@@ -155,6 +155,7 @@
    "chat_engaged_new_user_rate"
   ],
   "2026-12-11": [
+   "retention_d1_effective",
    "chat_engaged_new_user_rate",
    "growth_version_adoption",
    "growth_new_user",
