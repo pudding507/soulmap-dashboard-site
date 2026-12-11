@@ -72,10 +72,12 @@ INC_CARDS = {
 #      语音与文字使用占比 25.8s → 24.8s 省 3.9% ❌ 同上
 #      每天续费 2.7s · 每天新首付 3.0s ❌ 全量就两三秒,省不出东西
 #    ⇒ 经验线:**单独测下来省不到 30% 就别配** —— 配了也只是多一层出错的地方。
-# 🛑 **数据稀疏的卡配了也会每轮退回完整。** inc_merge 固定取 day0 做重叠日对账,
-#    那天两边都是 0 行就判不出来,只能退回。实测退回的三张:
-#      四种模式入口三层(55 行/28 天) · 回忆页使用情况(28 行/29 天) · 分市场实收价(24 行/21 天)
-#    要收它们得先让 inc_merge 会挑「一个有数据的重叠日」,而不是固定 day0。
+# 🛑 **数据稀疏的卡,曾经配了也会每轮退回完整。** inc_merge 原本固定取 day0 做重叠日对账,
+#    那天两边都是 0 行就判不出来,只能退回。12-10 实测退回的三张:
+#      四种模式入口三层(55 行/28 天,已于 12-11 下线) · 回忆页使用情况(28 行/29 天) · 分市场实收价(24 行/21 天)
+#    🔴 2026-12-11:inc_merge 已改成挑「第一个缓存侧有行的重叠日」,**这条限制解除**。
+#       改动对每天都有数据的卡行为不变(cand[0] 就是 day0),6 张在用的卡回归过,逐行一致。
+#       🛑 限制解除不等于可以直接配 —— 仍须按上面的规矩单独实测两轮,省不到 30% 就别配。
 # 🛑 **卡里有多个时间条件时,window 要填决定输出天数的那个。** 填错不报错,
 #    会让缓存旧行和新抓的行重复叠加(广告用户落地角色填 30 时 78 行变 127 行)。
 
@@ -168,12 +170,21 @@ def inc_merge(card, cache, recent, days):
     cfg = INC_CARDS[card]; dc, ms = cfg["date_col"], cfg["measure"]
     day0 = (date.today() - timedelta(days=days)).isoformat()
     lo   = (date.today() - timedelta(days=cfg["window"])).isoformat()
-    g = lambda rows: [r for r in rows if str(r[dc])[:10] == day0]
-    o, n = g(cache["rows"]), g(recent)
+    g = lambda rows, d: [r for r in rows if str(r[dc])[:10] == d]
+    # 🛑 2026-12-11:对账日不再固定取 day0。数据稀疏的卡 day0 那天常常两边都是 0 行,
+    #    `not a[0]` 会把它们判成「对不上」而每轮退回完整(12-10 实测三张:四种模式入口三层、
+    #    回忆页使用情况、分市场实收价)。⇒ 在重叠区里挑第一个「缓存侧有行」的日子对账。
+    #    🛑 挑的只是**对账日**;合并的切分点仍然是 day0,动了会漏行或重复。
+    #    对每天都有数据的卡,cand[0] 就是 day0,行为和改之前逐行一致。
+    cand = sorted({str(r[dc])[:10] for r in cache["rows"] if str(r[dc])[:10] >= day0})
+    if not cand:
+        return None, "重叠区 %s 起缓存里一行都没有,无法对账" % day0
+    probe = cand[0]
+    o, n = g(cache["rows"], probe), g(recent, probe)
     a = (len(o), sum(float(r[ms] or 0) for r in o))
     b = (len(n), sum(float(r[ms] or 0) for r in n))
-    if not a[0] or abs(a[0]-b[0]) > 0.005*a[0] or abs(a[1]-b[1]) > 0.005*max(abs(a[1]), 1):
-        return None, "%s 缓存 %d 行/合计 %.0f,重抓 %d 行/合计 %.0f,对不上" % (day0, a[0], a[1], b[0], b[1])
+    if abs(a[0]-b[0]) > 0.005*a[0] or abs(a[1]-b[1]) > 0.005*max(abs(a[1]), 1):
+        return None, "%s 缓存 %d 行/合计 %.0f,重抓 %d 行/合计 %.0f,对不上" % (probe, a[0], a[1], b[0], b[1])
     keep = [r for r in cache["rows"] if lo <= str(r[dc])[:10] < day0]
     return keep + recent, ""
 
