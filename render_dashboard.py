@@ -1485,27 +1485,6 @@ SECTIONS = [
             note='本卡只统计 SoulMap,不含 CityPLX,不要和把两者并列的那些卡相加或对比。判的是书写系统不是语言,所以拉丁字母内部的错配判不出来,错配数是下界不是真实量,不要当语言错配率对外报。只看文字消息,语音那侧是转写文本。分母不足 30 的格子整行不出。｜ Lower-bound mismatch by writing system.')),
  ]),
  ("⑫ Super Power", [
-   ("power_modes_entry_funnel", "四种模式入口三层 · Power Modes — Entry Funnel", "table",
-       # 2026-10-27 新建(Metabase 卡 447)。SQL 来自本地 soulmap_dashboard/Metabase/
-       #   「模式_四种模式入口三层 · Power Modes — Entry Funnel.sql」,口径依据客户端 214。
-       # 🛑 日度一个比率都不给:日度分子只有 2~3 台,按天算会得到「5.0%→8.1% 涨了六成」,
-       #   实际是 2 台变 3 台。唯一的比率是七天滚动,且滚动分子不足 10 台输出空。
-       dict(top=40,
-            cols=[("date","日期 Date","text"),
-                  # 2026-10-29 新增。3.9.0 换成胶囊入口,和 3.8.1 的「+」不是同一个交互,
-                  # 并成一行会把两套入口的点开率平均掉 —— 所以按版本拆行,不是按版本筛。
-                  ("app_version","版本 Version","text"),
-                  ("a_class_chat_opener_devices","开过A类 A-class","int"),
-                  ("layer_1_plus_shown_devices","①看到「+」Shown","int"),
-                  ("layer_2_plus_tapped_devices","②点「+」Tapped","int"),
-                  ("layer_3_menu_picked_devices","③选了模式 Picked","int"),
-                  ("layer_3_menu_dismissed_devices","③关掉菜单 Dismissed","int"),
-                  ("layer_4_start_tapped_devices","④点开始 Start","int"),
-                  ("layer_5_started_ok_devices","⑤跑起来 OK","int"),
-                  ("layer_5_blocked_by_paywall_devices","⑤被付费墙挡 Blocked","int"),
-                  ("plus_tap_rate_trailing_7d_pct","点开率(7天滚动)%","d1")],
-            bar=["layer_1_plus_shown_devices","layer_2_plus_tapped_devices"],
-            note='四种模式入口三层:看到入口 → 选模式 → 点开始 → 真的跑起来,按版本拆,3.8.1 和 3.9.0 不是同一个交互,合行会把两套入口平均掉。漏损全在第一跳,实测 100 台看到只有 5 台点、真的跑起来 0 台。天花板是 A 类角色的进入量,入口压根不在多数人屏上出现。日度不给比率。｜ Shown but not tapped.')),
    ("sp_memories_usage", "回忆页使用情况 · Memories Page Usage", "table",
        # 2026-10-20 新建(Metabase 卡 428)。Super Power 里唯一对所有角色都开的入口。
        # 🛑 这几步不是独立事件名,是 sp_step 的 params.step 取值 —— 按事件名查会一条都查不到。

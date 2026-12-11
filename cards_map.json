@@ -216,13 +216,6 @@
   "dashboard": 24,
   "file_ok": true
  },
- "四种模式入口三层": {
-  "key": "power_modes_entry_funnel",
-  "card_id": 447,
-  "sql": "四种模式入口三层.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
  "For You 里社区角色占比": {
   "key": "foryou_community_share",
   "card_id": 448,
