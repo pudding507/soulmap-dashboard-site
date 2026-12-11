@@ -730,27 +730,6 @@ SECTIONS = [
         # 2026-09-15 随 SQL 改:轮数三级 → 累计句数五级,8 级改 9 级。
        #   绝对数会跳一次(≥3 +17.6% / ≥5 +29.5% / ≥10 +50.7%),是口径变化不是数据错。
        dict(gsort="version", note='九步按 App 版本分组。前两步是埋点设备级、近 30 天,第 3~8 步是服务端全历史累计句数、账号级,第 9 步是买过能量。第 1 到第 2 步跨源跨窗,可能往上翘;第 2~8 步严格嵌套。第 9 步每组只有个位数,只读人数不算比率。｜ Nine steps by app version.')),
-   ("activation_first_day_crosstab", "新用户首日行为交叉 · First Day — Crosstab", "table",
-       # 2026-10-26 新建(Metabase 卡 442)。WW46 D-456「新用户第一天」整段重做的第一环,
-       #   Javier 牵头、Kang 配合;Kang 要据此查 3.7.0 起首屏到选角色多出的那一步(D-454)。
-       # 🛑 原稿带 Metabase 模板变量 {{date_from}}/{{date_to}},管线不传参跑不了,
-       #   上线时改成固定近 14 天滚动窗口。卡头记了这件事,别再加回模板变量。
-       dict(top=40,
-            cols=[("app_line","业务线 Line","text"),
-                  ("version","版本 Version","text"),
-                  ("source","来源 Source","text"),
-                  # 2026-10-28 新增一列。加在 source 后面是因为它**限定 source** ——
-                  # 同一个渠道的设备,JS 起没起来后面每一级的表现完全不同。
-                  ("js_ok","JS 起没起来 JS Boot","text"),
-                  ("saw_launch_wall","启动墙 Launch Wall","text"),
-                  ("saw_first_msg_gate","首条消息墙 First-Msg Gate","text"),
-                  ("first_host_type","首个角色 First Host","text"),
-                  ("devices","设备数 Devices","int"),
-                  ("pick_rate","打开→选角色 %","d1"),
-                  ("d1_msg5_rate","首日≥5条 %","d1"),
-                  ("d1_return_rate","有效D1 %","d1")],
-            bar=["devices","pick_rate"],
-            note='一行 = 版本 × 来源 × 两道墙 × 首个角色类型,近 14 天,每格满 20 台才列出。这是把几件事拆开看,不是给出归因。前两级是埋点设备级、后两级是服务端账号级,跨这条线不要相除。来源判法 10-28 起换过,跨那天不要比来源分布。｜ Day-one crosstab, not an attribution.')),
  ]),
  ("③ 留存 · Retention", [
    ("retention_d1_drop_diagnosis", "有效 D1 分来源 · Effective D1 by Source", "table",
@@ -775,24 +754,6 @@ SECTIONS = [
    ("retention_d7", "留存 D7 · Retention D7", "long_dim",
        dict(rate=("retained_users","new_users"), **RETENTION_DIMS,
             note="第7天开App的设备 ÷ 装机当天的新设备;末尾几天观察窗未满 \uff5c Devices reopening on day 7 \u00f7 new devices that installed that day; the trailing days\u2019 window hasn\u2019t closed")),
-   ("retention_push_funnel", "推送权限与注册 · Push Permission & Registration", "table",
-       # 2026-10-19 由漏斗图改表格。原四级「弹窗→授权→token→注册」**不是嵌套关系**:
-       #   实测 4,848 台(占有 token 总数的 64%)没授权通知权限却照样拿到了 FCM token ——
-       #   Android 上 token 不依赖通知权限,app 启动就能拿。画成漏斗必然"掉下去又涨回来"。
-       #   现拆成两条各自嵌套的线并排:左=权限(弹窗→授权) 右=推送能力(token→注册)。
-       # 🛑 **两条线之间不要相除**。
-       dict(top=10,
-            cols=[("app_version","版本 Version","text"),
-                  ("prompt_devices","弹过权限窗 Prompted","int"),
-                  ("granted_devices","授权通过 Granted","int"),
-                  ("granted_rate","授权率 Grant %","pct1"),
-                  ("token_devices","拿到 token Token","int"),
-                  ("registered_devices","服务端注册 Registered","int"),
-                  ("registered_rate","注册率(÷token) Reg %","pct1"),
-                  ("token_without_grant","没授权但有token No-Grant Token","int"),
-                  ("token_without_grant_rate","占有token的 %","pct1")],
-            bar=["prompt_devices","granted_rate"],
-            note='左右两组是两条互不嵌套的线,不要跨组相除:FCM token 不依赖通知权限,实测约七成拿到 token 的设备并没有授权。左组分母是弹过窗的设备,右组注册率的分母是拿到 token 的设备。｜ Two independent tracks, not one funnel.')),
    ("retention_push_delivery", "推送发送与送达 · Push Send & Delivery", "table",
        # 2026-10-19 换数据源 + 漏斗改表格,**改前改后不可比**。
        #   原卡用客户端埋点做四级漏斗,但实测队列只剩 31~42 台、分子全是个位数。
@@ -873,22 +834,6 @@ SECTIONS = [
                   ("voice_msg_pct","语音消息占比 %","d1")],
             bar=["users","voice_user_pct"],
             note='一行 = 一天 × 一个国家。两个占比的分母不是同一个,一个是人、一个是消息,不要互相换算,也不要画成饼图。｜ One row per day x country; the two shares have different denominators.')),
-   ("voice_arm_comparison", "语音随机分桶对照 · Randomized Arm Comparison", "table",
-       dict(cols=[("seq","#","int"),
-                  ("metric","指标 Metric","text"),
-                  ("metric_en","Metric (EN)","text"),
-                  ("holdout_k","对照 分子 k","int"),
-                  ("holdout_n","对照 分母 n","int"),
-                  ("holdout_pct","对照 %","d1"),
-                  ("holdout_lo","对照 区间下 lo","d1"),
-                  ("holdout_hi","对照 区间上 hi","d1"),
-                  ("treat_k","实验 分子 k","int"),
-                  ("treat_n","实验 分母 n","int"),
-                  ("treat_pct","实验 %","d1"),
-                  ("treat_lo","实验 区间下 lo","d1"),
-                  ("treat_hi","实验 区间上 hi","d1"),
-                  ("readable","读得出? Readable","text")],
-            note='先看最后一列 readable:两边区间重叠时这一行读不出差异,别把百分比的高低当结论。分子分母都列出来了,比率要连着分母一起看。｜ Check the readable column first; overlapping intervals mean no readable difference.')),
    ("voice_latency_miss", "等待与漏回 · Latency & Miss Rate (Server)", "table",
        dict(top=30,
             cols=[("date","日期 Date","text"),
@@ -1216,18 +1161,6 @@ SECTIONS = [
                   ("restore_success_users","恢复成功 Restored","int")],
             bar=["paywall_users","new_subscription_users"],
             note='左半走埋点、滞后 1~2 天,右半走服务端、实时,两半不可相加也不可互验,最新一天左半为 0 是数据未到。真实成交等于成交加上找回成交,找回那一笔不会再发成交事件,只数后者约漏 15%。付费墙曝光现在只有额度墙一个来源,专家墙那个入口 2026-10-18 之后就没有了,相关的列已经删掉。｜ Left telemetry, right server-side.')),
-   ("monetize_payment_funnel_by_country", "付费漏斗分国家 · Payment Funnel by Country", "funnel",
-       # 2026-09-21 新建。起因:09-18 晚把 Meta 地域定向改到英美加澳,需要一条能持续看
-       #   「发达国家 vs 南亚在付费链路上差在哪一环」的线,而不是每次手工取数。
-       # 🛑 下界是 GREATEST(2026-09-12, 今天-14天) —— 09-12 是额度付费墙上线日,
-       #   09-11 之前装机的用户不可能撞墙,算进分母会凭空压低撞墙率。
-       #   实测这个坑有多深:按整月算英美加澳撞墙率 1.5%、南亚 8.9%;按 09-12 起算是 6.4% / 14.5%。
-       # 🔴 2026-11-30 本卡 11-26 起连续抓不到数(60 秒硬超时),**当前页面是旧值**。
-       #   试过缩窗到 14 天,当天回退:① Metabase 上仍 504 ② `4_撞墙` 会归零
-       #   (撞墙的多是老设备,窗口一短「新装机 ∩ 撞过墙」就没人了),漏斗断一级。详见 SQL 卡头。
-       # 🛑 `monetize_full_funnel_by_version` 2026-11-30 实测也已退化到 111 秒、同样抓不到数
-       #   ⇒ **两张漏斗卡都要一次专门改造**,在那之前页面上的数都可能是旧的。
-       dict(note='七步按国家分组,队列是近 30 天内新装的设备(下界不早于 2026-09-12 额度墙上线日)。前五步是埋点设备级、后两步是服务端账号级,靠埋点里的账号桥接、覆盖约 85%,所以试用与付费两级系统性偏低约一成半,跨这条线不要相除。只能看差距出现在哪一段,不能比较两地的付费率。｜ Read where the gap appears, not the paid rates.')),
    ("monetize_full_funnel_by_version", "全链路付费漏斗分版本 · Full Payment Funnel by Version", "funnel",
        # 2026-09-21 新建。
        # 🔴 2026-11-12:第 2~6 步由埋点(设备级)改为服务端(账号级),本卡由超时变成 4.9 秒。

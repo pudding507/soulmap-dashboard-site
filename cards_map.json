@@ -20,13 +20,6 @@
   "dashboard": 24,
   "file_ok": true
  },
- "语音随机分桶对照": {
-  "key": "voice_arm_comparison",
-  "card_id": 414,
-  "sql": "语音随机分桶对照.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
  "被邀请人侧": {
   "key": "invite_invitee_side",
   "card_id": 412,
@@ -209,13 +202,6 @@
   "dashboard": 24,
   "file_ok": true
  },
- "新用户首日行为交叉": {
-  "key": "activation_first_day_crosstab",
-  "card_id": 442,
-  "sql": "新用户首日行为交叉.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
  "渠道启动成功率": {
   "key": "channel_start_success",
   "card_id": 443,
@@ -356,24 +342,17 @@
   "dashboard": 24,
   "file_ok": true
  },
- "对话时长": {
-  "key": "chat_session_duration",
-  "card_id": 351,
-  "sql": "对话时长.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
- "付费漏斗分国家": {
-  "key": "monetize_payment_funnel_by_country",
-  "card_id": 399,
-  "sql": "付费漏斗分国家.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
  "发现页搜索使用与质量": {
   "key": "discover_search_usage",
   "card_id": 393,
   "sql": "发现页搜索使用与质量.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "当天人均消息数": {
+  "key": "chat_daily_msgs_per_user",
+  "card_id": 349,
+  "sql": "当天人均消息数.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -419,13 +398,6 @@
   "dashboard": 24,
   "file_ok": true
  },
- "推送权限与注册": {
-  "key": "retention_push_funnel",
-  "card_id": 378,
-  "sql": "推送权限与注册.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
  "角色覆盖": {
   "key": "discover_character_coverage",
   "card_id": 377,
@@ -437,13 +409,6 @@
   "key": "growth_adgroup_d0_comparison",
   "card_id": 376,
   "sql": "广告组首日对照.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
- "A 类广告首日开口": {
-  "key": "growth_type_a_ad_d0_talk",
-  "card_id": 487,
-  "sql": "A 类广告首日开口.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -475,10 +440,10 @@
   "dashboard": 24,
   "file_ok": true
  },
- "当天人均消息数": {
-  "key": "chat_daily_msgs_per_user",
-  "card_id": 349,
-  "sql": "当天人均消息数.sql",
+ "对话时长": {
+  "key": "chat_session_duration",
+  "card_id": 351,
+  "sql": "对话时长.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -524,6 +489,27 @@
   "dashboard": 24,
   "file_ok": true
  },
+ "A 类广告首日开口": {
+  "key": "growth_type_a_ad_d0_talk",
+  "card_id": 487,
+  "sql": "A 类广告首日开口.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "新用户 7 天内付费": {
+  "key": "newuser_pay_within_7d",
+  "card_id": 488,
+  "sql": "新用户 7 天内付费.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "渠道分开漏斗": {
+  "key": "渠道分开漏斗",
+  "card_id": 489,
+  "sql": "渠道分开漏斗.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
  "语音生成与扣费比": {
   "key": "energy_voice_per_charge",
   "card_id": 473,
@@ -564,13 +550,6 @@
   "card_id": 481,
   "sql": "起始能量分臂对照.sql",
   "dashboard": 25,
-  "file_ok": true
- },
- "新用户 7 天内付费": {
-  "key": "newuser_pay_within_7d",
-  "card_id": 488,
-  "sql": "新用户 7 天内付费.sql",
-  "dashboard": 24,
   "file_ok": true
  }
 }
