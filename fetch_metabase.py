@@ -194,6 +194,9 @@ KEY_OVERRIDE = {
     # 🔴 2026-12-10 建卡当天漏登,补上。漏登的后果:fetch 不会去抓它,
     #    raw_metrics.json 里没有这个 key,页面上那张卡一直是空的,而且不报错。
     488: "newuser_pay_within_7d",
+    # 🔴 2026-12-11 建卡当天漏登,当轮测试就报了出来(test_every_card_registered_in_key_override)。
+    #    和 488 同一个错。key 是中文卡名,与 cards_map.json 逐字相同。
+    489: "渠道分开漏斗",
     417: "snapshot_country_depth",      418: "snapshot_voice_text_share",
     420: "intro_by_client_version",     421: "intro_by_country",
     422: "intro_rollout_coverage",

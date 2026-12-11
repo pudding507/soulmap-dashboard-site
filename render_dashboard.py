@@ -585,7 +585,7 @@ SECTIONS = [
                   ("reached_first_message","发过消息 Any Msg","int"),
                   ("first_message_rate","装机→发消息","pct1"),
                   ("reached_20msg","累计 20 句 20+ Msgs","int"),
-                  ("msg20_rate","装机→20 句","pct1"),
+                  ("msg20_rate","装机→20句","pct1"),
                   ("paying_users","付费人数 Payers","int"),
                   ("revenue_usd","收入 Revenue $","d2"),
                   ("spend_currency","币种 Currency","text"),
