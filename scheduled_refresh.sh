@@ -73,7 +73,7 @@ done
 #    之后每一轮都会判成「有人手工改过代码」而跳过 git pull,主机就永远停在失败那天的代码上。
 #    12-01 实测:17:20 那轮失败 → changes.json 脏 → 21:20 不再 pull → 拿不到直连那版,
 #    又按老的 Metabase 抓法跑了一遍、再次失败。它们是生成出来的状态,不是代码,不该挡 pull。
-if [ -n "$(git status --porcelain -- ':!site/' ':!logs/' ':!raw_metrics.json' ':!raw_energy_ab.json' ':!changes.json' ':!anomaly_history.json')" ]; then
+if [ -n "$(git status --porcelain -- ':!site/' ':!logs/' ':!raw_metrics.json' ':!raw_energy_ab.json' ':!changes.json' ':!anomaly_history.json' ':!backup/')" ]; then
   log "⚠️ 主机上有未提交的代码改动,跳过 git pull(代码只在本机改)"
 else
   git pull -q --rebase --autostash "$REMOTE" main >> "$LOG" 2>&1 || log "⚠️ git pull 失败,用本地这版继续"

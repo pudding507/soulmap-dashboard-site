@@ -21,3 +21,10 @@ data/cache/
 # 🛑 从 Metabase 读回的卡 SQL(断网兜底用)。**这个仓库是 PUBLIC,SQL 绝不能进去** ——
 #    里面有表名列名、测试号名单、实验臂名、商品 ID,等于把整套业务口径公开。
 data/sql_cache/
+
+# 🛑 2026-12-11:推卡存的线上快照和看板 JSON 导出。**这个仓库是 PUBLIC** ——
+#    卡 SQL 里有表名列名、测试号名单、实验臂名、商品 ID,和 data/sql_cache/ 同理。
+#    push_card.py 照常往这里写,只是不再进 git。历史里已有的另行清理。
+backup/metabase_cards/
+backup/metabase_dashboards/
+backup/*.json
