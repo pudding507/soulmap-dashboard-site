@@ -157,7 +157,7 @@
   "2026-12-11": [
    "chat_engaged_new_user_rate",
    "growth_version_adoption",
-   "growth_new_user",
+   "retention_d1_effective",
    "growth_dau",
    "discover_click_position_distribution"
   ]
