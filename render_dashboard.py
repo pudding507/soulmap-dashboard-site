@@ -571,6 +571,28 @@ SECTIONS = [
                    ("cost_per_install","单次安装成本 Cost per Install","d2"),
                    ("in_progress","当日进行中 In Progress","text")],
              note="近 30 天按 Meta 广告报表日、账户、广告编号、平台和币种拆分。广告同名时按编号区分，可展开查看全部明细。● 表示新加坡当天。安装成本等于花费除以 Meta 报表安装数，安装数为零时留空。数据自 2026-12-02 开始，当前覆盖 SoulMap Android，金额按账户原币种展示。 ｜ Last 30 days by Meta account report date, account, ad ID, platform, and currency. Use ad IDs to distinguish ads with identical names. Expand the table for all rows. ● marks the current Singapore date. Cost per install uses Meta-reported installs and is blank when installs are zero. Data starts on Dec 2, 2026, currently covers SoulMap Android, and is shown in the account currency.")),
+   ("渠道分开漏斗", "渠道分开漏斗 · Funnel by Channel", "table",
+       # 2026-12-11 新建(Metabase 卡 489)。W52-2g「渠道分开的 CPI / 安装 / 付费」。
+       #   既有的两张素材漏斗卡都写死 network IN (三个 Meta),12-04 起 network 有了
+       #   非 Meta 取值(落地页、自有内容号、Voluum),那两张一个都看不到。本卡不限 network。
+       #   🛑 key 用的是中文卡名,和 cards_map.json 里逐字相同 —— 那张表的 key 取自卡名原文。
+       dict(top=40,
+            cols=[("date","日期 Date","text"),
+                  ("channel","渠道 Channel","text"),
+                  ("placement","版位 Placement","text"),
+                  ("row_scope","行类型 Row Scope","text"),
+                  ("installs","装机 Installs","int"),
+                  ("reached_first_message","发过消息 Any Msg","int"),
+                  ("first_message_rate","装机→发消息","pct1"),
+                  ("reached_20msg","累计 20 句 20+ Msgs","int"),
+                  ("msg20_rate","装机→20 句","pct1"),
+                  ("paying_users","付费人数 Payers","int"),
+                  ("revenue_usd","收入 Revenue $","d2"),
+                  ("spend_currency","币种 Currency","text"),
+                  ("spend","花费 Spend","d2"),
+                  ("meta_installs","Meta 报装机 Meta Installs","int"),
+                  ("cost_per_install","单装成本 CPI","d2")],
+            note='一行是一天一个渠道。渠道合计行和版位明细行并存,把两种行相加会重复计算。装机按后端首次启动去重,同一个人只算一个渠道。花费和单装成本只有 Meta 有来源,其他渠道留空不是零;Meta 花费最早到 2026 年 12 月 2 日,更早的日期同样留空。Meta 报装机是投放后台自己报的数,和左边的装机列口径不同,两者不应相减。')),
    ("growth_meta_daily_qcd_by_creative", "装机日素材漏斗 · Meta Funnel by Install Date", "table",
        # 2026-09-14 随 SQL 改版:列结构与 growth_meta_funnel_by_creative 对齐,只是多一个 date 维度。
        #   两张卡变成「明细 / 汇总」的关系:本卡按装机日拆,那张按素材汇总,口径完全一致。
