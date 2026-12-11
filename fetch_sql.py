@@ -98,6 +98,35 @@ def creds():
         raise SystemExit("缺少数据库凭据(%s):先 source ~/.soulmap_env" % ",".join(missing))
     return v
 
+# 🛑 本轮开出去的服务端连接 id 登记在这里。客户端被 alarm 杀掉时 Python 来不及做任何清理,
+#    所以善后交给 scheduled_refresh.sh 的 trap(调 kill_stale_conns.py)。正常跑完会自己删掉,
+#    文件还在就说明这一轮是被打断的。
+CONN_LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs", ".dbconn")
+
+def _conn_log_reset():
+    try:
+        os.makedirs(os.path.dirname(CONN_LOG), exist_ok=True)
+        open(CONN_LOG, "w").close()
+    except Exception:
+        pass
+
+def _conn_log_clear():
+    try:
+        os.unlink(CONN_LOG)
+    except Exception:
+        pass
+
+def _conn_log_add(cn):
+    """记下这条连接在服务端的 id。失败不影响抓数。"""
+    try:
+        with cn.cursor() as c:
+            c.execute("SELECT CONNECTION_ID() AS id")
+            cid = c.fetchone()["id"]
+        with open(CONN_LOG, "a") as f:
+            f.write("%d\n" % cid)
+    except Exception:
+        pass
+
 def connect():
     import pymysql
     c = creds()
@@ -124,6 +153,7 @@ def connect():
                 s.setsockopt(socket.IPPROTO_TCP, opt, val)
     except Exception as e:
         _log("⚠️ 设 TCP 保活失败,继续(长查询可能被掐断):%s" % e)
+    _conn_log_add(cn)
     return cn
 
 def jsonable(v):
@@ -412,4 +442,7 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    _conn_log_reset()
+    rc = main()
+    _conn_log_clear()   # 🛑 只有正常跑完才会执行到;被 SIGALRM 打断时文件留着,交给 trap 清理
+    sys.exit(rc)

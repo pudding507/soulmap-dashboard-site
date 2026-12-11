@@ -51,7 +51,7 @@ if [ -d logs/.lock ] && [ $(( $(date +%s) - $(stat -f %m logs/.lock) )) -gt 4200
 fi
 if ! mkdir logs/.lock 2>/dev/null; then log "上一次还在跑,跳过"; exit 0; fi
 stage_dir=""
-trap 'if [ -n "$stage_dir" ]; then rm -f "$stage_dir/result.json" "$stage_dir/result.json.tmp"; rmdir "$stage_dir"; fi; rmdir logs/.lock 2>/dev/null' EXIT
+trap 'if [ -n "$stage_dir" ]; then rm -f "$stage_dir/result.json" "$stage_dir/result.json.tmp"; rmdir "$stage_dir"; fi; rmdir logs/.lock 2>/dev/null; if [ -s logs/.dbconn ]; then python3 kill_stale_conns.py >> "$LOG" 2>&1; fi' EXIT
 
 log "===== 开始 ====="
 for v in METABASE_USER METABASE_PASSWORD; do
