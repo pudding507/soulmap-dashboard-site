@@ -164,8 +164,8 @@
   "2026-12-12": [
    "retention_d1_effective",
    "growth_new_user",
-   "discover_character_coverage",
    "growth_dau",
+   "discover_character_coverage",
    "discover_click_position_distribution"
   ]
  }
