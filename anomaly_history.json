@@ -167,6 +167,11 @@
    "chat_engaged_new_user_rate",
    "growth_new_user",
    "growth_dau"
+  ],
+  "2026-12-13": [
+   "growth_version_adoption",
+   "growth_new_user",
+   "growth_dau"
   ]
  }
 }

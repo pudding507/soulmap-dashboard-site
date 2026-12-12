@@ -1,6 +1,18 @@
 {
  "items": [
   {
+   "at": "2026-12-10 10:52",
+   "date": "2026-12-10",
+   "mmdd_hhmm": "12-10 10:52",
+   "what": "广告角色排在列表和首页卡片首位",
+   "what_en": "Ad character placed first in the list and home cards",
+   "note": "新增 welcome-host 接口告诉 App 该打开哪个角色;在 v13 列表、首页卡片和旧版列表中,广告用户的广告角色排在第一位。改前 Divya 的广告用户落到了 Wisnu。广告角色的命中率、广告用户的首聊角色分布和广告角色的会话率从这一刻起上升,广告到角色的归因读数要切开。生效时间取服务端部署记录 10:52;11:14 另有一批同向改动,客户端回函 661 记为 11:15。出处:2026-W50.md、2-SoulMap-Weekly-Changelog-20261212.md。",
+   "note_en": "A new welcome-host endpoint tells the app which character to open; in the v13 list, the home cards and the legacy list, an ad user's own ad character is shown first. Before this change, users from the Divya ads landed on Wisnu. Ad-character hit rate, the distribution of ad users' first chat character and the session rate on ad characters rise from this moment, so ad-to-character attribution must be split here. Effective time is the 10:52 server deploy record; a second batch of changes in the same direction landed at 11:14, and the client reply 661 records 11:15. Sources: 2026-W50.md, 2-SoulMap-Weekly-Changelog-20261212.md.",
+   "type": "其他",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
    "at": "2026-12-09 13:45",
    "date": "2026-12-09",
    "mmdd_hhmm": "12-09 13:45",
@@ -13,14 +25,74 @@
    "on_board": true
   },
   {
+   "at": "2026-12-09 12:00",
+   "date": "2026-12-09",
+   "mmdd_hhmm": "12-09 12:00",
+   "what": "Type A 广告去掉 Audience Network 版位",
+   "what_en": "Audience Network placement removed from Type A ads",
+   "note": "Type A 广告去掉 Audience Network 版位。此前 Type A 的安装有 68% 来自 Audience Network,其中只有 16% 发出第一条消息;在 Instagram / Facebook 上 Type A 与 Type B 的首条消息率相当(82.9% 对 82.6%)。Type A 广告用户的首条消息率、聊天深度和每安装成本跨这一刻不可比;12-10 广告用户合计首条消息率为 79%。材料原文记为「约 12:00」,没有更精确的时刻。出处:CHANGELOG-SoulMap-20261204-1211-ZH-EN.md。",
+   "note_en": "The Audience Network placement was removed from Type A ads. Previously 68% of Type A installs came from Audience Network and only 16% of those sent a first message; on Instagram / Facebook the first-message rate is similar for Type A and Type B (82.9% vs 82.6%). First-message rate, chat depth and cost per install for Type A ad users cannot be compared across this moment; on 12-10 the combined ad-user first-message rate was 79%. The source records this as \"around 12:00\"; no more precise time is available. Source: CHANGELOG-SoulMap-20261204-1211-ZH-EN.md.",
+   "type": "投放",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-09 11:23",
+   "date": "2026-12-09",
+   "mmdd_hhmm": "12-09 11:23",
+   "what": "Type A 用户改为固定起步额度 20 Energy",
+   "what_en": "Type A users moved to a fixed 20 Energy starting balance",
+   "note": "从 Type A 广告来的用户,以及按第一个聊天判定为 Type A 的用户,起始能量固定为 20,用完后不再发 +10。12-08 21:14 起语音通话也按 Type A 的能量规则扣费。Type A 新用户的免费额度和被拦截次数从这一刻起换口径。生效时间取服务端配置写进库的 11:23(版本 48e415ac);算法侧 11:04 上线(f172579),库里第一条 typeA_fixed 记录在 11:43。出处:2026-W50.md、CHANGELOG-SoulMap-20261204-1211-ZH-EN.md、2-SoulMap-Weekly-Changelog-20261212.md。",
+   "note_en": "Users arriving from a Type A ad, and users judged Type A by their first chat, start with a fixed 20 Energy and no longer receive the +10 top-up when it runs out. From 12-08 21:14 voice calls are also charged under the Type A Energy rules. The free allowance and block count for new Type A users change definition from this moment. Effective time is 11:23, when the server config was written (build 48e415ac); the algorithm side went live at 11:04 (f172579) and the first typeA_fixed row appears at 11:43. Sources: 2026-W50.md, CHANGELOG-SoulMap-20261204-1211-ZH-EN.md, 2-SoulMap-Weekly-Changelog-20261212.md.",
+   "type": "运营",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-08 14:43",
+   "date": "2026-12-08",
+   "mmdd_hhmm": "12-08 14:43",
+   "what": "邀请人奖励由 30 Energy 改为 20 Energy",
+   "what_en": "Inviter reward reduced from 30 Energy to 20",
+   "note": "配置 energy.invite.inviter 和 energy.invite.inviter_promo 由 30 改为 20;被邀请人仍是 30,不变。邀请奖励的发放总量和人均免费能量跨这一刻不可比。接 11-13 15:19「邀请奖励改为双方各 30 条」那条。出处:2026-W50.md、CHANGELOG-SoulMap-20261204-1211-ZH-EN.md,两份材料时间一致。",
+   "note_en": "Config energy.invite.inviter and energy.invite.inviter_promo changed from 30 to 20; the invitee still gets 30, unchanged. Total invite reward issuance and free Energy per user cannot be compared across this moment. Follows the 11-13 15:19 entry. Sources: 2026-W50.md, CHANGELOG-SoulMap-20261204-1211-ZH-EN.md; both give the same time.",
+   "type": "运营",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-08 14:40",
+   "date": "2026-12-08",
+   "mmdd_hhmm": "12-08 14:40",
+   "what": "Earnings 创作者收益上线,记账由每 12 个付费 Energy 记 1 改为每 8 个",
+   "what_en": "Creator Earnings live: accrual changed from 1 per 12 paid Energy to 1 per 8",
+   "note": "记账规则:用户在自建角色上每花 8 个付费 Energy,创作者记 1(原为 12),并且只算每次扣费里付费的那部分,免费 Energy 不计。同批上线 Earnings 账户和提现第一步(14 天后可提、满 500 可提、手续费由用户出、条款带版本号),以及邀请分成(被邀请人付费 Energy 的 10% 终身计入邀请人 Earnings)。邀请分成首次实际发放 12-08 17:04:58,soulmap_energy_txn.source='invite_share',每次 1 能量,至 12-13 共 223 次 / 5 人。记账与提现要分开看:记账已生效,source='creator_reward' 12-05 起每天都在发(12-05 204 次、12-06 254、12-07 183、12-08 329、12-09 420、12-10 355、12-11 224、12-12 207);提现尚未开通,PayerMax 账号未配置,目前为人工打款。创作者奖励的计提口径跨这一刻不可比。出处:2026-W50.md、CHANGELOG-SoulMap-20261204-1211-ZH-EN.md,发放次数为生产库实测。",
+   "note_en": "Accrual rule: creators earn 1 for every 8 paid Energy a user spends on their own character (was 12), and only the paid portion of each charge counts; free Energy does not. Shipped in the same batch: the Earnings account and the first step of cash-out (claimable after 14 days, 500 minimum, fee paid by the user, versioned terms), plus invite revenue share (10% of an invitee's paid Energy credited to the inviter's Earnings for life). Invite share first actually paid out at 12-08 17:04:58, soulmap_energy_txn.source='invite_share', 1 Energy each, 223 payouts across 5 users through 12-13. Keep accrual and cash-out separate: accrual is live, source='creator_reward' has been paying out daily since 12-05 (12-05 204, 12-06 254, 12-07 183, 12-08 329, 12-09 420, 12-10 355, 12-11 224, 12-12 207); cash-out is not open yet, the PayerMax account is not configured and payouts are manual. Creator reward accrual cannot be compared across this moment. Sources: 2026-W50.md, CHANGELOG-SoulMap-20261204-1211-ZH-EN.md; payout counts measured in the production database.",
+   "type": "支付",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
    "at": "2026-12-08 02:53",
    "date": "2026-12-08",
    "mmdd_hhmm": "12-08 02:53",
    "what": "安卓 4.0.0 上架",
    "what_en": "Android 4.0.0 released",
-   "note": "仅安卓,iOS 没有 4.0.0。安卓 12-08 02:53 起放量,当天 313 台设备;埋点里 12-05 00:44、12-07、12-08 另有 1~5 台 iOS 报 4.0.0,数量级是测试机不是上架,12-06 当天一条都没有。四个口径起点:一、Explore 顶部精选卡 CTR 从这里起偏高——「精选卡→详情→开聊」这条路原先漏发 host_tapped,4.0 补发了,不是精选卡效果变好;二、首购卡位置 4.0 起变了,首购转化前后不可直接比;三、guest_login_failed 含义变成「重试后仍失败」,量会降,前后不可比;四、experiment_assigned 的 C 臂定名为 C,起始版本待 Kang 确认,不排除早于 4.0.0。",
-   "note_en": "Android only; no iOS 4.0.0. Android rollout from 12-08 02:53 (313 devices day one); 1-5 iOS devices reporting 4.0.0 since 12-05 are test devices, not a store release. Four cutovers: featured-card CTR rises because host_tapped was previously missed on the detail-page path (not a real improvement); first-purchase card moved; guest_login_failed now means \"still failed after retry\"; experiment_assigned C arm renamed to C (start version TBC with Kang).",
+   "note": "仅安卓,iOS 没有 4.0.0。安卓 12-08 02:53 起放量,当天 313 台设备;埋点里 12-05 00:44、12-07、12-08 另有 1~5 台 iOS 报 4.0.0,数量级是测试机不是上架,12-06 当天一条都没有。七个口径起点:一、Explore 顶部精选卡 CTR 从这里起偏高——「精选卡→详情→开聊」这条路原先漏发 host_tapped,4.0 补发了,不是精选卡效果变好;二、首购卡位置 4.0 起变了,首购转化前后不可直接比;三、guest_login_failed 含义变成「重试后仍失败」,量会降,前后不可比;四、experiment_assigned 的 C 臂定名为 C,起始版本待 Kang 确认,不排除早于 4.0.0;五、4.0.0 启动时不等广告归因,归因等待中位数由 3.9.9 的 6.9 秒降到 0.5 秒,落到广告角色的比例由约 85% 降到 3~9%,Type B 广告用户里约 85% 的首个聊天是 Type A 角色、这些聊天只有 23% 回话,安卓的广告归因读数从这里断档;六、「聊天撞墙」事件 4.0.0 才开始记录,有该事件的用户由 2% 升到 21%,是埋点变化不是撞墙的人变多;七、推送授权改到第 1 条和第 15 条消息时请求,同意的新用户 12.9%,旧版本为 17~18%。版本混淆提醒:12-09 使用 4.0.0 的账号里 83% 是 12-08 之后新注册的,留在 3.9.9.1 的多数是老用户,新旧版本的差不能直接当版本效果读。出处:五至七项与版本混淆提醒来自 CHANGELOG-SoulMap-20261204-1211-ZH-EN.md。",
+   "note_en": "Android only; no iOS 4.0.0. Android rollout from 12-08 02:53 (313 devices day one); 1-5 iOS devices reporting 4.0.0 since 12-05 are test devices, not a store release. Seven cutovers: (1) featured-card CTR rises because host_tapped was previously missed on the detail-page path (not a real improvement); (2) first-purchase card moved; (3) guest_login_failed now means \"still failed after retry\"; (4) experiment_assigned C arm renamed to C (start version TBC with Kang); (5) 4.0.0 does not wait for ad attribution at launch, median attribution wait dropped from 6.9s on 3.9.9 to 0.5s, the share of users landing on their ad character fell from about 85% to 3-9%, and about 85% of Type B ad users' first chat is a Type A character with only 23% of those chats getting a reply, so Android ad attribution readings break here; (6) the \"chat wall\" event is only recorded from 4.0.0, users with that event rose from 2% to 21%, which is a tracking change rather than more users hitting the wall; (7) push permission is now requested at messages 1 and 15, with 12.9% of new users accepting versus 17-18% on older versions. Version-mix caveat: 83% of accounts on 4.0.0 on 12-09 registered after 12-08 while most users left on 3.9.9.1 are existing users, so the old-vs-new version gap cannot be read as a version effect. Source for (5)-(7) and the caveat: CHANGELOG-SoulMap-20261204-1211-ZH-EN.md.",
    "type": "发版",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-07 16:50",
+   "date": "2026-12-07",
+   "mmdd_hhmm": "12-07 16:50",
+   "what": "「剩 3 Energy」提醒弹窗去掉",
+   "what_en": "\"3 Energy left\" reminder popup removed",
+   "note": "文字和语音聊天都不再下发低能量提醒弹窗,此前每天约 120~180 人看到。低能量弹窗的展示和点击从这一刻起归零;「剩 3 能量之后是否把能量用完、撞墙前流失、撞墙后付费」跨这一刻不可比。生效时间取最后一次实际弹出的 16:50,服务端生产部署记在 16:53。接 11-19 14:33「剩 10 / 剩 3 提醒开始记录」和 11-23 18:13 那两条。出处:CHANGELOG-SoulMap-20261204-1211-ZH-EN.md、2026-W50.md。",
+   "note_en": "The low-Energy reminder popup is no longer sent in either text or voice chat; about 120-180 users saw it per day before. Impressions and taps on the low-Energy popup drop to zero from this point; \"used all remaining Energy after hitting 3 left\", drop-off before the wall and payment after the wall cannot be compared across this moment. Effective time is 16:50, the last actual popup; the server deploy is logged at 16:53. Follows the 11-19 14:33 and 11-23 18:13 entries. Sources: CHANGELOG-SoulMap-20261204-1211-ZH-EN.md, 2026-W50.md.",
+   "type": "其他",
    "is_cutover": true,
    "on_board": true
   },
@@ -668,5 +740,5 @@
   }
  },
  "stale": false,
- "fetched_at": "2026-12-12 23:15"
+ "fetched_at": "2026-12-13 01:15"
 }
