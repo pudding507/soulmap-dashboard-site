@@ -173,6 +173,12 @@
    "growth_version_adoption",
    "growth_new_user",
    "growth_dau"
+  ],
+  "2026-12-14": [
+   "retention_d1_effective",
+   "growth_version_adoption",
+   "growth_new_user",
+   "growth_dau"
   ]
  }
 }
