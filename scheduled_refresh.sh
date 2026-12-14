@@ -132,15 +132,33 @@ python3 fetch_changes.py >> "$LOG" 2>&1 || log "⚠️ 拉 Lark 变更失败,沿
 #     fetch_metabase.py 原样保留,没有删。
 stage_dir=$(mktemp -d logs/.fetch.XXXXXXXX) || exit 1
 stage_result="$stage_dir/result.json"
-fetch(){ perl -e 'alarm shift; exec @ARGV' 2400 python3 fetch_sql.py --workers 6 \
-           --raw raw_metrics.json --out "$stage_result" --checkpoint >> "$LOG" 2>&1; }
+fetch(){ perl -e 'alarm shift; exec @ARGV' "$FETCH_ALARM" python3 fetch_sql.py --workers 6 \
+           $FETCH_SKIP_SLOW --raw raw_metrics.json --out "$stage_result" --checkpoint >> "$LOG" 2>&1; }
 # 🔴 2026-12-10:05 点那轮完整重抓,其余轮次走增量(INC_CARDS 里的卡只重抓最近 4 天)。
 #   `SOULMAP_FULL_INC` 是 fetch_sql.py 里现成的开关,不是新写的。
 #   周一本来就强制完整重抓(inc_ok 里判 weekday()==0),这里只多加一个每天的全量点。
 #   🛑 全量轮比增量轮慢得多,05:15 这个点是为了落在库最闲的时段。改点要同步改 plist。
+#
+# 🔴 2026-12-14:两种轮次的参数分开。起因是 12-10 起每轮只抓到 50~61 张、
+#   常常到不了 35 张的发布门槛,线上连着几天停在上一版。
+#   实测最慢的那十几张占掉 71% 的总时长,而它们全是按天或更长周期的指标 ——
+#   每两小时刷一次本来也读不出新东西(名单和入选条件见 fetch_sql.py 的 SLOW_CARDS)。
+#   · 05 点轮:跑全部 78 张,alarm 放到 7200(全量约需 47 分钟),单卡读超时沿用 1800。
+#     05:15 到下一轮 07:15 有两小时,不会重叠。
+#   · 其余 11 轮:--skip-slow 只跑 66 张,alarm 仍 2400,单卡读超时压到 600 ——
+#     撞墙的卡 10 分钟就放弃、把线程还回去,不再一张卡吃掉整轮四分之三的预算。
+#   🛑 改 05 这个点要同步改三处:本行、plist 的 StartCalendarInterval、上面那段注释。
+FETCH_ALARM=2400
+FETCH_SKIP_SLOW="--skip-slow"
+export SOULMAP_READ_TIMEOUT=600
 if [ "$(date +%H)" = "05" ]; then
   export SOULMAP_FULL_INC=1
-  log "05 点整轮:完整重抓(不走增量)"
+  FETCH_ALARM=7200
+  FETCH_SKIP_SLOW=""
+  unset SOULMAP_READ_TIMEOUT
+  log "05 点整轮:完整重抓 + 跑全部卡(含每日一次的那几张),上限 2 小时"
+else
+  log "常规轮:跳过每日一次的卡,单卡读超时 600 秒"
 fi
 log "开始抓数(直连)"
 fetch_rc=0

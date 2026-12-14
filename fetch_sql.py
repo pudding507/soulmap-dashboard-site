@@ -37,6 +37,33 @@ CACHE_DIR = HERE / "data" / "cache"
 SQL_CACHE_DIR = HERE / "data" / "sql_cache"   # 从 Metabase 读回的卡 SQL,断网时的兜底
 MAP_FILE = HERE / "cards_map.json"
 
+# ── 每日一次的卡 ──────────────────────────────────────────────────────────
+# 🔴 2026-12-14 新增。这些卡只在 05 点那一轮抓,其余轮次用 --skip-slow 跳过。
+#   【为什么】12-10 起每轮只抓到 50~61 张、经常整轮不到发布门槛。实测 12-10 起 48 轮:
+#   最慢的 16 张占掉 71% 的总时长,其余 66 张加起来只占 29%(串行 81 分钟,6 并发约 14 分钟)。
+#   把这几张挪走,主轮次 40 分钟的预算就从紧巴巴变成绰绰有余。
+#   【入选条件】两个都要满足,少一个都不能加:
+#     ① 近期中位耗时 ≥ 400 秒(拿 logs/runs.jsonl 的 timings 算,别凭印象)
+#     ② **指标本身是按天或更长周期的** —— 留存、按装机日的漏斗、14 天累计排行榜这种。
+#        每两小时刷一次本来就读不出新东西。按小时会变的卡再慢也不能放进来,
+#        宁可去优化它的 SQL。
+#   🛑 放进来的代价:非 05 点轮次里,这些卡显示的是当天 05 点的数据。页面上的
+#      「最后更新」仍是整轮时间,不会单独标注 —— 要标得改 render_dashboard.py。
+SLOW_CARDS = {
+    "角色表现榜",                  # 1215s · 14 天累计排行榜
+    "渠道启动成功率",              # 1048s · 按装机日
+    "角色覆盖",                    #  916s · 按天
+    "每日角色 CTR",                #  863s · 按天
+    "回忆页使用情况",              #  737s · 按天
+    "A 类角色首字延迟与对话深度",  #  632s · 按天
+    "护栏漏斗分版本",              #  580s · 按版本
+    "点击位次分布",                #  562s · 按天
+    "装机日素材漏斗",              #  518s · 按装机日
+    "素材汇总漏斗",                #  510s · 按素材
+    "留存 D7",                     #  407s · 按天,还要等 7 天成熟
+    "有效留存 D1(账号)",           #  403s · 按天
+}
+
 # ── 增量配置 ──────────────────────────────────────────────────────────────
 # window   卡 SQL 里自己的窗口天数(必须和 SQL 里的 `INTERVAL <window> DAY` 逐字对上)
 # date_col 结果里的日期列
@@ -139,7 +166,12 @@ def connect():
                          #    见 DASHBOARD_RULES 9.2。
                          collation="utf8mb4_unicode_ci",
                          cursorclass=__import__("pymysql").cursors.DictCursor,
-                         connect_timeout=20, read_timeout=1800, write_timeout=60)
+                         connect_timeout=20, write_timeout=60,
+                         # 🔴 2026-12-14:单卡读超时改成可配。主轮次设 600,
+                         #   撞墙的卡 10 分钟就放弃、把线程还回去;05 点全量轮不设,
+                         #   沿用 1800 让慢卡有机会跑完。整轮 alarm 才 2400 秒,
+                         #   一张卡吃掉 1800 等于吃掉整轮四分之三的预算。
+                         read_timeout=int(os.environ.get("SOULMAP_READ_TIMEOUT", 1800)))
     # 🔴 大查询在库里算的那几分钟连接上没有数据往来,会被网络当成空闲连接切断。
     #    invader 那边 2026-11-11 踩过(Connection reset by peer),这里照抄它的保活设置。
     try:
@@ -360,6 +392,8 @@ def main():
                     help="每张卡完成后保存到本轮 --out，由调用方决定是否发布")
     ap.add_argument("--workers", type=int, default=4,
                     help="并发条数。直连没有 60 秒超时,并发只会让每张慢一点,不会让它失败")
+    ap.add_argument("--skip-slow", action="store_true",
+                    help="跳过 SLOW_CARDS 里的卡(它们只在 05 点那轮抓)")
     ap.add_argument("--sql-from", choices=("metabase", "local"), default="metabase",
                     help="卡的 SQL 从哪读。默认 metabase(主机上只有这条路走得通);"
                          "local 读 soulmap_dashboard/Metabase/*.sql,只在本机调试用")
@@ -372,6 +406,16 @@ def main():
     unknown = [c for c in want if c not in mp]
     if unknown:
         raise SystemExit("cards_map.json 里没有这些卡:%s" % unknown)
+
+    # 🔴 2026-12-14:SLOW_CARDS 靠卡名精确匹配。卡一改名就会静默失效(名字对不上,
+    #   跳过不生效,主轮次又被它拖垮,而且不报错)。所以每轮都核一次,对不上就写进日志。
+    stale_slow = sorted(SLOW_CARDS - set(mp))
+    if stale_slow:
+        _log("⚠️ SLOW_CARDS 里这些卡名在 cards_map.json 里找不到,跳过不会生效:%s" % stale_slow)
+    if a.skip_slow:
+        skipped = [c for c in want if c in SLOW_CARDS]
+        want = [c for c in want if c not in SLOW_CARDS]
+        _log("跳过 %d 张每日一次的卡(它们在 05 点那轮抓),本轮跑 %d 张" % (len(skipped), len(want)))
 
     connect().close()          # 先探一次,连不上就当场退出,不要开一堆线程再报错
     # 🛑 SQL 先一次性备齐再开跑。12-02 踩过:SQL 在循环里才读,主机上没有那个目录,
