@@ -328,9 +328,26 @@ def fetch_card(cn, card, info, sql):
 _local = threading.local()
 
 def thread_conn():
-    """每个线程一条自己的连接 —— pymysql 的连接不是线程安全的。"""
-    if getattr(_local, "cn", None) is None:
-        _local.cn = connect()
+    """每个线程一条自己的连接 —— pymysql 的连接不是线程安全的。
+
+    🔴 2026-12-14:连接坏了要重建。此前建好就一直用,一张卡超时把连接打坏后,
+       同一线程后面排队的卡全拿这条死连接,瞬间报 (0, '')。日志实测:
+       23 个真故障(读超时 14 · 表定义变更 8 · Errno 60 一次)连带 324 张卡失败,
+       一个真故障平均拖垮 14 张。ping 过不去就关掉重建,真超时的那张仍会失败,
+       但不再牵连后面的。
+    """
+    cn = getattr(_local, "cn", None)
+    if cn is not None:
+        try:
+            cn.ping(reconnect=True)
+            return cn
+        except Exception:
+            try:
+                cn.close()
+            except Exception:
+                pass
+            _local.cn = None
+    _local.cn = connect()
     return _local.cn
 
 def main():
