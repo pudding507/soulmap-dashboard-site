@@ -1,6 +1,54 @@
 {
  "items": [
   {
+   "at": "2026-12-11 18:13",
+   "date": "2026-12-11",
+   "mmdd_hhmm": "12-11 18:13",
+   "what": "后台提审模式上线:按平台和 App 版本隐藏指定角色与提现入口",
+   "what_en": "App-review mode live: hides selected characters and the cash-out entry by platform and app version",
+   "note": "服务端 ec60d025。🛑 同一时刻,不同平台、不同 App 版本的用户看到的角色池不一样。角色覆盖率、曝光和点击率跨平台或跨版本汇总之前,要先确认有没有被提审模式挡掉。提现入口同理:cashoutVisible 由服务端按平台和版本下发,提现相关的数天然按版本分层。命中规则的具体条件待候选包验证。",
+   "note_en": "Server ec60d025. At the same moment, users on different platforms and app versions see different character pools. Confirm app-review mode is not hiding characters before aggregating coverage, impressions or CTR across platforms or versions. The same applies to cash-out: cashoutVisible is served per platform and version, so withdrawal metrics are inherently version-layered. The exact matching rules await candidate-build verification.",
+   "type": "维护",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-11 16:31",
+   "date": "2026-12-11",
+   "mmdd_hhmm": "12-11 16:31",
+   "what": "新建角色的题库、高级字段、社区筛选和审核状态上生产",
+   "what_en": "Character creation question bank, advanced fields, community filter and review status live",
+   "note": "服务端 25724592。V14 创建流程覆盖 Companion、Fantasy、Expert 三类,契约给出 skills、tone、answers、角色类型和审核状态。公开和审批是两个步骤。自建角色相关的读数从这个时刻起才齐,此前的字段不完整。已发布角色的编辑还在等服务端契约。",
+   "note_en": "Server 25724592. The V14 creation flow covers Companion, Fantasy and Expert, with skills, tone, answers, character type and review status in the contract. Publishing and approval are two separate steps. UGC metrics are only complete from this point; earlier rows have partial fields. Editing an already-published character still awaits a server contract.",
+   "type": "其他",
+   "is_cutover": false,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-11 10:49",
+   "date": "2026-12-11",
+   "mmdd_hhmm": "12-11 10:49",
+   "what": "Explore 目录、分类和详情改为按账号类型返回",
+   "what_en": "Explore catalogue, categories and detail now resolve by account type",
+   "note": "服务端 80fab85e。V13 的三个账号类型(Companion / Fantasy / Expert)各出各的目录,类型切换同时更新筛选、分类、推荐和分页。客户端随之在 card_impression / card_tap 发 sub_tab=companion 和 expert 两个新取值。🛑 角色覆盖、角色表现榜、每日角色 CTR 三张卡用 sub_tab 白名单过滤,新值不在名单里会被静默丢掉 —— 12-13 已补收 companion 和 expert;没有收 first_run,首登 Feed 的点击率比普通目录高一个数量级,混进来两条线不同盘。",
+   "note_en": "Server 80fab85e. Each V13 account type (Companion / Fantasy / Expert) gets its own catalogue, and switching type also refreshes filters, categories, recommendations and paging. The client began emitting sub_tab=companion and expert on card_impression / card_tap. Character coverage, character leaderboard and daily character CTR filter sub_tab by allow-list, so new values are dropped silently; companion and expert were added on 12-13. first_run was deliberately left out because first-run feed CTR runs an order of magnitude higher than the normal catalogue.",
+   "type": "其他",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-10 14:29",
+   "date": "2026-12-10",
+   "mmdd_hhmm": "12-10 14:29",
+   "what": "跨类型搜索上线",
+   "what_en": "Cross-type search live",
+   "note": "已定型账号提交关键词后,回包提供跨类入口时才显示确认提示;确认后拉临时异类结果,账号类型不变。🛑 跨类型搜索的提交、曝光和结果点击走排除分支不发常规事件,只有详情点击能进 card_tap(sub_tab=search)。直接拿它当分子、普通搜索曝光当分母算 CTR 会只涨分子。要算得用同口径配对,跨类那段目前没有独立事件。",
+   "note_en": "Typed accounts see a cross-type prompt only when the response offers one; confirming loads temporary out-of-type results and does not change the account type. Cross-type submit, impression and result taps take an excluded branch and emit no standard event; only detail taps reach card_tap(sub_tab=search). Using that as the numerator against normal search impressions inflates CTR.",
+   "type": "其他",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
    "at": "2026-12-10 10:52",
    "date": "2026-12-10",
    "mmdd_hhmm": "12-10 10:52",
@@ -46,6 +94,18 @@
    "note_en": "Users arriving from a Type A ad, and users judged Type A by their first chat, start with a fixed 20 Energy and no longer receive the +10 top-up when it runs out. From 12-08 21:14 voice calls are also charged under the Type A Energy rules. The free allowance and block count for new Type A users change definition from this moment. Effective time is 11:23, when the server config was written (build 48e415ac); the algorithm side went live at 11:04 (f172579) and the first typeA_fixed row appears at 11:43. Sources: 2026-W50.md, CHANGELOG-SoulMap-20261204-1211-ZH-EN.md, 2-SoulMap-Weekly-Changelog-20261212.md.",
    "type": "运营",
    "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-09 00:00",
+   "date": "2026-12-09",
+   "mmdd_hhmm": "12-09",
+   "what": "10 个官方 Expert 角色导入生产,状态为禁用",
+   "what_en": "10 official Expert characters imported to production, kept disabled",
+   "note": "服务端回函只记到日,没有时刻。导入后未启用,所以 Expert 目录查出来是空的 —— 这是预期,不是数据缺口。12-11 另有 40 个 Expert 的人设与出图提示词在做,素材生成、验收、导入和启用各是独立环节。Expert 一旦启用,角色类卡的分母要重新定:现在所有卡都只取 host_type='ai_companion',会把整类 Expert 排除。",
+   "note_en": "Server reply records the day only, no time. Imported but not enabled, so an empty Expert catalogue is expected, not a data gap. A further 40 Expert characters were in asset production on 12-11. Once Expert is enabled, character-card denominators need redefining: every card currently filters host_type='ai_companion', which excludes Expert entirely.",
+   "type": "其他",
+   "is_cutover": false,
    "on_board": true
   },
   {
@@ -740,5 +800,5 @@
   }
  },
  "stale": false,
- "fetched_at": "2026-12-14 07:15"
+ "fetched_at": "2026-12-14 13:15"
 }
