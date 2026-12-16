@@ -248,7 +248,12 @@ def inc_merge(card, cache, recent, days):
     if abs(a[0]-b[0]) > 0.005*a[0] or abs(a[1]-b[1]) > 0.005*max(abs(a[1]), 1):
         return None, "%s 缓存 %d 行/合计 %.0f,重抓 %d 行/合计 %.0f,对不上" % (probe, a[0], a[1], b[0], b[1])
     keep = [r for r in cache["rows"] if lo <= str(r[dc])[:10] < day0]
-    return keep + recent, ""
+    # 🔴 2026-12-16:合并后按日期倒序重排。原来是 `keep + recent`(旧行在前、新行在后),
+    #   和 SQL 的 `ORDER BY date DESC` 反了。渲染层按 top=N 截前几行,截到的全是旧数据——
+    #   「广告用户落地角色」(top=60)从 12-11 配增量那天起就冻在 12-11,每天照抓照存、
+    #   日志显示成功,页面就是不动,不报错也不缺行。「版本覆盖率」(top=40)同理。
+    #   sorted 是稳定排序,同一天内的次序(如 ad_users DESC)原样保留。
+    return sorted(keep + recent, key=lambda r: str(r[dc])[:10], reverse=True), ""
 
 def save_cache(card, rows, mode):
     cfg = INC_CARDS[card]; f = cache_path(card); f.parent.mkdir(parents=True, exist_ok=True)
