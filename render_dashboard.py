@@ -662,7 +662,9 @@ SECTIONS = [
        # 🛑 **固定 72 小时窗**,不是「至今有没有撞过墙」—— 第一版没限窗口,排名几乎完全
        #   按素材跑了多久单调排列(停投早的 100%,10-30 才上的 6.7%),已于建卡当天改掉。
        # 🛑 **分「计费体系」出行**:paywall_shown 在 10-29 前后不是同一件事,不能混排。
-       dict(top=40,
+       # 🔴 2026-12-16 top 40 → 100:SQL 排序是 app_line, billing_era, paywall_rate DESC,
+       #   ② 一档就有 66 行,新加的 ③ / ④ 两档排在它后面,top=40 会把它们整个截掉。
+       dict(top=100,
             cols=[("app_line","业务线 Line","text"),
                   ("billing_era","计费体系 Billing era","text"),
                   ("ad_host","广告主角 Ad Host","text"),
@@ -1055,11 +1057,13 @@ SECTIONS = [
                   ("out_tts","语音消息 TTS","int"),
                   ("out_character","创建角色 Character","int"),
                   ("chat_msgs_equiv","折合聊天条数 Msgs","int"),
+                  # 2026-12-16:单价不再只由时间决定,折算列对新规则组偏低,见 SQL 卡头
+                  ("chat_txns","聊天笔数 Chat Txns","int"),
                   ("adjust_energy","补偿换算 Adjust","int"),
                   ("spenders","花过能量的人 Spenders","int"),
                   ("energy_users","能量用户 Energy Users","int")],
             bar=["energy_out","spenders"],
-            note='一行一天:今天进了多少、花了多少、花在哪。入账与扣费不相减成净额,赠送和购买混在一起,净额读不出意义,余额看能量钱包现状。补偿换算不算收入也不算消耗,已从两边排掉。折合聊天条数只对聊天算,且单价改过三次。｜ Daily energy in/out and what it was spent on.'
+            note='一行一天:今天进了多少、花了多少、花在哪。入账与扣费不相减成净额,赠送和购买混在一起,净额读不出意义,余额看能量钱包现状。补偿换算不算收入也不算消耗,已从两边排掉。折合聊天条数按固定单价折算,2026-12-14 起一部分用户按角色类型定价,这一列对他们偏低,读条数请看聊天笔数那一列。｜ Daily energy in/out and what it was spent on.'
             )),
    ("energy_daily_grants", "每天发放能量(按来源) · Energy Daily Grants", "table",
        # 2026-11-04 重做(Metabase 卡 452)。原「钱包三层」是日期 × 层 × 来源 × SKU,14 列。
@@ -1074,6 +1078,8 @@ SECTIONS = [
                   # 2026-11-28 从兜底列拆出来的六列,见 SQL 头部同日说明
                   ("g_checkin","签到 Check-in","int"),
                   ("g_ad","看广告 Rewarded Ad","int"),
+                  # 2026-12-16:只能用于 Companion/Expert 的那一笔,和上面通用的看广告不是一回事
+                  ("g_ce_ad","看广告·限定 Rewarded Ad (CE)","int"),
                   ("g_invite","邀请 Invite","int"),
                   ("g_gift","活动礼包 Campaign Gift","int"),
                   ("g_creator","创作者奖励 Creator Reward","int"),
@@ -1084,7 +1090,7 @@ SECTIONS = [
                   ("g_total","合计发放 Total","int"),
                   ("granted_users","拿到能量的人 Users","int")],
             bar=["g_total","granted_users"],
-            note='一行一天,来源做列:今天一共发了多少能量、从哪来。其他来源是兜底列,没单独成列的来源都在里面,所以各个来源列加起来正好等于合计。2026-11-28 从里面拆出了签到、看广告、邀请、活动礼包、创作者奖励、老 Plus 换算六类,拆之前它们全挤在其他来源里,那一列曾经比最大的免费起始还大。改价补偿和换单位不算发放,整个排除在本卡之外。三层能量的过期规则不同,本卡只数发出去多少,不要拿合计当用户手上还有多少,那看能量钱包现状。商品名已不带数字,不能从名字推能量数。｜ Daily energy grants by source. Other is a catch-all, so the source columns add up to the total. Six sources were split out of it on 2026-11-28.'
+            note='一行一天,来源做列:今天一共发了多少能量、从哪来。其他来源是兜底列,没单独成列的来源都在里面,所以各个来源列加起来正好等于合计。2026-11-28 从里面拆出了签到、看广告、邀请、活动礼包、创作者奖励、老 Plus 换算六类,拆之前它们全挤在其他来源里,那一列曾经比最大的免费起始还大。看广告有两列,限定那一列的能量只能用于特定角色,两列不要相加。改价补偿和换单位不算发放,整个排除在本卡之外。三层能量的过期规则不同,本卡只数发出去多少,不要拿合计当用户手上还有多少,那看能量钱包现状。商品名已不带数字,不能从名字推能量数。｜ Daily energy grants by source. Other is a catch-all, so the source columns add up to the total. Six sources were split out of it on 2026-11-28.'
             )),
    ("energy_ad_reward_chain", "激励视频到账链路 · Rewarded Ad Credit Chain", "table",
        # 2026-12-02 新建(Metabase 卡 484)。出处《产品玩法》§15.5,此前看板对这个功能零覆盖。
@@ -1347,10 +1353,12 @@ SECTIONS = [
                   ("tapped_sub_pct","点订阅 %","d1"),
                   ("billing_done_24h","24h内完成扣款 Billing Done","int"),
                   ("bought_energy_24h","24h内买了能量 Bought Energy","int"),
+                  # 2026-12-16:这批人按规则不撞墙,不在本卡任何分子里,见 SQL 卡头
+                  ("ce_new_cum","新规则组累计 New-rule Cohort","int"),
                   ("note","备注 Note","text")],
             bar=["blocked_users","saw_paywall_pct"],
             # 🔴 2026-11-03:加「能量用完卡」一路,见 SQL 卡头。两种墙绝不能相加。
-            note='一行 = 一天 × 墙的种类,旧的免费额度墙和能量用完卡各一行,下游三级都是撞墙后 24 小时内。两行绝不能相加,同一个人在迁移前后可能两边都出现,而且分母不是同一批人。比率的分母是当天撞墙人数,每天都在动,读比率时要同时看第一列。｜ One row per day × wall type; never sum the two.')),
+            note='一行 = 一天 × 墙的种类,旧的免费额度墙和能量用完卡各一行,下游三级都是撞墙后 24 小时内。两行绝不能相加,同一个人在迁移前后可能两边都出现,而且分母不是同一批人。比率的分母是当天撞墙人数,每天都在动,读比率时要同时看第一列。最后一列是按规则不会撞墙的那批人,他们不在任何分子里,撞墙人数下降时先看这一列的量级。｜ One row per day × wall type; never sum the two.')),
  ]),
  ("⑨ 邀请 · Invite", [
    ("invite_funnel_guards", "新链路漏斗与防刷 · Invite — Funnel and Abuse Guards", "table",
