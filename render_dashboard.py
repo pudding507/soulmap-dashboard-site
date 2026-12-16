@@ -327,14 +327,20 @@ _ADG = lambda r: r.get('adgroup')                          # 完整广告组名
 #   不再叠 source,否则图例会长到放不下。取不到素材的落 others,与自然量混在一起 —— 见 SQL 头部。
 _CRE = lambda r: r.get('creative')
 
-# 三张留存卡共用的维度配置(SQL 输出 dimension 列的取值 → 选项卡标签/顺序)
+# 四张留存卡共用的维度配置(SQL 输出 dimension 列的取值 → 选项卡标签/顺序)
+# 🔴 2026-12-14:`adgroup` 维度改名 `advertised_host`,口径同时改了。
+#   原先这四张卡的 SQL 取 `params.type` 的 `_` 末段,末段几乎都是投放日期 ——
+#   近 30 天 69 个真实广告组被并成 27 格,`20261102` 那格混着多个角色,读不出任何东西。
+#   2026-12-03 改「日活跃用户数 / 新用户数」时(见下面 _ADG 那段注释)漏了这四张。
+#   改名而不是沿用 `adgroup`,是因为那两张卡的 `adgroup` 是**完整广告组名**,
+#   这四张现在是**角色**,同名会变成同名不同义。
 RETENTION_DIMS = dict(
     # 🔴 2026-11-12 加 app_line(D-563):只有「有效留存 D1」那张 SQL 出这个维度,
     #    D1/D3/D7 是设备级、不出 ⇒ long_dim 分支按 `[k for k in order if k in buckets]` 取维度,
     #    没有数据的维度自动跳过,这三张不受影响。
-    dimorder=["overall", "app_line", "source", "adgroup", "country", "input_path", "first_day_depth"],
+    dimorder=["overall", "app_line", "source", "advertised_host", "country", "input_path", "first_day_depth"],
     dimlabels={"overall": "Overall", "app_line": "by business line", "source": "by source",
-               "adgroup": "by source×adgroup",
+               "advertised_host": "by source×ad host",
                "country": "by country", "input_path": "by input path",
                "first_day_depth": "by day-0 turns"},
     slorder={"input_path": ["text", "voice", "unknown"],
@@ -1690,7 +1696,7 @@ SECTIONS = [
             note='渗透率的分母是当天打开过发现页的人,不是 DAU;零结果率的分母是当天全部搜索次数。账号级,走服务端表,实时。窗口里有三代搜索,换代那两天已单独标出。零结果跨代不是同一个指标,语义搜索几乎总能返回些东西,不是搜不到的变少了。｜ Three search generations.')),
    ("discover_click_position_distribution", "点击位次分布 · Click Position Distribution", "long_dim",
        dict(rate=("numerator","denominator"), fmt="pct0", **POSITION_DIMS,
-            note='每个子 tab 里点击落在哪些位次档,占该 tab 当天点击的比例,只用点击侧数据、不含曝光。搜索这一档跨 10-26 和 10-28 都不可比,那两天换了召回集合又做了全量重排;其余 tab 的排序没动,照常比。本卡按天出行、不跨天汇总,要当心的是把 30 天平着看。｜ Tap-side only.')),
+            note='每个子 tab 里点击落在哪些位次档,占该 tab 当天点击的比例,只用点击侧数据、不含曝光。2026-12-10 服务端重排了列表、搜索和分类,每一档跨那天都不可比,位 0-4 的占比当天由前九天的 56.7% 落到 45.1%。搜索那一档另外跨 10-26 和 10-28 也不可比,那两天换了召回集合又做了全量重排。12-12 起发现页上报的设备只剩一小部分,占比算得出来但分母没有代表性。本卡按天出行、不跨天汇总,要当心的是把 30 天平着看。｜ Tap-side only; ranking was rebuilt on Dec 10, so no tab is comparable across that date.')),
    ("discover_character_daily_ctr", "每日角色 CTR · Daily CTR by Character", "long_dim",
        dict(rate=("numerator","denominator"), fmt="pct1", **CHAR_DAILY_CTR_DIMS,
             note='每天各角色在目录里的点击 ÷ 曝光,按累计点击取前 10,不足 20 次曝光的角色不出。Overall 从 2026-12-08 起分成旧版和 4.0 两条线,两边的展示位置不一样,各自算各自的,不要互相比高低;按角色看的那一栏仍是两版相加。点击不足 10 次的点不画。2026-12-04 和 12-06 两天数据不完整,偏少,不是真实波动。跨 2026-10-29 不要前后对比,那天 For You 进了曝光白名单,分母涨了 5.6 倍。搜索有意不算。曝光少的角色开头几天 CTR 会偏高再回落,那是小样本收敛,不是变差。｜ Overall splits into legacy and 4.0 lines from 2026-12-08; the two cover different surfaces, so read each on its own. Data for 2026-12-04 and 12-06 is incomplete.')),
