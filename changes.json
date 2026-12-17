@@ -1,6 +1,18 @@
 {
  "items": [
   {
+   "at": "2026-12-14 15:44",
+   "date": "2026-12-14",
+   "mmdd_hhmm": "12-14 15:44",
+   "what": "Companion/Expert 能量 A/B 开跑,同时按角色类型小数扣费",
+   "what_en": "Companion/Expert energy A/B starts; per-character-type fractional charging",
+   "note": "分组字段 soulmap_energy_account.ce_arm,取值 old / new,当前 50/50(待调 70/30)。只有新判定 typeA_fixed 的账号进组,regular(Fantasy)与 pending 不进。new 组:第一次用完 +10、看广告开(发放记 source='ce_ad',只能用于 Companion 与 Expert)、签到与推送照常;old 组:第一次用完不送、看广告关。🛑 同一时刻还上线了按角色类型的小数扣费 —— Companion 每条 0.8、Expert 每条 0.5,此前一律 1.0。所以 12-14 15:44 之后拿「扣费总量 ÷ 单价」折算条数会低估约两成,数条数要数扣费笔数。出处:soulmap_energy_account.ce_arm 与 soulmap_energy_txn 实测(new 组 0.8 的扣费 1,594 笔、0.5 的 12 笔)。",
+   "note_en": "Arm field is soulmap_energy_account.ce_arm with values old / new, currently split 50/50 (to be moved to 70/30). Only accounts newly classified as typeA_fixed enter the test; regular (Fantasy) and pending do not. The new arm gets +10 energy the first time the balance runs out, has rewarded ads enabled (grants recorded as source='ce_ad', usable only on Companion and Expert characters), and keeps check-in and push rewards unchanged; the old arm gets no first-depletion top-up and has ads disabled. Note that per-character-type fractional charging went live at the same moment: Companion costs 0.8 energy per message and Expert 0.5, where everything previously cost 1.0. From 2026-12-14 15:44 onward, dividing total energy consumed by a flat unit price understates message counts by roughly 20% — count consumption transactions instead. Source: observed values in soulmap_energy_account.ce_arm and soulmap_energy_txn (new arm: 1,594 charges at 0.8, 12 at 0.5).",
+   "type": "其他",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
    "at": "2026-12-11 18:13",
    "date": "2026-12-11",
    "mmdd_hhmm": "12-11 18:13",
@@ -800,5 +812,5 @@
   }
  },
  "stale": false,
- "fetched_at": "2026-12-17 17:15"
+ "fetched_at": "2026-12-17 19:15"
 }
