@@ -218,8 +218,13 @@ python3 render_dashboard.py --raw raw_metrics.json --out site/index.html --histo
   || { log "❌ 渲染主页出错,不发布"
        alert "渲染出错,这一轮没发布" "render_dashboard.py 报错,线上保留上一版。\n日志尾部:\n$(tail -8 \"$LOG\")"
        exit 1; }
-python3 render_energy_ab.py --raw raw_metrics.json --out site/energy-ab.html >> "$LOG" 2>&1 \
-  || log "⚠️ 能量实验页渲染失败,主页照发"
+# 🔴 2026-12-17 停掉能量实验页的每轮渲染。
+#   能量定价实验 2026-11-24 14:10 已整体停止,按 arm 分组的七张卡 11-26 从主看板下线,
+#   这一页因此只剩三张通用卡 —— 而那三张已经在主看板的「⑦ 收入」和「⑩ 单位经济」里,
+#   页面本身也没有任何入口链接得到。每轮渲染只会在日志里刷 7 条「没建出来」。
+#   🛑 render_energy_ab.py 保留:手动重出历史快照、重发 artifact 时还要用它
+#      (python3 fetch_metabase.py --dashboard-ids 25 --out raw_energy_ab.json
+#       && python3 render_energy_ab.py --raw raw_energy_ab.json --out site/energy-ab-artifact.html --artifact)
 
 # 🛑 要提交的不只是 site/ —— logs/runs.jsonl、anomaly_history.json、changes.json
 #    都是跨轮次的状态,漏了它们连续上榜的压制规则会永远读到空历史。
