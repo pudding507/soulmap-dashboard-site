@@ -330,7 +330,9 @@ KEY_OVERRIDE = {
     # 🔴 2026-11-26 新建两张:接替随实验下线的 470 / 474,去掉 arm 维度
     479: "energy_margin_band",             # 分条数段的每条毛利(14 天窗口,只看窗口内注册的人)
     480: "energy_per_energy_country",
-    481: "energy_start_arm",      # 分国家每能量到手(14 天窗口,全部活跃用户)
+    481: "energy_start_arm",
+    # 🔴 2026-12-17 新建:4.0.1 起的新手流程漏斗(埋点 first_run_step)
+    490: "first_run_funnel",              # 新手流程漏斗      # 分国家每能量到手(14 天窗口,全部活跃用户)
 }
 
 HERE = Path(__file__).resolve().parent

@@ -751,6 +751,25 @@ SECTIONS = [
             note='能量那一行的差一直是负的,不是漏发是没接:订阅首购的回传率是百分之百,能量四百九十笔一条没进,服务端按商品白名单过滤而里面只有月订阅。订阅已停售,应发归零,现在要看的是能量这一行。实发只数已发送的,跳过和失败单独成列。还有第三条路要去 Events Manager 对,这里对平不等于对方侧没有双算。｜ The energy gap is negative because that path was never wired, not because sends failed.')),
  ]),
  ("③ 激活与留存 · Activation & Retention", [
+   ("first_run_funnel", "新手流程漏斗 · First-Run Funnel", "table",
+   # 2026-12-17 新建(Metabase 卡 490)。4.0.1 起的新手流程,埋点 `first_run_step`。
+   #   队列是近 7 天发过 step=started 的设备 —— 这等于「只看最新版本」:
+   #   4.0.0 的新手流程走 `welcome_v4_step`,根本进不了这个队列。
+   # 🛑 **不要改成 funnel 类型。** 两条链路级数不等:路由去聊天的那条不经过
+   #   第 6~8 级(Feed 出现 / 卡片曝光 / 选角进聊天),funnel 会把「不适用」画成 0,
+   #   读起来像在那里全掉了。
+   dict(top=45,
+        cols=[("level_no","序 No","int"),
+              ("level_name","漏斗级 Step","text"),
+              ("group_name","分组 Group","text"),
+              ("devices","设备 Devices","int"),
+              ("base_devices","组分母 Base","int"),
+              ("pct_of_group_base","占本组进入数","pct1")],
+        bar=["devices"],
+        note='一行是一个漏斗级在一条链路上的设备数。分母是本组进入新手流程的设备,不是上一级,'
+             '所以每个比率读作占本组起点的多少。最容易读错的是第六到第八级,它们只对路由去 Feed '
+             '的那条链路有意义,直接去聊天的那条根本不经过,表里的差距不是流失。介绍页跳过和点'
+             '下一步并列,两条都通向路由,跳过也不是流失。')),
    ("activation_funnel_by_adgroup", "激活漏斗分广告组 · Activation Funnel by Ad Group", "funnel",
        # 2026-09-14 随 SQL 改:只统计最新 1 个装机版本(原为最新 2 个)。
        #   note 改为自述式 —— 原文「同激活漏斗」引用的那张卡已下线。
