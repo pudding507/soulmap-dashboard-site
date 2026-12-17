@@ -194,6 +194,13 @@
    "retention_d1_effective",
    "growth_dau",
    "discover_character_daily_ctr"
+  ],
+  "2026-12-17": [
+   "growth_version_adoption",
+   "growth_new_user",
+   "growth_dau",
+   "discover_character_coverage",
+   "discover_click_position_distribution"
   ]
  }
 }
