@@ -49,7 +49,20 @@ alert(){ python3 notify.py --project SoulMap "$1" "$2" >> "$LOG" 2>&1; }
 if [ -d logs/.lock ] && [ $(( $(date +%s) - $(stat -f %m logs/.lock) )) -gt 4200 ]; then
   log "锁已超过 70 分钟,当成旧锁清掉"; rmdir logs/.lock 2>/dev/null
 fi
-if ! mkdir logs/.lock 2>/dev/null; then log "上一次还在跑,跳过"; exit 0; fi
+if ! mkdir logs/.lock 2>/dev/null; then
+  # 🔴 2026-12-17:mkdir 失败有两种原因,必须分开报。
+  #    2026-12-16 21:27 ~ 12-17 11:15 主机磁盘 100%,mkdir 根本建不出目录,
+  #    却一律记成「上一次还在跑」—— 两个项目的看板连停 13 小时(各 6 轮),
+  #    日志上完全看不出是磁盘的事,排查时一直在找根本不存在的锁。
+  if [ -d logs/.lock ]; then
+    log "上一次还在跑,跳过"
+    exit 0
+  fi
+  avail=$(df -h . 2>/dev/null | tail -1 | awk '{print $4}')
+  log "❌ 建不出锁目录,而锁并不存在 —— 多半是磁盘满(可用 ${avail:-未知}),这一轮没跑"
+  alert "没跑起来:建不出锁目录" "mkdir logs/.lock 失败,但锁目录并不存在,多半是磁盘满。当前可用空间 ${avail:-未知}。这一轮没抓数。"
+  exit 4
+fi
 stage_dir=""
 trap 'if [ -n "$stage_dir" ]; then rm -f "$stage_dir/result.json" "$stage_dir/result.json.tmp"; rmdir "$stage_dir"; fi; rmdir logs/.lock 2>/dev/null; if [ -s logs/.dbconn ]; then python3 kill_stale_conns.py >> "$LOG" 2>&1; fi' EXIT
 
