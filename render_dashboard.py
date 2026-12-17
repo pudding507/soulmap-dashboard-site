@@ -463,43 +463,6 @@ SECTIONS = [
  #     字段已废 1 张(投入用户数的 purpose 来自旧版 onboarding 表单)、
  #     口径不一致 1 张(深度新用户仍用「≥5 轮」)、均值类 5 张、导航 3 张、发现页 7 张。
  ("① 增长 · Growth", [
-   ("channel_start_success", "渠道启动成功率 · Channel Start Success", "table",
-       # 2026-10-27 新建(Metabase 卡 443)。本周最大的问题,此前看板上一张卡都看不到,
-       #   10-19 起全靠人工取数(跨团队 174/175/188/206)。
-       # 🛑 渠道取 firebase_campaign.source(SDK 原生事件);**不能取 attribution_received** ——
-       #   那是 JS 发的,而要查的恰恰是 JS 没跑起来的设备,用它取渠道等于先把要查的人删掉。
-       dict(top=60,
-            cols=[("install_date","装机日 Install Date","text"),
-                  ("channel","渠道 Channel","text"),
-                  ("installs","装机设备 Installs","int"),
-                  ("opened","正常启动 Opened","int"),
-                  ("open_pct","正常启动率 %","d1"),
-                  ("has_account","建了号 Account","int"),
-                  ("account_pct","建号率 %","d1"),
-                  ("attributed","有归因 Attributed","int"),
-                  ("attributed_pct","有归因率 %","d1")],
-            bar=["installs","open_pct"],
-            note='分母是装机设备,正常启动指发出过 app_open。AN 渠道 10-17 起只有 2~20% 能正常启动,其余渠道 77~100%;这批设备不建号不付费却都在分母里,把整体付费率稀释了约 1 个百分点,回到 90% 以上才算修好。无来源记录是最大的一格,它不是某个渠道,不要并进其它渠道读。｜ Installed but never booted the JS layer.')),
-   ("snapshot_country_depth", "各国新用户与聊天深度 · New Users & Depth by Country", "table",
-       # 2026-11-20 加 date(一行 = 注册日 × 国家),窗口同时补了 30 天下界。
-       #   🛑 保留国家的门槛改成「该国 30 天合计 ≥5 人」,不是「当天 ≥5」——
-       #     按天用原门槛的话除了印度美国其余国家全被滤掉,这张卡的横向比就没了。
-       #   🛑 三个深度比率在分子 <10 时给 NULL(读不出就别给数)。
-       dict(top=60,
-            cols=[("date","注册日 Install Date","text"),
-                  ("country","国家 Country","text"),
-                  ("new_users","新用户 New Users","int"),
-                  ("engaged_gt3",">3句 >3 msgs","int"),
-                  ("engaged_gt3_pct",">3句 %","d1"),
-                  ("engaged_ge10","≥10句 ≥10 msgs","int"),
-                  ("engaged_ge10_pct","≥10句 %","d1"),
-                  ("deep_ge20","≥20句 ≥20 msgs","int"),
-                  ("deep_ge20_pct","≥20句 %","d1"),
-                  ("returned_denom","回访分母 Denom","int"),
-                  ("returned","回访 Returned","int"),
-                  ("returned_pct","回访率 %","d1")],
-            bar=["new_users","engaged_ge10_pct"],
-            note='一行是某一天某个国家的新用户,按首日句数分三档,分母是该国该天的新用户。空着的百分比是分子不到十人读不出,不是没有数据。右边回访那组另有分母,它要装机满两天才判定,所以最近两天天然是零,不是回访掉了。｜ One row per install date per country; blank percentages mean the numerator is under ten.')),
    ("growth_dau", "日活跃用户数 · DAU", "line", dict(
             note="当天冷启动过 App 的设备。2026-12-03 起从客户端埋点改成服务端启动上报,数据当天就有,此前要等一天。换源前后不要直接比:只在后台切回前台的人这边数不到,而没有 Firebase 身份的设备以前数不到、现在能数到。国家是 ISO 两字母码。｜ Devices that cold-started the app that day; server-side since 2026-12-03.",val="value", cap=12,
        rollup={"country": 20},
@@ -521,47 +484,47 @@ SECTIONS = [
              ("placement","by placement","placement"),
              ("adgroup","by adgroup",_ADG),("creative","by creative",_CRE),
              ("country","by country","country")])),
+   ("snapshot_country_depth", "各国新用户与聊天深度 · New Users & Depth by Country", "table",
+       # 2026-11-20 加 date(一行 = 注册日 × 国家),窗口同时补了 30 天下界。
+       #   🛑 保留国家的门槛改成「该国 30 天合计 ≥5 人」,不是「当天 ≥5」——
+       #     按天用原门槛的话除了印度美国其余国家全被滤掉,这张卡的横向比就没了。
+       #   🛑 三个深度比率在分子 <10 时给 NULL(读不出就别给数)。
+       dict(top=60,
+            cols=[("date","注册日 Install Date","text"),
+                  ("country","国家 Country","text"),
+                  ("new_users","新用户 New Users","int"),
+                  ("engaged_gt3",">3句 >3 msgs","int"),
+                  ("engaged_gt3_pct",">3句 %","d1"),
+                  ("engaged_ge10","≥10句 ≥10 msgs","int"),
+                  ("engaged_ge10_pct","≥10句 %","d1"),
+                  ("deep_ge20","≥20句 ≥20 msgs","int"),
+                  ("deep_ge20_pct","≥20句 %","d1"),
+                  ("returned_denom","回访分母 Denom","int"),
+                  ("returned","回访 Returned","int"),
+                  ("returned_pct","回访率 %","d1")],
+            bar=["new_users","engaged_ge10_pct"],
+            note='一行是某一天某个国家的新用户,按首日句数分三档,分母是该国该天的新用户。空着的百分比是分子不到十人读不出,不是没有数据。右边回访那组另有分母,它要装机满两天才判定,所以最近两天天然是零,不是回访掉了。｜ One row per install date per country; blank percentages mean the numerator is under ten.')),
+   ("channel_start_success", "渠道启动成功率 · Channel Start Success", "table",
+       # 2026-10-27 新建(Metabase 卡 443)。本周最大的问题,此前看板上一张卡都看不到,
+       #   10-19 起全靠人工取数(跨团队 174/175/188/206)。
+       # 🛑 渠道取 firebase_campaign.source(SDK 原生事件);**不能取 attribution_received** ——
+       #   那是 JS 发的,而要查的恰恰是 JS 没跑起来的设备,用它取渠道等于先把要查的人删掉。
+       dict(top=60,
+            cols=[("install_date","装机日 Install Date","text"),
+                  ("channel","渠道 Channel","text"),
+                  ("installs","装机设备 Installs","int"),
+                  ("opened","正常启动 Opened","int"),
+                  ("open_pct","正常启动率 %","d1"),
+                  ("has_account","建了号 Account","int"),
+                  ("account_pct","建号率 %","d1"),
+                  ("attributed","有归因 Attributed","int"),
+                  ("attributed_pct","有归因率 %","d1")],
+            bar=["installs","open_pct"],
+            note='分母是装机设备,正常启动指发出过 app_open。AN 渠道 10-17 起只有 2~20% 能正常启动,其余渠道 77~100%;这批设备不建号不付费却都在分母里,把整体付费率稀释了约 1 个百分点,回到 90% 以上才算修好。无来源记录是最大的一格,它不是某个渠道,不要并进其它渠道读。｜ Installed but never booted the JS layer.')),
    ("growth_version_adoption", "版本覆盖率 · Version Adoption", "rate",
          dict(rate=("devices","daily_active_devices"), fmt="pct0", cap=9,
               note="当天活跃设备按 App 版本拆分,设备一天内跨版本时归入较高版本。十二月四日起把四段版本号算进来,此前像 3.9.9.1 这样的号整批没进分母,所以十一月二十七日到十二月三日这段的旧版占比偏高,不要跟那之前的数直接比。 ｜ Daily active devices by app version; a device spanning versions in one day counts to the higher one. Four-part version numbers are included from Dec 4; before that versions such as 3.9.9.1 were excluded from the denominator, so the older share from Nov 27 to Dec 3 reads too high and is not comparable with earlier figures.",
               dims=[("app_version","","app_version")])),
-     ("growth_adgroup_d0_comparison", "广告组首日对照 · Ad-Group D0 Comparison", "table",
-         dict(top=40,          # 不填 sort = 保持 SQL 的 ORDER BY date DESC, new_users DESC
-              cols=[("date","日期 Date","text"),
-                    ("adgroup","广告组 Ad Group","text"),
-                    ("adgroup_id","广告组ID Ad Group ID","text"),
-                    ("new_users","新用户 New Users","int"),
-                    ("first_message","首条消息 First Msg","int"),
-                    ("first_message_rate","首条率 Rate","pct0"),
-                    ("turns_5plus","5+轮 5+ Turns","int"),
-                    ("turns_5plus_rate","5+轮率 Rate","pct0"),
-                    ("turns_10plus","10+轮 10+ Turns","int"),
-                    ("turns_10plus_rate","10+轮率 Rate","pct0"),
-                    ("retained_d1","D1 回访 D1","int"),
-                    ("retention_d1_rate","D1 留存率 Rate","pct0"),
-                    ("currency","币种 Currency","text"),
-                    ("spend","广告花费 Ad Spend","d2"),
-                    ("impressions","曝光 Impressions","int"),
-                    ("clicks","点击 Clicks","int"),
-                    ("meta_installs","广告安装 Meta Installs","int"),
-                    ("cost_per_install","单次安装成本 Cost per Install","d2")],
-              optional_cols=("currency","spend","impressions","clicks","meta_installs","cost_per_install"),
-              bar=["new_users","first_message_rate"],
-              note='一行 = 装机日 × 广告组,设备级。广告组认 ID 不认名字,近 30 天 79 个广告组全部带 ID,而且有 7 个广告组同名不同 ID,只按名字分组会把不同的组并成一行。2026-12-02 之前这一列显示的是日期,那时一行其实是好几个组的合计,跨那天不要按广告组比。2026-12-03 整卡换成服务端启动记录,新用户和 D1 回访都比以前多约一成七,比率只差两个点以内,跨那天绝对数不要比。2026-11-04 换了首条消息的判法,改用服务端轮数,绝对数和比率一次性跳高。取不到账号的设备记未达、不从分母剔除。次日留存那一列最后一天必然为 0。Meta 数据按广告组编号和相同的日期标签并排。左侧装机日用新加坡时区，Meta 日期用账户报表时区。缺记录、同日同编号有多个漏斗行或币种不唯一时留空。单次安装成本只用 Meta 安装数。当日 Meta 数据可能回补。 ｜ Day-0 comparison by ad theme; first-message judge fixed 2026-11-04. Meta metrics match on ad group ID and the same date label. The cohort uses Singapore dates, and Meta uses account report dates. Missing, ambiguous, or mixed-currency matches are blank. Cost per install uses only Meta-reported installs. Current-day Meta figures may change.')),
-   ("growth_type_a_ad_d0_talk", "A 类广告首日开口 · Type A Ads Day-0 Talk", "table",
-        dict(top=40,
-             cols=[("date","装机日 Install Date","text"),
-                   ("acquisition_channel","投放渠道 Acquisition Channel","text"),
-                   ("adgroup","广告组 Ad Group","text"),
-                   ("adgroup_id","广告组ID Ad Group ID","text"),
-                   ("new_users","新设备 New Devices","int"),
-                   ("linked_account_devices","关联到账号的设备 Account-Linked Devices","int"),
-                   ("first_message","向任一官方角色开口 Spoke to Any Official Host","int"),
-                   ("first_message_rate","开口率 Talk Rate","pct1"),
-                   ("talked_to_ad_host","向广告角色开口 Spoke to Ad Host","int"),
-                   ("talked_to_ad_host_rate","向广告角色开口率 Ad Host Talk Rate","pct1")],
-             optional_cols=("acquisition_channel",),
-             note="按完整的新加坡装机日、投放渠道和广告组展示 Meta App 及经 /meet 进入 App 的新设备。两种开口率分母均为可归因新设备，含未关联账号的设备。开口按首启后当天发给官方角色的用户消息判断，通过启动记录关联账号。 ｜ By completed Singapore install date, acquisition channel, and ad group for new devices from Meta App ads and the /meet landing page. Both rates use all attributed new devices, including those without a linked account. Talk requires a user message to an official host after first launch on the same date, linked through the account recorded at launch.")),
    ("growth_meta_ad_cost_daily", "Meta 广告花费 · Meta Ad Spend", "table",
         dict(top=40,
              cols=[("date","报表日期 Report Date","text"),
@@ -599,6 +562,29 @@ SECTIONS = [
                   ("meta_installs","Meta 报装机 Meta Installs","int"),
                   ("cost_per_install","单装成本 CPI","d2")],
             note='一行是一天一个渠道。渠道合计行和版位明细行并存,把两种行相加会重复计算。装机按后端首次启动去重,同一个人只算一个渠道。花费和单装成本只有 Meta 有来源,其他渠道留空不是零;Meta 花费最早到 2026 年 12 月 2 日,更早的日期同样留空。Meta 报装机是投放后台自己报的数,和左边的装机列口径不同,两者不应相减。')),
+     ("growth_adgroup_d0_comparison", "广告组首日对照 · Ad-Group D0 Comparison", "table",
+         dict(top=40,          # 不填 sort = 保持 SQL 的 ORDER BY date DESC, new_users DESC
+              cols=[("date","日期 Date","text"),
+                    ("adgroup","广告组 Ad Group","text"),
+                    ("adgroup_id","广告组ID Ad Group ID","text"),
+                    ("new_users","新用户 New Users","int"),
+                    ("first_message","首条消息 First Msg","int"),
+                    ("first_message_rate","首条率 Rate","pct0"),
+                    ("turns_5plus","5+轮 5+ Turns","int"),
+                    ("turns_5plus_rate","5+轮率 Rate","pct0"),
+                    ("turns_10plus","10+轮 10+ Turns","int"),
+                    ("turns_10plus_rate","10+轮率 Rate","pct0"),
+                    ("retained_d1","D1 回访 D1","int"),
+                    ("retention_d1_rate","D1 留存率 Rate","pct0"),
+                    ("currency","币种 Currency","text"),
+                    ("spend","广告花费 Ad Spend","d2"),
+                    ("impressions","曝光 Impressions","int"),
+                    ("clicks","点击 Clicks","int"),
+                    ("meta_installs","广告安装 Meta Installs","int"),
+                    ("cost_per_install","单次安装成本 Cost per Install","d2")],
+              optional_cols=("currency","spend","impressions","clicks","meta_installs","cost_per_install"),
+              bar=["new_users","first_message_rate"],
+              note='一行 = 装机日 × 广告组,设备级。广告组认 ID 不认名字,近 30 天 79 个广告组全部带 ID,而且有 7 个广告组同名不同 ID,只按名字分组会把不同的组并成一行。2026-12-02 之前这一列显示的是日期,那时一行其实是好几个组的合计,跨那天不要按广告组比。2026-12-03 整卡换成服务端启动记录,新用户和 D1 回访都比以前多约一成七,比率只差两个点以内,跨那天绝对数不要比。2026-11-04 换了首条消息的判法,改用服务端轮数,绝对数和比率一次性跳高。取不到账号的设备记未达、不从分母剔除。次日留存那一列最后一天必然为 0。Meta 数据按广告组编号和相同的日期标签并排。左侧装机日用新加坡时区，Meta 日期用账户报表时区。缺记录、同日同编号有多个漏斗行或币种不唯一时留空。单次安装成本只用 Meta 安装数。当日 Meta 数据可能回补。 ｜ Day-0 comparison by ad theme; first-message judge fixed 2026-11-04. Meta metrics match on ad group ID and the same date label. The cohort uses Singapore dates, and Meta uses account report dates. Missing, ambiguous, or mixed-currency matches are blank. Cost per install uses only Meta-reported installs. Current-day Meta figures may change.')),
    ("growth_meta_daily_qcd_by_creative", "装机日素材漏斗 · Meta Funnel by Install Date", "table",
        # 2026-09-14 随 SQL 改版:列结构与 growth_meta_funnel_by_creative 对齐,只是多一个 date 维度。
        #   两张卡变成「明细 / 汇总」的关系:本卡按装机日拆,那张按素材汇总,口径完全一致。
@@ -654,6 +640,42 @@ SECTIONS = [
                   ("last_install_date","末个装机日 Last Install","text")],
             bar=["installs","qcd_rate"],
             note='四级漏斗:装机 → 发消息 → QCD → 累计 20 句,严格嵌套,可直读转化率。变现那三级跨数据源,不可相减。发起购买走埋点,滞后 1~2 天,最近两天偏低是数据未到。｜ Four-level funnel by creative; monetisation columns mix sources.')),
+   ("growth_type_a_ad_d0_talk", "A 类广告首日开口 · Type A Ads Day-0 Talk", "table",
+        dict(top=40,
+             cols=[("date","装机日 Install Date","text"),
+                   ("acquisition_channel","投放渠道 Acquisition Channel","text"),
+                   ("adgroup","广告组 Ad Group","text"),
+                   ("adgroup_id","广告组ID Ad Group ID","text"),
+                   ("new_users","新设备 New Devices","int"),
+                   ("linked_account_devices","关联到账号的设备 Account-Linked Devices","int"),
+                   ("first_message","向任一官方角色开口 Spoke to Any Official Host","int"),
+                   ("first_message_rate","开口率 Talk Rate","pct1"),
+                   ("talked_to_ad_host","向广告角色开口 Spoke to Ad Host","int"),
+                   ("talked_to_ad_host_rate","向广告角色开口率 Ad Host Talk Rate","pct1")],
+             optional_cols=("acquisition_channel",),
+             note="按完整的新加坡装机日、投放渠道和广告组展示 Meta App 及经 /meet 进入 App 的新设备。两种开口率分母均为可归因新设备，含未关联账号的设备。开口按首启后当天发给官方角色的用户消息判断，通过启动记录关联账号。 ｜ By completed Singapore install date, acquisition channel, and ad group for new devices from Meta App ads and the /meet landing page. Both rates use all attributed new devices, including those without a linked account. Talk requires a user message to an official host after first launch on the same date, linked through the account recorded at launch.")),
+   ("acceptance_ad_host_landing", "广告用户落地角色 · Ad User Lands on Ad Host", "table",
+       # 2026-11-13 新建(Metabase 卡 464)。出处:WW48 定稿 〇.8 待办 1(D-559 / D-560),
+       #   验收「落地率 49% → 80%」。
+       # 🛑 **分母只算角色系列**。投放的 campaign 有带角色的和不带的两类,不带角色的
+       #   没有「广告角色」可落,算进分母永远匹配不上,会把落地率压到 6~13%。
+       #   角色命名 2026-10-26 才开始用,之前那几天的角色系列用户数是 0。
+       # 🛑 **两个分母差约 10 个点**:landing_rate_of_spoke 只算发过第一条消息的人,
+       #   landing_rate_of_all 算全部。定稿那个 49% 没写分母,近三天 of_all 是 49.0 /
+       #   50.2 / 51.1,大概率是 of_all,但这是推断、没有出处佐证。
+       # 🛑 角色靠 campaign 下划线第 4 段解析,是启发式,投放改命名就会静默失准
+       #   ⇒ 盯 ad_users,某个角色的量突然掉就要回去核命名。
+       # 🛑 **整体数不能代表全部**:Lucien 已到 75%,Sander 只有 29%,差 46 个点。
+       dict(top=60,
+            cols=[("date","日期 Date","text"),
+                  ("advertised_host","广告角色 Ad Host","text"),
+                  ("ad_users","广告新用户 Ad Users","int"),
+                  ("users_who_spoke","说过话 Spoke","int"),
+                  ("landed_on_ad_host","落到广告角色 Landed","int"),
+                  ("landing_rate_of_spoke","落地率(说过话的)%","d1"),
+                  ("landing_rate_of_all","落地率(全部)%","d1")],
+            bar=["ad_users","landing_rate_of_all"],
+            note='从角色广告进来的新用户,第一条消息是不是发给了广告里那个角色。两个分母差约十个点,说过话的那个分母小、率高,全部那个分母大、率低,引用时必须说清用的哪个。目标 80 不要只看整体,按角色差很多,最高的已经到 75,最低的还在 29。单日单角色分子常常不到十个,按角色或按周汇总了再读。｜ Do ad-sourced users message the advertised character first.')),
    ("ad_register_to_paywall", "广告注册到撞墙 · Ad — Register to Paywall", "table",
        # 2026-11-02 新建(Metabase 卡 455)。出处:WW47 团队包 T12「广告和 host 的主指标
        #   改成注册 → 撞墙」。依据是 Javier 周计划要点 5:用户一旦走到撞墙,付费率与他在
@@ -724,28 +746,6 @@ SECTIONS = [
                   ("failed","发送失败 Failed","int")],
             bar=["intro_should_send"],
             note='能量那一行的差一直是负的,不是漏发是没接:订阅首购的回传率是百分之百,能量四百九十笔一条没进,服务端按商品白名单过滤而里面只有月订阅。订阅已停售,应发归零,现在要看的是能量这一行。实发只数已发送的,跳过和失败单独成列。还有第三条路要去 Events Manager 对,这里对平不等于对方侧没有双算。｜ The energy gap is negative because that path was never wired, not because sends failed.')),
-   ("acceptance_ad_host_landing", "广告用户落地角色 · Ad User Lands on Ad Host", "table",
-       # 2026-11-13 新建(Metabase 卡 464)。出处:WW48 定稿 〇.8 待办 1(D-559 / D-560),
-       #   验收「落地率 49% → 80%」。
-       # 🛑 **分母只算角色系列**。投放的 campaign 有带角色的和不带的两类,不带角色的
-       #   没有「广告角色」可落,算进分母永远匹配不上,会把落地率压到 6~13%。
-       #   角色命名 2026-10-26 才开始用,之前那几天的角色系列用户数是 0。
-       # 🛑 **两个分母差约 10 个点**:landing_rate_of_spoke 只算发过第一条消息的人,
-       #   landing_rate_of_all 算全部。定稿那个 49% 没写分母,近三天 of_all 是 49.0 /
-       #   50.2 / 51.1,大概率是 of_all,但这是推断、没有出处佐证。
-       # 🛑 角色靠 campaign 下划线第 4 段解析,是启发式,投放改命名就会静默失准
-       #   ⇒ 盯 ad_users,某个角色的量突然掉就要回去核命名。
-       # 🛑 **整体数不能代表全部**:Lucien 已到 75%,Sander 只有 29%,差 46 个点。
-       dict(top=60,
-            cols=[("date","日期 Date","text"),
-                  ("advertised_host","广告角色 Ad Host","text"),
-                  ("ad_users","广告新用户 Ad Users","int"),
-                  ("users_who_spoke","说过话 Spoke","int"),
-                  ("landed_on_ad_host","落到广告角色 Landed","int"),
-                  ("landing_rate_of_spoke","落地率(说过话的)%","d1"),
-                  ("landing_rate_of_all","落地率(全部)%","d1")],
-            bar=["ad_users","landing_rate_of_all"],
-            note='从角色广告进来的新用户,第一条消息是不是发给了广告里那个角色。两个分母差约十个点,说过话的那个分母小、率高,全部那个分母大、率低,引用时必须说清用的哪个。目标 80 不要只看整体,按角色差很多,最高的已经到 75,最低的还在 29。单日单角色分子常常不到十个,按角色或按周汇总了再读。｜ Do ad-sourced users message the advertised character first.'))
  ]),
  ("② 激活 · Activation", [
    ("activation_funnel_by_adgroup", "激活漏斗分广告组 · Activation Funnel by Ad Group", "funnel",
@@ -1024,6 +1024,24 @@ SECTIONS = [
                   ("purchases","笔数 Purchases","int")],
             bar=["purchases"],
             note='🛑 本卡只统计月订阅首购,能量包和续费都不在内 —— 实测月订阅首购 11-21 起连续多日为 0,而同期能量包每天四五十笔,所以这张卡停更不代表收入停了,只代表这条路基本没人走。看实际成交价什么时候真的统一,商店价格改动有生效延迟,配置改了不等于用户看到的价变了。同一天同一国家可能有两个价,本卡每个价单独一行、不取均值,取均值会算出一个谁都没付过的数。本地价一般含当地税,折回美元不会正好等于标价。｜ Actual transacted price by market.')),
+   ("energy_repeat_and_monthly", "复购与月卡 · Repeat Purchase & Monthly Card", "table",
+       # 2026-11-12 新建(Metabase 卡 462)。出处:需求文档 §4.5 / 团队包看板 4。
+       # 🛑 一张卡四块,靠 `section` 列分开 —— 三块的量纲不同(人数 / 能量 / 美元),
+       #   不要跨块相加,也不要把整表画成一张图。
+       # 🛑 ③ 的消耗是**按 lotId 精确归属到月卡那一笔**的(txn.detail 是
+       #   [{"lotId":..,"amount":..}] 数组,JSON_TABLE 拆开再 join)。
+       #   不这么做会把同期从赠送层/购买层扣的能量算进来,第 0 天会虚高到到账额本身。
+       # 🔴 月卡至今只有 6 人 8 笔:两种自动续费拼法 (:monthly / .monthly) 还是 0 行,
+       #   商品类型没切。月卡那几块现在只读绝对人数。
+       dict(top=40,
+            cols=[("section","分块 Section","text"),
+                  ("item","项 Item","text"),
+                  ("app_line","业务线 Line","text"),
+                  ("users","人数 Users","int"),
+                  ("pct_of_buyers","占买过的人 %","d1"),
+                  ("energy","能量 Energy","int")],
+            note='一张卡四块:买过的人里第几次购买各有多少人、买的是能量包还是月卡、月卡到手之后每天花掉多少、到期有没有再买。第 2 次购买率 44.2%、第 3 次 26.7%。月卡到手是一次性 950 不是每天 80,所以第三块看的是花掉的速度,不是每天领了多少。月卡至今只有 6 个人,那几块只读绝对人数不要算比率。｜ Repeat purchase and monthly card; monthly card n=6.'
+            )),
    ("energy_waterfall", "能量系统瀑布表 · Energy Waterfall", "table",
        # 2026-10-27 新建(Metabase 卡 444)。建卡时 soulmap_energy_offer_event 为 0 行。
        # 🔴 2026-10-29:**不再是壳** —— 能量系统 10-28 14:32:20 已上线,本卡出数了。
@@ -1165,6 +1183,20 @@ SECTIONS = [
                   ("total_avg","均值 Avg","d1"),
                   ("total_max","最大 Max","int")],
             note='只回答当前免费额度线是多少、这两三天有没有变,窗口是近 3 天滚动,不看历史。🔴 2026-11-17 14:45:56 起只应有一个取值 20:free_total_10v20_v1 实验结束,两臂都定成 20,此前 f10 臂只有 10 条。出现 10 就是还有旧分组的残留;空值是正常的,它来自两条不算额度的代码路径。配置改了和数据里旧值消失差约一天。｜ Since 2026-11-17 14:45 everyone is on 20; the 10-vs-20 experiment ended.')),
+   ("energy_free_voice_trial", "免费语音体验 · Energy Free Voice Trial", "table",
+       # 2026-10-29 新建(Metabase 卡 454)。出处:产品玩法 §15.5 末「免费语音体验单独计数,不用能量」。
+       dict(top=30,
+            cols=[("date","日期 Date","text"),
+                  ("app_line","业务线 Line","text"),
+                  ("kind","种类 Kind","text"),
+                  ("uses","次数 Uses","int"),
+                  ("users","人数 Users","int"),
+                  ("energy_users","能量用户 Energy Users","int"),
+                  ("users_pct","占能量用户 % of Energy","d1"),
+                  ("uses_per_user","人均次数 per User","d1"),
+                  ("refunded_uses","退回 Refunded","int")],
+            bar=["uses","users"],
+            note='免费语音体验不消耗能量,单独计数,两类各免费 4 次。不要和每天能量进出里的语音扣费相加,那是免费额度用完之后才开始扣的。人均次数接近 4 说明这批人快用完了。语音回复连续多天退回两到四成,而另一类几乎不退,问题出在语音生成那一路。｜ Free trial does not consume energy.')),
    ("monetize_payment_funnel_daily", "付费漏斗 · Payment Funnel Daily", "table",
        # 2026-09-09 新建。付费链路 09-08~09 刚打通。
        #   选表格不选折线:① 量级个位数到几十,折线全是贴地的点;② 左右两半是两个源、时效不同,
@@ -1264,20 +1296,6 @@ SECTIONS = [
    #      最后有数 11-28。`trigger='quota_soft_wall'` 自 11-17 起恒为 0。
    #   ② **内容重复**:「五道付费墙对比」里本来就有「软墙(印度·可关)」那一行,同一批数。
    #   ⇒ 基线留在 git 历史和 backup/metabase_cards 里,不必挂在页面上。
-   ("energy_free_voice_trial", "免费语音体验 · Energy Free Voice Trial", "table",
-       # 2026-10-29 新建(Metabase 卡 454)。出处:产品玩法 §15.5 末「免费语音体验单独计数,不用能量」。
-       dict(top=30,
-            cols=[("date","日期 Date","text"),
-                  ("app_line","业务线 Line","text"),
-                  ("kind","种类 Kind","text"),
-                  ("uses","次数 Uses","int"),
-                  ("users","人数 Users","int"),
-                  ("energy_users","能量用户 Energy Users","int"),
-                  ("users_pct","占能量用户 % of Energy","d1"),
-                  ("uses_per_user","人均次数 per User","d1"),
-                  ("refunded_uses","退回 Refunded","int")],
-            bar=["uses","users"],
-            note='免费语音体验不消耗能量,单独计数,两类各免费 4 次。不要和每天能量进出里的语音扣费相加,那是免费额度用完之后才开始扣的。人均次数接近 4 说明这批人快用完了。语音回复连续多天退回两到四成,而另一类几乎不退,问题出在语音生成那一路。｜ Free trial does not consume energy.')),
    # 🛑 2026-12-03 下线「退订时点分讲话前后」(Metabase 卡 436,SQL 已删,内容在 git 历史)。
    #   订阅 11-10 停售后主动退订自然枯竭:全卡只剩 23 行、**每天 1 个退订人**,
    #   `before_speaking_rate` 因此非 0 即 100% —— 在一个人身上算比率没有意义,
@@ -1293,24 +1311,6 @@ SECTIONS = [
    #     「印度·0.99首购率与次日回来」(Metabase 卡名同步改了)。要恢复 434 的话,
    #     **记得把 435 的标题改回带「剔除A类实验广告」**,否则两张卡会同名。
    #   摘牌前的看板配置备份在 scratchpad/dashboard_24.bak_20261027.json
-   ("energy_repeat_and_monthly", "复购与月卡 · Repeat Purchase & Monthly Card", "table",
-       # 2026-11-12 新建(Metabase 卡 462)。出处:需求文档 §4.5 / 团队包看板 4。
-       # 🛑 一张卡四块,靠 `section` 列分开 —— 三块的量纲不同(人数 / 能量 / 美元),
-       #   不要跨块相加,也不要把整表画成一张图。
-       # 🛑 ③ 的消耗是**按 lotId 精确归属到月卡那一笔**的(txn.detail 是
-       #   [{"lotId":..,"amount":..}] 数组,JSON_TABLE 拆开再 join)。
-       #   不这么做会把同期从赠送层/购买层扣的能量算进来,第 0 天会虚高到到账额本身。
-       # 🔴 月卡至今只有 6 人 8 笔:两种自动续费拼法 (:monthly / .monthly) 还是 0 行,
-       #   商品类型没切。月卡那几块现在只读绝对人数。
-       dict(top=40,
-            cols=[("section","分块 Section","text"),
-                  ("item","项 Item","text"),
-                  ("app_line","业务线 Line","text"),
-                  ("users","人数 Users","int"),
-                  ("pct_of_buyers","占买过的人 %","d1"),
-                  ("energy","能量 Energy","int")],
-            note='一张卡四块:买过的人里第几次购买各有多少人、买的是能量包还是月卡、月卡到手之后每天花掉多少、到期有没有再买。第 2 次购买率 44.2%、第 3 次 26.7%。月卡到手是一次性 950 不是每天 80,所以第三块看的是花掉的速度,不是每天领了多少。月卡至今只有 6 个人,那几块只读绝对人数不要算比率。｜ Repeat purchase and monthly card; monthly card n=6.'
-            )),
  ]),
  # 2026-11-20 改名:原「付费墙实验 · Paywall Experiment」。paywall_placement_v1 实验
  #   2026-11-17 14:45:56 结束(所有人统一走 C 臂),分臂卡已全部下线,
@@ -1576,19 +1576,6 @@ SECTIONS = [
  #      卡在 Metabase 归档区可恢复,SQL 在 `Metabase/old/下线的卡/`。
  #    🛑 跨 11-24 14:10 比每条单价、能量消耗、付费率都不可比。
  ("⑬ 能量成本与毛利 · Energy Cost & Margin", [
-   ('energy_voice_per_charge', '语音生成与扣费比 · Voice Generations per Charge', 'table',
-       dict(top=30,
-            cols=[('activity_date', '日期 Date', 'text'),
-                  ('voice_kind', '类型 Kind', 'text'),
-                  ('shadow_charges', '生成时记账 Shadow', 'int'),
-                  ('energy_charges', '实际扣费 Charged', 'int'),
-                  ('vendor_calls', '厂商调用 Vendor Calls', 'int'),
-                  ('vendor_calls_per_charge', '每次扣费几次生成 Ratio', 'd2'),
-                  ('numerator_over_denominator', '分子/分母 Numerator', 'text'),
-                  ('vendor_cost_usd', '厂商成本 Cost $', 'd2'),
-                  ],
-            bar=['vendor_calls', 'vendor_calls_per_charge'],
-            note="一行一天,分母是当天的扣费次数。生成时记账和厂商调用两列几乎逐日相等,而实际扣费比它们低四成,说明语音在检查能量之前就已经生成了。11-13 之前老 Plus 用户不扣费,分母接近 0,那几天的比值读不出。 ｜ One row per day; the denominator is that day's charges. Generations run about 40% above charges, so audio is produced before the energy check.")),
    ('energy_company_margin', '产品逐日毛利 · Company Margin Daily', 'table',
        dict(top=21,
             cols=[('activity_date', '日期 Date', 'text'),
@@ -1603,6 +1590,19 @@ SECTIONS = [
                   ],
             bar=['takehome_usd', 'margin_usd'],
             note='一行一天。毛利等于到手收入减服务成本,不含广告花费和人力。成本从 11-06 中午起才记齐,更早的日子毛利率会偏高。当天没有成交也照样出一行,跳过会让趋势看起来比实际好。🛑 十二月三日下午五点零八分,订阅和大额能量包的发放量上调了,价格没动,等于每能量单价降了一成三到一成七,跨这一刻的每能量口径不要连起来读。 ｜ One row per day. Margin is takehome less serving cost, excluding ad spend. Days with no sales still get a row. 🛑 On Dec 3 17:08 SGT the energy granted per purchase was raised (prices unchanged), cutting unit price by 13.6-16.7%; do not read per-energy figures across that moment.')),
+   ('energy_voice_per_charge', '语音生成与扣费比 · Voice Generations per Charge', 'table',
+       dict(top=30,
+            cols=[('activity_date', '日期 Date', 'text'),
+                  ('voice_kind', '类型 Kind', 'text'),
+                  ('shadow_charges', '生成时记账 Shadow', 'int'),
+                  ('energy_charges', '实际扣费 Charged', 'int'),
+                  ('vendor_calls', '厂商调用 Vendor Calls', 'int'),
+                  ('vendor_calls_per_charge', '每次扣费几次生成 Ratio', 'd2'),
+                  ('numerator_over_denominator', '分子/分母 Numerator', 'text'),
+                  ('vendor_cost_usd', '厂商成本 Cost $', 'd2'),
+                  ],
+            bar=['vendor_calls', 'vendor_calls_per_charge'],
+            note="一行一天,分母是当天的扣费次数。生成时记账和厂商调用两列几乎逐日相等,而实际扣费比它们低四成,说明语音在检查能量之前就已经生成了。11-13 之前老 Plus 用户不扣费,分母接近 0,那几天的比值读不出。 ｜ One row per day; the denominator is that day's charges. Generations run about 40% above charges, so audio is produced before the energy check.")),
    ('energy_margin_band', '分条数段的每条毛利 · Margin by Message Number', 'table',
        dict(top=10,
             cols=[('message_band', '第几条 Message No.', 'text'),
