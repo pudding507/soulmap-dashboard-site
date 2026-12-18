@@ -205,9 +205,9 @@
   "2026-12-18": [
    "growth_new_user",
    "discover_character_daily_ctr",
+   "retention_d1",
    "chat_engaged_new_user_rate",
-   "discover_character_coverage",
-   "retention_d1"
+   "discover_character_coverage"
   ]
  }
 }

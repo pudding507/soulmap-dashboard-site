@@ -1,6 +1,114 @@
 {
  "items": [
   {
+   "at": "2026-12-17 18:18",
+   "date": "2026-12-17",
+   "mmdd_hhmm": "12-17 18:18",
+   "what": "订阅用户在所有版本(含 4.0.1)可见并可选 Mars",
+   "what_en": "Subscribers on any version (incl. 4.0.1) can see and select Mars",
+   "note": "订阅用户不分版本都能看到并选择 Mars。Mars 的使用人数和模型切换次数从这一刻起才覆盖全部订阅用户。出处:727(WW53 C 第 1 步)。",
+   "note_en": "Subscribers on every app version can now see and pick Mars. Mars usage and model-switch counts cover all subscribers only from this point. Source: 727.",
+   "type": "其他",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-17 15:58",
+   "date": "2026-12-17",
+   "mmdd_hhmm": "12-17 15:58",
+   "what": "聊天遇 502 / 503 / 504 且未开始回字时自动重发一次",
+   "what_en": "Chat auto-retries once on 502 / 503 / 504 before any text is returned",
+   "note": "算法返回 502 / 503 / 504 且还没开始回字时,服务端自动重发一次。聊天发送失败率、用户侧可见的失败次数从这一刻起下降,前后不可直接比。出处:727(收入恢复计划)、51。",
+   "note_en": "When the algorithm returns 502 / 503 / 504 before any text is produced, the server retries once. Chat send-failure rate drops from this point and is not comparable across it. Source: 727, 51.",
+   "type": "维护",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-17 15:45",
+   "date": "2026-12-17",
+   "mmdd_hhmm": "12-17 15:45",
+   "what": "新用户起始能量测试结束:起始 20,首次用完再送 10",
+   "what_en": "New-user starting Energy test ended: start at 20, +10 on first depletion",
+   "note": "接 11-25 18:05 和 12-01 11:37 两行,起始能量 A / B / B2 分臂到此结束。12-17 15:45 之后注册的新用户不再按 soulmap_energy_start_arm 分臂读;新用户起始余额、首次用完后的留存与付费跨这一刻不可直接比。出处:727(收入恢复计划 动作 5)、51。",
+   "note_en": "Follows the 11-25 18:05 and 12-01 11:37 rows; the A / B / B2 arms end here. New users registered after 12-17 15:45 are no longer read by soulmap_energy_start_arm. Source: 727, 51.",
+   "type": "其他",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-17 15:45",
+   "date": "2026-12-17",
+   "mmdd_hhmm": "12-17 15:45",
+   "what": "「剩 3 Energy」提醒对一半新用户恢复",
+   "what_en": "\"3 Energy left\" reminder restored for half of new users",
+   "note": "接 12-07 16:50「提醒弹窗去掉」那一行。按用户 ID 对半分,一半新用户看到,测到 12-24 15:45。低能量弹窗的展示和点击从这一刻起重新有数,只覆盖一半新用户;撞墙前流失和撞墙后付费要按分组读。51 号写客户端保留弹窗逻辑,真机实际弹出尚待验证。出处:727(收入恢复计划 动作 7)、51。",
+   "note_en": "Follows the 12-07 16:50 row. Split by user ID, half of new users see it, running until 12-24 15:45. Popup impressions and taps resume for that half only. Source: 727, 51.",
+   "type": "其他",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-16 14:47",
+   "date": "2026-12-16",
+   "mmdd_hhmm": "12-16 14:47",
+   "what": "Community 按 Type A / Type B 分开显示",
+   "what_en": "Community split by Type A / Type B",
+   "note": "A 用户只看到 A 角色,B 用户只看到 B 角色。社区的角色曝光、点击和角色池按账号类型分开,跨这一刻不可直接比。Community 按 Companion / Expert / Fantasy 分页面要等 4.0.2。51 号另记:主动切到 Fantasy 的跨组列表和筛选空页 12-18 10:37 已修(原文未注时区)。出处:727(Javier 12-15)、51。",
+   "note_en": "Type A users see only Type A characters and Type B users only Type B. Community impressions, taps and the visible pool are split by account type from here. The per-page split (Companion / Expert / Fantasy) ships with 4.0.2. Source: 727, 51.",
+   "type": "其他",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-15 16:19",
+   "date": "2026-12-15",
+   "mmdd_hhmm": "12-15 16:19",
+   "what": "Mars(Pro 模型)改为仅订阅用户可用,到期自动换回默认模型",
+   "what_en": "Mars (Pro model) restricted to subscribers; falls back to the default model on expiry",
+   "note": "接 12-03 17:08「聊天内模型选择:服务端上线」那一行。Mars 只给订阅用户,订阅到期后聊天自动换回默认模型。模型分布、Mars 使用人数和按模型拆的回复成本从这一刻起换口径。未订阅用户看到「锁住的 Mars」要等 4.0.2。出处:727(WW53 C)。",
+   "note_en": "Follows the 12-03 17:08 row. Mars is subscriber-only; chats revert to the default model when the subscription lapses. Model mix, Mars users and per-model reply cost change basis. The locked-Mars view for non-subscribers ships with 4.0.2. Source: 727.",
+   "type": "其他",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-14 18:42",
+   "date": "2026-12-14",
+   "mmdd_hhmm": "12-14 18:42",
+   "what": "iOS 隐藏 Type B 角色,已有聊天保留",
+   "what_en": "iOS hides Type B characters; existing chats kept",
+   "note": "接 12-04 18:04「iOS 全面放开」那一行,iOS 再次隐藏 Type B,已有聊天照常。iOS 的目录曝光、卡片点击、Type B 占比、新开 Type B 会话数从这一刻起换口径;安卓和网页原文未提。出处:727(Javier 12-14);51 号写「限制新发现的 Fantasy 角色时保留已有聊天」。",
+   "note_en": "Follows the 12-04 18:04 row. Type B is hidden again on iOS; existing chats continue. iOS catalogue impressions, card taps, Type B share and new Type B chats change basis from here. Source: 727, 51.",
+   "type": "运营",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-14 17:39",
+   "date": "2026-12-14",
+   "mmdd_hhmm": "12-14 17:39",
+   "what": "新角色 Reiko、Ellie 上线,For You 固定在第 3、第 5 位",
+   "what_en": "New characters Reiko and Ellie live; pinned at For You slots 3 and 5",
+   "note": "两个角色导入生产并固定在 For You 第 3、第 5 位。For You 的分位点击率、角色曝光与首聊角色分布跨这一刻不可直接比。出处:727(Javier 12-14)。",
+   "note_en": "Both imported and pinned at For You positions 3 and 5. For You per-slot CTR, character impressions and first-chat character mix are not comparable across this point. Source: 727.",
+   "type": "运营",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-14 17:08",
+   "date": "2026-12-14",
+   "mmdd_hhmm": "12-14 17:08",
+   "what": "订阅用户每日可领能量由 6 改为 12",
+   "what_en": "Subscribers' daily Energy claim raised from 6 to 12",
+   "note": "$4.99 和 $9.99 订阅都算,只买能量包的不算。订阅用户的每日领取发放量、订阅用户免费能量占比从这一刻起换口径。出处:727(WW53 D);51 号称「现有会员每日手领 12 已上线」。",
+   "note_en": "Applies to both $4.99 and $9.99 subscriptions, not to pack-only buyers. Daily-claim Energy issued to subscribers changes basis from this point. Source: 727, 51.",
+   "type": "支付",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
    "at": "2026-12-14 15:44",
    "date": "2026-12-14",
    "mmdd_hhmm": "12-14 15:44",
@@ -162,7 +270,7 @@
    "mmdd_hhmm": "12-07 16:50",
    "what": "「剩 3 Energy」提醒弹窗去掉",
    "what_en": "\"3 Energy left\" reminder popup removed",
-   "note": "文字和语音聊天都不再下发低能量提醒弹窗,此前每天约 120~180 人看到。低能量弹窗的展示和点击从这一刻起归零;「剩 3 能量之后是否把能量用完、撞墙前流失、撞墙后付费」跨这一刻不可比。生效时间取最后一次实际弹出的 16:50,服务端生产部署记在 16:53。接 11-19 14:33「剩 10 / 剩 3 提醒开始记录」和 11-23 18:13 那两条。出处:CHANGELOG-SoulMap-20261204-1211-ZH-EN.md、2026-W50.md。",
+   "note": "文字和语音聊天都不再下发低能量提醒弹窗,此前每天约 120~180 人看到。低能量弹窗的展示和点击从这一刻起归零;「剩 3 能量之后是否把能量用完、撞墙前流失、撞墙后付费」跨这一刻不可比。生效时间取最后一次实际弹出的 16:50,服务端生产部署记在 16:53。接 11-19 14:33「剩 10 / 剩 3 提醒开始记录」和 11-23 18:13 那两条。出处:CHANGELOG-SoulMap-20261204-1211-ZH-EN.md、2026-W50.md。12-17 15:45 起对一半新用户恢复,见该行。",
    "note_en": "The low-Energy reminder popup is no longer sent in either text or voice chat; about 120-180 users saw it per day before. Impressions and taps on the low-Energy popup drop to zero from this point; \"used all remaining Energy after hitting 3 left\", drop-off before the wall and payment after the wall cannot be compared across this moment. Effective time is 16:50, the last actual popup; the server deploy is logged at 16:53. Follows the 11-19 14:33 and 11-23 18:13 entries. Sources: CHANGELOG-SoulMap-20261204-1211-ZH-EN.md, 2026-W50.md.",
    "type": "其他",
    "is_cutover": true,
@@ -174,7 +282,7 @@
    "mmdd_hhmm": "12-04 18:04",
    "what": "iOS 全面放开:Type B 与社区角色恢复显示",
    "what_en": "iOS fully opened: Type B and community characters visible again",
-   "note": "18:04 配置生效:Type B 和社区角色在 iOS 上重新出现(11-11 18:15 起一直隐藏,见该行);18:15 起没有 iOS 安全图的角色也在 iOS 上出现,用原图;约 18:40 起 40 个 Type A 角色在 iOS 上换成保守穿着的头像。🛑 iOS 用户看到的角色池从这一刻起变大,iOS 的目录曝光、卡片点击、聊天角色分布、Type B 占比都不能和之前直接比。安卓和网页不受影响。",
+   "note": "18:04 配置生效:Type B 和社区角色在 iOS 上重新出现(11-11 18:15 起一直隐藏,见该行);18:15 起没有 iOS 安全图的角色也在 iOS 上出现,用原图;约 18:40 起 40 个 Type A 角色在 iOS 上换成保守穿着的头像。🛑 iOS 用户看到的角色池从这一刻起变大,iOS 的目录曝光、卡片点击、聊天角色分布、Type B 占比都不能和之前直接比。安卓和网页不受影响。12-14 18:42 起 iOS 再次隐藏 Type B,见该行。",
    "note_en": "A config change at 18:04 brings Type B and community characters back on iOS (hidden since 11-11 18:15, see that row); from 18:15 characters without an iOS-safe image also appear on iOS, using the original image; and from about 18:40 forty Type A characters switch to clothed avatars on iOS. The catalogue iOS users see grows from this moment, so iOS catalogue impressions, card taps, chat character mix and Type B share cannot be compared across it. Android and web are unaffected.",
    "type": "运营",
    "is_cutover": true,
@@ -282,7 +390,7 @@
    "mmdd_hhmm": "12-01 11:37",
    "what": "新用户起始能量实验加第三臂 B2:初始 20、不送首次用完的 +10",
    "what_en": "Starting-energy experiment adds a third arm B2: 20 to start, no +10 on first depletion",
-   "note": "原来只有 A 组(20)和 B 组(10),11-25 18:03 开跑。12-01 11:37 加入 B2 组:起始同样是 20,但第一次用完时不再送 +10。12-01 11:37 之后注册的新用户要按 soulmap_energy_start_arm 分三臂读,跨这一刻拿两臂口径比没有意义。和角色资料页照片是同一次服务端上线;Javier 列的 11:40 是通知时间,不是上线时间。",
+   "note": "原来只有 A 组(20)和 B 组(10),11-25 18:03 开跑。12-01 11:37 加入 B2 组:起始同样是 20,但第一次用完时不再送 +10。12-01 11:37 之后注册的新用户要按 soulmap_energy_start_arm 分三臂读,跨这一刻拿两臂口径比没有意义。和角色资料页照片是同一次服务端上线;Javier 列的 11:40 是通知时间,不是上线时间。12-17 15:45 测试结束,见该行。",
    "note_en": "Until now the experiment had only arm A (20) and arm B (10), running since 11-25 18:03. Arm B2 was added on 12-01 11:37: it also starts at 20 but no longer grants the +10 on first depletion. Users registering after 12-01 11:37 must be split three ways on soulmap_energy_start_arm; comparing across this moment on the two-arm definition is meaningless. Shipped in the same server release as the character profile photos; the 11:40 in Javier's list is when the notice was sent, not the release time.",
    "type": "其他",
    "is_cutover": true,
@@ -402,7 +510,7 @@
    "mmdd_hhmm": "11-25 18:05",
    "what": "新用户起始能量 A/B 开跑",
    "what_en": "New-user starting Energy A/B starts (A 20, B 10)",
-   "note": "新注册用户按 ID 五五开:A 组起始 20(和原来一样),B 组 10,其余流程不变。分组看 soulmap_energy_start_arm。到 11-27 20:01 共 948 人,App 753、网页 195。跨这个时刻比新用户起始余额没有意义;网页和 App 要分开读。",
+   "note": "新注册用户按 ID 五五开:A 组起始 20(和原来一样),B 组 10,其余流程不变。分组看 soulmap_energy_start_arm。到 11-27 20:01 共 948 人,App 753、网页 195。跨这个时刻比新用户起始余额没有意义;网页和 App 要分开读。12-17 15:45 测试结束,见该行。",
    "note_en": "Newly registered users are split 50/50 by ID: group A starts with 20 (as before), group B with 10; everything after that is unchanged. Groups are in soulmap_energy_start_arm. By 11-27 20:01 there were 948 users: 753 on the app, 195 on the website. Comparing new users' starting balance across this moment is meaningless, and the website must be read separately from the app.",
    "type": "其他",
    "is_cutover": true,
@@ -812,5 +920,5 @@
   }
  },
  "stale": false,
- "fetched_at": "2026-12-18 21:15"
+ "fetched_at": "2026-12-18 23:15"
 }
