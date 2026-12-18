@@ -1,12 +1,5 @@
 {
  "runs": {
-  "2026-11-19": [
-   "discover_character_coverage",
-   "discover_character_daily_ctr",
-   "growth_new_user",
-   "retention_d1_effective",
-   "chat_engaged_new_user_rate"
-  ],
   "2026-11-20": [
    "growth_new_user",
    "chat_engaged_new_user_rate",
@@ -208,6 +201,13 @@
    "retention_d1",
    "chat_engaged_new_user_rate",
    "discover_character_coverage"
+  ],
+  "2026-12-19": [
+   "discover_character_daily_ctr",
+   "discover_character_coverage",
+   "growth_dau",
+   "chat_engaged_new_user_rate",
+   "growth_new_user"
   ]
  }
 }
