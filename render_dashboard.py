@@ -338,8 +338,13 @@ RETENTION_DIMS = dict(
     # 🔴 2026-11-12 加 app_line(D-563):只有「有效留存 D1」那张 SQL 出这个维度,
     #    D1/D3/D7 是设备级、不出 ⇒ long_dim 分支按 `[k for k in order if k in buckets]` 取维度,
     #    没有数据的维度自动跳过,这三张不受影响。
-    dimorder=["overall", "app_line", "source", "advertised_host", "country", "input_path", "first_day_depth"],
+    # 🔴 2026-12-18 加 placement / adgroup / creative:三张设备留存卡同日换服务端源,
+    #    归因维度与「新用户数」卡对齐(标签也照它的叫法)。账号口径那张不出这三个维度,
+    #    按上面的规则自动跳过。
+    dimorder=["overall", "app_line", "source", "placement", "adgroup", "creative",
+              "advertised_host", "country", "input_path", "first_day_depth"],
     dimlabels={"overall": "Overall", "app_line": "by business line", "source": "by source",
+               "placement": "by placement", "adgroup": "by adgroup", "creative": "by creative",
                "advertised_host": "by source×ad host",
                "country": "by country", "input_path": "by input path",
                "first_day_depth": "by day-0 turns"},
