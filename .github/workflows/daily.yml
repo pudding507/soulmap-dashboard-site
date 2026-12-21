@@ -262,6 +262,10 @@ jobs:
       - name: render energy A/B page
         continue-on-error: true
         run: python3 render_energy_ab.py --raw raw_metrics.json --out site/energy-ab.html
+      # ---- 红线页(2026-12-21):复用同一份 raw,失败不拖垮主看板 ----
+      - name: render red-line page
+        continue-on-error: true
+        run: python3 render_redline.py --raw raw_metrics.json --out site/redline.html
       - name: push
         run: |
           git config user.name  "soulmap-bot"

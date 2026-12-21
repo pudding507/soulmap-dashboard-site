@@ -2389,6 +2389,16 @@ def _mvdelta(m):
     return f'{"▲" if m["delta"] > 0 else "▼"} {core} ({m["rel"] * 100:.0f}%)'
 
 
+def _redline_block(metrics, run_date):
+    """页头的红线区块(render_redline.py)。导入或计算失败都只少这一块,不影响主看板。"""
+    try:
+        import render_redline
+        return render_redline.block_for_dashboard(metrics, run_date or "")
+    except Exception as e:
+        print(f"[redline] 跳过:{e!r}")
+        return ""
+
+
 def _changelog_html():
     """页头「最近改了什么」。纯常量渲染,不读数据 —— 它记的是别人告诉我们的改动,
     不是我们从库里算出来的东西,所以不该有任何查询逻辑。"""
@@ -2596,6 +2606,8 @@ def render(raw_path: Path, out_path: Path, write_history: bool = False):
            f'</div><div class="meta lag">{lag_note}</div>'
            f'<div class="meta src">{source_note}</div></header>'
            + (f'<div class="banner">{BANNER}</div>' if BANNER else '')
+           # 2026-12-21:红线区块放在最前面。算不出来时返回空串,页头照常。
+           + _redline_block(metrics, meta.get("run_date"))     # 用全量:每行自带日期,本轮没刷到的卡沿用上次的数
            # 2026-10-28:「今天变化最大的 5 个数」放在横幅之后、卡片之前 ——
            # Michael 要的是「看板顶部」,但它不能盖住上面那条新鲜度说明,
            # 因为这张榜的第一条口径(只比完整的天)正是从那条说明来的。

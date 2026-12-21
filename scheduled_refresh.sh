@@ -218,6 +218,9 @@ python3 render_dashboard.py --raw raw_metrics.json --out site/index.html --histo
   || { log "❌ 渲染主页出错,不发布"
        alert "渲染出错,这一轮没发布" "render_dashboard.py 报错,线上保留上一版。\n日志尾部:\n$(tail -8 \"$LOG\")"
        exit 1; }
+# 红线页(2026-12-21):复用同一份 raw,失败只记日志,不影响主页发布
+python3 render_redline.py --raw raw_metrics.json --out site/redline.html >> "$LOG" 2>&1 \
+  || log "⚠️ 红线页渲染出错,这一轮沿用上一版 redline.html"
 # 🔴 2026-12-17 停掉能量实验页的每轮渲染。
 #   能量定价实验 2026-11-24 14:10 已整体停止,按 arm 分组的七张卡 11-26 从主看板下线,
 #   这一页因此只剩三张通用卡 —— 而那三张已经在主看板的「⑦ 收入」和「⑩ 单位经济」里,

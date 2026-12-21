@@ -1,0 +1,78 @@
+{
+  "_": "红线页(site/redline.html)的指标清单和标红门槛。改这里不用动代码,下一轮渲染生效。文件缺了或写坏了,render_redline.py 会跳过并在日志里打一行,不影响主看板。",
+
+  "baseline_days": 7,
+  "drop_pct": 20,
+  "min_den": 30,
+  "min_base_num": 30,
+
+  "_说明": {
+    "baseline_days": "对照值取最近一个完整日之前的几个完整日。比率是这几天分子合计除以分母合计,金额和人数是日均。",
+    "drop_pct": "往坏的方向偏离对照值超过这个百分比就标红。better=up 的指标是下跌,better=down 的是上涨。",
+    "min_den": "比率类:当日分母不到这个数,写「样本不足」不标色。",
+    "min_base_num": "比率类:对照期分子合计不到这个数,写「样本不足」不标色。",
+    "rows 的字段": "card 取哪张卡;where 行过滤;num / den 分子分母列;den_card + den_where + den_col 分母来自另一张卡;den_once 分母列每行重复、一天只取一次;scale 乘数;unit 取 pct / pct2 / usd / usd4 / sgd / int;amount_ratio 标明这是金额除以人数或次数,不套比率的样本门槛;better 取 up / down / none(none 只显示不标色)。"
+  },
+
+  "groups": [
+    {"title": "收入 · Revenue", "rows": [
+      {"id": "rev_total", "zh": "日流水", "en": "Daily revenue", "card": "revenue_daily_by_type",
+       "where": {"app_line": "SoulMap"}, "num": "total_usd", "unit": "usd", "better": "up"},
+      {"id": "rev_payers", "zh": "付费人数", "en": "Payers", "card": "revenue_daily_by_type",
+       "where": {"app_line": "SoulMap"}, "num": "payers", "unit": "int", "better": "up"},
+      {"id": "arpu_dau", "zh": "人均收入(日流水 ÷ 日活)", "en": "Revenue per active user", "card": "revenue_daily_by_type",
+       "where": {"app_line": "SoulMap"}, "num": "total_usd",
+       "den_card": "growth_dau", "den_col": "value", "unit": "usd4", "better": "up"}
+    ]},
+    {"title": "广告到角色 · Ad to Host", "rows": [
+      {"id": "land_all", "zh": "到承诺 host 率 · 全部广告", "en": "Landed on advertised host · all ads", "card": "acceptance_ad_host_landing",
+       "num": "landed_on_ad_host", "den": "ad_users", "unit": "pct", "better": "up"},
+      {"id": "land_lucien", "zh": "到承诺 host 率 · Lucien", "en": "Landed · Lucien", "card": "acceptance_ad_host_landing",
+       "where": {"advertised_host": "lucien"}, "num": "landed_on_ad_host", "den": "ad_users", "unit": "pct", "better": "up"},
+      {"id": "land_yui", "zh": "到承诺 host 率 · Yui", "en": "Landed · Yui", "card": "acceptance_ad_host_landing",
+       "where": {"advertised_host": "yui"}, "num": "landed_on_ad_host", "den": "ad_users", "unit": "pct", "better": "up"},
+      {"id": "land_haneul", "zh": "到承诺 host 率 · Haneul", "en": "Landed · Haneul", "card": "acceptance_ad_host_landing",
+       "where": {"advertised_host": "haneul"}, "num": "landed_on_ad_host", "den": "ad_users", "unit": "pct", "better": "up"},
+      {"id": "land_divya", "zh": "到承诺 host 率 · Divya", "en": "Landed · Divya", "card": "acceptance_ad_host_landing",
+       "where": {"advertised_host": "divya"}, "num": "landed_on_ad_host", "den": "ad_users", "unit": "pct", "better": "up"},
+      {"id": "land_rei", "zh": "到承诺 host 率 · Rei", "en": "Landed · Rei", "card": "acceptance_ad_host_landing",
+       "where": {"advertised_host": "rei"}, "num": "landed_on_ad_host", "den": "ad_users", "unit": "pct", "better": "up"},
+      {"id": "land_tanya", "zh": "到承诺 host 率 · Tanya", "en": "Landed · Tanya", "card": "acceptance_ad_host_landing",
+       "where": {"advertised_host": "tanya"}, "num": "landed_on_ad_host", "den": "ad_users", "unit": "pct", "better": "up"},
+      {"id": "land_ciro", "zh": "到承诺 host 率 · Ciro", "en": "Landed · Ciro", "card": "acceptance_ad_host_landing",
+       "where": {"advertised_host": "ciro"}, "num": "landed_on_ad_host", "den": "ad_users", "unit": "pct", "better": "up"},
+      {"id": "land_kabir", "zh": "到承诺 host 率 · Kabir", "en": "Landed · Kabir", "card": "acceptance_ad_host_landing",
+       "where": {"advertised_host": "kabir"}, "num": "landed_on_ad_host", "den": "ad_users", "unit": "pct", "better": "up"}
+    ]},
+    {"title": "聊天 · Chat", "rows": [
+      {"id": "talk_a", "zh": "开口率 · Type A", "en": "Replied rate · Type A", "card": "chat_character_type_ab_funnel",
+       "where": {"group_name": "A_仅真实"}, "num": "replied_users", "den": "entered_users", "unit": "pct", "better": "up"},
+      {"id": "talk_b", "zh": "开口率 · Type B", "en": "Replied rate · Type B", "card": "chat_character_type_ab_funnel",
+       "where": {"group_name": "B_仅幻想"}, "num": "replied_users", "den": "entered_users", "unit": "pct", "better": "up"},
+      {"id": "msg20_a", "zh": "到 20 句率 · Type A", "en": "Reached 20 messages · Type A", "card": "chat_character_type_ab_funnel",
+       "where": {"group_name": "A_仅真实"}, "num": "msg20_users", "den": "entered_users", "unit": "pct", "better": "up"},
+      {"id": "msg20_b", "zh": "到 20 句率 · Type B", "en": "Reached 20 messages · Type B", "card": "chat_character_type_ab_funnel",
+       "where": {"group_name": "B_仅幻想"}, "num": "msg20_users", "den": "entered_users", "unit": "pct", "better": "up"}
+    ]},
+    {"title": "新用户付费 · New-User Payment", "rows": [
+      {"id": "pay7", "zh": "新用户 7 天付费率(按注册日)", "en": "New-user 7-day pay rate (by signup date)", "card": "newuser_pay_within_7d",
+       "where": {"source_line": "App"}, "num": "payers_7d", "den": "new_accounts", "unit": "pct2", "better": "up"},
+      {"id": "rev7", "zh": "新用户 7 天人均收入(按注册日)", "en": "New-user 7-day revenue per account", "card": "newuser_pay_within_7d",
+       "where": {"source_line": "App"}, "num": "revenue_7d_usd", "den": "new_accounts", "unit": "usd4", "better": "up", "amount_ratio": true}
+    ]},
+    {"title": "广告成本 · Ad Cost", "rows": [
+      {"id": "cpi", "zh": "每装机成本(新元)", "en": "Cost per install (SGD)", "card": "growth_meta_ad_cost_daily",
+       "num": "spend", "den": "meta_installs", "unit": "sgd", "better": "down", "amount_ratio": true},
+      {"id": "cpm", "zh": "千次展示成本(新元)", "en": "CPM (SGD)", "card": "growth_meta_ad_cost_daily",
+       "num": "spend", "den": "impressions", "scale": 1000, "unit": "sgd", "better": "down", "amount_ratio": true},
+      {"id": "spend", "zh": "广告花费(新元)", "en": "Ad spend (SGD)", "card": "growth_meta_ad_cost_daily",
+       "num": "spend", "unit": "sgd", "better": "none"}
+    ]},
+    {"title": "版本与推送 · Version & Push", "rows": [
+      {"id": "v402", "zh": "4.0.2 扩散率(占当日活跃设备)", "en": "4.0.2 adoption (share of active devices)", "card": "growth_version_adoption",
+       "where": {"app_version": "4.0.2"}, "num": "devices", "den": "daily_active_devices", "den_once": true, "unit": "pct", "better": "none"},
+      {"id": "push_no_token", "zh": "推送尝试里没有令牌的占比", "en": "Push attempts without a token", "card": "retention_push_delivery",
+       "num": "no_token", "den": "attempts", "unit": "pct", "better": "down"}
+    ]}
+  ]
+}
