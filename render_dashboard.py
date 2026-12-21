@@ -773,7 +773,7 @@ SECTIONS = [
               ("group_name","分组 Group","text"),
               ("devices","设备 Devices","int"),
               ("base_devices","组分母 Base","int"),
-              ("pct_of_group_base","占本组进入数","pct1")],
+              ("pct_of_group_base","占本组进入数 % of Group Base","pct1")],
         bar=["devices"],
         note='一行是一个漏斗级在一条链路上的设备数。分母是本组进入新手流程的设备,不是上一级。'
              '第六到第八级只对路由去 Feed 的那条链路有意义,直接去聊天的那条根本不经过,差距不是流失;'
