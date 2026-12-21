@@ -203,8 +203,8 @@
    "chat_engaged_new_user_rate"
   ],
   "2026-12-21": [
-   "growth_new_user",
    "retention_d1",
+   "growth_new_user",
    "growth_version_adoption",
    "growth_dau",
    "discover_character_coverage"
