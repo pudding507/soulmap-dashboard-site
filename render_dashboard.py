@@ -49,11 +49,11 @@ CUTOVERS = {}
 # 格式:(时刻, 团队, 改了什么, 状态, 是不是读数切点)
 CHANGELOG = []
 
-# 🔴 2026-11-12:页头只列**最近 14 天**。
+# 🔴 2026-11-12:页头只列最近一段时间(天数见下面的 CHANGELOG_DAYS)。
 #    为什么动态过滤而不是手工删:这张表每周都有人往里加,靠手删迟早忘,
 #    旧条目会一直挂在对外页面上。没有日期的条目(如「待定」)一律保留 ——
 #    它说的是「还没生效」,和时间窗无关。
-CHANGELOG_DAYS = 14
+CHANGELOG_DAYS = 30      # 2026-12-21:14 → 30 天;条目多了,列表限高约 10 条、上下滑动(.chg-list)
 
 
 CHANGES_JSON = HERE / "changes.json"
@@ -2090,7 +2090,9 @@ background:rgba(240,180,60,.14);border:1px solid rgba(240,180,60,.55);color:var(
 .mv-all-cut{font-size:11.5px;color:var(--stalefg);background:var(--stalebg);border:1px solid var(--stalebd);
   border-radius:6px;padding:5px 9px;margin:0 0 7px;line-height:1.45}
 .mv-empty{font-size:12px;color:var(--mut);padding:6px 0}
-/* ---- 最近改了什么 changelog ---- */
+/* ---- change log ---- */
+/* 限高约 10 条(每行约 29px),其余上下滑动 */
+.chg-list{max-height:290px;overflow-y:auto;overscroll-behavior:contain;border-bottom:1px solid var(--grid)}
 .chg-row{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;
   gap:4px 14px;align-items:baseline;padding:5px 0;border-top:1px solid var(--grid)}
 .chg-d{font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -2402,14 +2404,14 @@ def _redline_block(metrics, run_date):
 def _changelog_html():
     """页头「最近改了什么」。纯常量渲染,不读数据 —— 它记的是别人告诉我们的改动,
     不是我们从库里算出来的东西,所以不该有任何查询逻辑。"""
-    head = ('<div class="mv-h">' + i18n.bi('最近改了什么 · Recent Changes', 'Recent Changes') + '</div>'
+    head = ('<div class="mv-h">' + 'Change log' + '</div>'
             '<div class="mv-sub">' + i18n.bi(
-                f'最近 {CHANGELOG_DAYS} 天、<b>挑出影响读数的</b>,不是全量 '
+                f'最近 {CHANGELOG_DAYS} 天、<b>挑出影响读数的</b>,不是全量;一屏约 10 条,上下滑动看其余 '
                 '｜ <b>🛑 上线时间 ≠ 生效时间</b> —— 带「代码在生产·未生效」「开关关着」的项'
                 '现在读不出数,<b>那不是漏数</b> ｜ <b>⚑</b> = 读数切点,'
                 '跨这个时刻的前后对比要当成两段读',
                 f'Last {CHANGELOG_DAYS} days, <b>only changes that affect how numbers read</b> — not the '
-                'full list ｜ <b>🛑 Shipped is not the same as live</b>: items marked "in production, not '
+                'full list; about 10 rows show at a time, scroll for the rest ｜ <b>🛑 Shipped is not the same as live</b>: items marked "in production, not '
                 'enabled" or "switch off" produce no data yet, and <b>that is not missing data</b> '
                 '｜ <b>⚑</b> = measurement cutover; comparisons across that moment must be read as two '
                 'separate stretches') + '</div>')
@@ -2423,7 +2425,8 @@ def _changelog_html():
                     f'<div class="chg-s{off}">{i18n.status_en(status)}</div></div>')
     src = ('<div class="chg-src">'
            + i18n.bi(f'全量清单:{CHANGELOG_SRC}', f'Full list: {CHANGELOG_SRC}') + '</div>')
-    return '<div class="movers">' + head + "".join(rows) + src + '</div>'
+    return ('<div class="movers">' + head + '<div class="chg-list">' + "".join(rows)
+            + '</div>' + src + '</div>')
 
 
 def _movers_html(movers, dropped=(), run_date=None, write_history=False):
