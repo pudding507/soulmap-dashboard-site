@@ -205,8 +205,8 @@
   "2026-12-21": [
    "retention_d1",
    "growth_new_user",
-   "growth_dau",
    "growth_version_adoption",
+   "growth_dau",
    "discover_character_coverage"
   ]
  }
