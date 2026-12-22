@@ -517,6 +517,13 @@
   "dashboard": 24,
   "file_ok": true
  },
+ "新装设备通知授权": {
+  "key": "retention_push_permission_new_device",
+  "card_id": 492,
+  "sql": "新装设备通知授权.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
  "语音生成与扣费比": {
   "key": "energy_voice_per_charge",
   "card_id": 473,

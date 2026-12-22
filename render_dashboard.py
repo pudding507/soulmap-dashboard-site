@@ -716,7 +716,9 @@ SECTIONS = [
                   ("users_who_spoke","说过话 Spoke","int"),
                   ("landed_on_ad_host","落到广告角色 Landed","int"),
                   ("landing_rate_of_spoke","落地率(说过话的)%","d1"),
-                  ("landing_rate_of_all","落地率(全部)%","d1")],
+                  ("landing_rate_of_all","落地率(全部)%","d1"),
+                  ("ad_users_india_android","印度安卓新用户 India Android Users","int"),
+                  ("landed_on_ad_host_india_android","印度安卓落地 India Android Landed","int")],
             bar=["ad_users","landing_rate_of_all"],
             note='从角色广告进来的新用户,第一条消息是不是发给了广告里那个角色。两个分母差约十个点,说过话的那个分母小、率高,全部那个分母大、率低,引用时必须说清用的哪个。目标 80 不要只看整体,按角色差很多,最高的已经到 75,最低的还在 29。单日单角色分子常常不到十个,按角色或按周汇总了再读。｜ Do ad-sourced users message the advertised character first.')),
    ("ad_register_to_paywall", "广告注册到撞墙 · Ad — Register to Paywall", "table",
@@ -882,6 +884,22 @@ SECTIONS = [
                   ("client_opened","点开 Opened","int")],
             bar=["attempts","no_token_rate"],
             note='左边七列是服务端口径、数次数,右边两列是客户端口径、设备去重,两边不同源而且发出与收到会跨日,只做量级对照不要相除。最大的瓶颈是没有 token,常年六成以上。10-11 客户端埋点整天空白,那天的 0 是采集缺口不是业务为 0。｜ Left server-side counts, right client-side devices.')),
+   ("retention_push_permission_new_device", "新装设备通知授权 · New-Device Push Permission", "table",
+       # 2026-12-22 新建(Metabase 卡 492)。软提示和系统弹窗分两层写,不用笼统的「被问到」。
+       dict(top=30,
+            cols=[("date","日期 Date","text"),
+                  ("new_devices","新装设备 New Devices","int"),
+                  ("soft_prompt_shown_devices","看到软提示 Saw Soft Prompt","int"),
+                  ("soft_prompt_coverage_pct","软提示覆盖率 Soft Prompt Coverage %","d1"),
+                  ("soft_prompt_enable_devices","软提示点开启 Tapped Enable","int"),
+                  ("soft_prompt_enable_rate_pct","软提示开启率 Enable Rate %","d1"),
+                  ("os_dialog_devices","出现系统弹窗 Saw System Dialog","int"),
+                  ("os_dialog_coverage_pct","系统弹窗覆盖率 System Dialog Coverage %","d1"),
+                  ("os_dialog_granted_devices","系统弹窗同意 Granted","int"),
+                  ("os_dialog_grant_rate_pct","系统弹窗同意率 Grant Rate %","d1")],
+            bar=["new_devices"],
+            note='一行是一天的新装设备,只算这批设备当天发生的事。通知授权分两层,先是 App 自己的软提示,用户在软提示上点开启之后才出现系统弹窗。两个覆盖率的分母都是新装设备,软提示开启率的分母是看到软提示的设备,系统弹窗同意率的分母是出现系统弹窗的设备,四个率不能连乘着读。数据隔天入库,不出当天。｜ New devices on their install day. The in-app soft prompt comes first; the system dialog appears only after tapping Enable.'
+            )),
  ]),
  ("④ 对话 · Chat", [
    ("chat_character_type_ab_funnel", "角色类型 A/B 漏斗 · Character Type A/B Funnel", "table",
@@ -890,7 +908,7 @@ SECTIONS = [
        #   它回答「今天来的人里有多少已经聊到 N 句」,不是「今天来的人发了 N 句」。
        #   逐日比率因此比整段高(B 类 msg20 逐日 0.50 vs 整段 0.364),**两者不可对比**。
        dict(top=60, cols=[("date","日期 Date","text"), ("group_name","分组 Group","text"), ("entered_users","进过聊天页 Entered","int"), ("replied_users","回复 Replied","int"), ("replied_rate","回复率","pct1"), ("msg6_users","累计≥6句","int"), ("msg6_rate","6句率","pct1"), ("msg20_users","累计≥20句","int"), ("msg20_rate","20句率","pct1"), ("ever_subscribed_users","曾开过订阅 Ever Subscribed","int"),
-                  ("paid_users","付费 Paid","int")], bar=["entered_users","msg20_rate"], note='一行是一天里的一组。A 是真实类、B 是幻想类,按当天进过哪类角色的聊天页分组,同一天每'
+                  ("paid_users","付费 Paid","int"), ("entered_users_india_android","印度安卓进入 India Android Entered","int")], bar=["entered_users","msg20_rate"], note='一行是一天里的一组。A 是真实类、B 是幻想类,按当天进过哪类角色的聊天页分组,同一天每'
                                                                                             '台设备只进一组。三个比率的分母是当天进来的设备,分子是这些人的终身累计状态,读作今天来的'
                                                                                             '人里有多少已经聊到那么多句,不是今天发了那么多句,逐日比率因此比整段高。跨天不要把进过聊'
                                                                                             '天页那一列相加。｜ A = realistic, B = fictional; rate'

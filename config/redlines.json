@@ -31,6 +31,8 @@
     {"title": "广告到角色 · Ad to Host", "rows": [
       {"id": "land_all", "zh": "到承诺 host 率 · 全部广告", "en": "Landed on advertised host · all ads", "card": "acceptance_ad_host_landing",
        "num": "landed_on_ad_host", "den": "ad_users", "unit": "pct", "better": "up"},
+      {"id": "land_all_in", "zh": "到承诺 host 率 · 全部广告 · 印度安卓", "en": "Landed on advertised host · all ads · India Android", "card": "acceptance_ad_host_landing",
+       "num": "landed_on_ad_host_india_android", "den": "ad_users_india_android", "unit": "pct", "better": "up"},
       {"id": "land_lucien", "zh": "到承诺 host 率 · Lucien", "en": "Landed · Lucien", "card": "acceptance_ad_host_landing",
        "where": {"advertised_host": "lucien"}, "num": "landed_on_ad_host", "den": "ad_users", "unit": "pct", "better": "up"},
       {"id": "land_yui", "zh": "到承诺 host 率 · Yui", "en": "Landed · Yui", "card": "acceptance_ad_host_landing",
@@ -56,7 +58,15 @@
       {"id": "msg20_a", "zh": "到 20 句率 · Type A", "en": "Reached 20 messages · Type A", "card": "chat_character_type_ab_funnel",
        "where": {"group_name": "A_仅真实"}, "num": "msg20_users", "den": "entered_users", "unit": "pct", "better": "up"},
       {"id": "msg20_b", "zh": "到 20 句率 · Type B", "en": "Reached 20 messages · Type B", "card": "chat_character_type_ab_funnel",
-       "where": {"group_name": "B_仅幻想"}, "num": "msg20_users", "den": "entered_users", "unit": "pct", "better": "up"}
+       "where": {"group_name": "B_仅幻想"}, "num": "msg20_users", "den": "entered_users", "unit": "pct", "better": "up"},
+      {"id": "talk_a_in", "zh": "开口率 · Type A · 印度安卓", "en": "Replied rate · Type A · India Android", "card": "chat_character_type_ab_funnel",
+       "where": {"group_name": "A_仅真实"}, "num": "replied_users_india_android", "den": "entered_users_india_android", "unit": "pct", "better": "up"},
+      {"id": "talk_b_in", "zh": "开口率 · Type B · 印度安卓", "en": "Replied rate · Type B · India Android", "card": "chat_character_type_ab_funnel",
+       "where": {"group_name": "B_仅幻想"}, "num": "replied_users_india_android", "den": "entered_users_india_android", "unit": "pct", "better": "up"},
+      {"id": "msg20_a_in", "zh": "到 20 句率 · Type A · 印度安卓", "en": "Reached 20 messages · Type A · India Android", "card": "chat_character_type_ab_funnel",
+       "where": {"group_name": "A_仅真实"}, "num": "msg20_users_india_android", "den": "entered_users_india_android", "unit": "pct", "better": "up"},
+      {"id": "msg20_b_in", "zh": "到 20 句率 · Type B · 印度安卓", "en": "Reached 20 messages · Type B · India Android", "card": "chat_character_type_ab_funnel",
+       "where": {"group_name": "B_仅幻想"}, "num": "msg20_users_india_android", "den": "entered_users_india_android", "unit": "pct", "better": "up"}
     ]},
     {"title": "新用户付费 · New-User Payment", "rows": [
       {"id": "pay7", "zh": "新用户 7 天付费率(按注册日)", "en": "New-user 7-day pay rate (by signup date)", "card": "newuser_pay_within_7d",
@@ -103,8 +113,18 @@
     {"title": "版本与推送 · Version & Push", "rows": [
       {"id": "v402", "zh": "4.0.2 扩散率(占当日活跃设备)", "en": "4.0.2 adoption (share of active devices)", "card": "growth_version_adoption",
        "where": {"app_version": "4.0.2"}, "num": "devices", "den": "daily_active_devices", "den_once": true, "unit": "pct", "better": "none"},
+      {"id": "v402_existing", "zh": "4.0.2 扩散率(存量设备,不含当天新装)", "en": "4.0.2 adoption (existing devices, excluding same-day installs)", "card": "growth_version_adoption",
+       "where": {"app_version": "4.0.2"}, "num": "existing_devices", "den": "daily_existing_devices", "den_once": true, "unit": "pct", "better": "none"},
       {"id": "push_no_token", "zh": "推送尝试里没有令牌的占比", "en": "Push attempts without a token", "card": "retention_push_delivery",
-       "num": "no_token", "den": "attempts", "unit": "pct", "better": "down"}
+       "num": "no_token", "den": "attempts", "unit": "pct", "better": "down"},
+      {"id": "perm_soft_cov", "zh": "新装设备软提示覆盖率", "en": "Soft prompt coverage of new devices", "card": "retention_push_permission_new_device",
+       "num": "soft_prompt_shown_devices", "den": "new_devices", "unit": "pct", "better": "up"},
+      {"id": "perm_soft_enable", "zh": "软提示开启率", "en": "Tapped Enable on soft prompt", "card": "retention_push_permission_new_device",
+       "num": "soft_prompt_enable_devices", "den": "soft_prompt_shown_devices", "unit": "pct", "better": "up"},
+      {"id": "perm_os_cov", "zh": "新装设备系统弹窗覆盖率", "en": "System dialog coverage of new devices", "card": "retention_push_permission_new_device",
+       "num": "os_dialog_devices", "den": "new_devices", "unit": "pct", "better": "up"},
+      {"id": "perm_os_grant", "zh": "系统弹窗同意率", "en": "Granted on system dialog", "card": "retention_push_permission_new_device",
+       "num": "os_dialog_granted_devices", "den": "os_dialog_devices", "unit": "pct", "better": "up"}
     ]}
   ]
 }
