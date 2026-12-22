@@ -469,14 +469,20 @@ SECTIONS = [
  #     口径不一致 1 张(深度新用户仍用「≥5 轮」)、均值类 5 张、导航 3 张、发现页 7 张。
  ("① 增长 · Growth", [
    ("growth_dau", "日活跃用户数 · DAU", "line", dict(
-            note="当天冷启动过 App 的设备,只在后台切回前台的不算。服务端启动上报,数据当天就有。国家是 ISO 两字母码。｜ Devices that cold-started the app that day; server-side since 2026-12-03.",val="value", cap=12,
+            note='当天冷启动过 App 的设备,只在后台切回前台的不算。服务端启动上报,数据当天就有。国家'
+                 '是 ISO 两字母码。｜ Devices that cold-started the a'
+                 'pp that day; server-side, so it lands the sa'
+                 'me day.',val="value", cap=12,
        rollup={"country": 20},
        # 2026-12-03 加 by creative:与「新用户数」同源同键,素材来自服务端 app_launch。
        dims=[("overall","Overall",None),("user_type","by user type","user_type"),
              ("source","by source","source"),("adgroup","by adgroup",_ADG),
              ("creative","by creative",_CRE),("country","by country","country")])),
    ("growth_new_user", "新用户数 · New Users", "line", dict(
-            note="当天第一次启动 App 的设备。服务端启动上报,数据当天就有。分母是设备不是账号,不要和注册数相除。国家是 ISO 两字母码。｜ Devices whose first launch was that day; server-side since 2026-12-03.",val="value", cap=12,
+            note='当天第一次启动 App 的设备。服务端启动上报,数据当天就有。分母是设备不是账号,不要和'
+                 '注册数相除。国家是 ISO 两字母码。｜ Devices whose first lau'
+                 'nch was that day; the denominator is devices'
+                 ', not accounts.',val="value", cap=12,
        rollup={"country": 20},
        # 2026-09-09 加 by placement:source 是平台归并(Meta 三版位合成 Facebook),placement 是
        #   pf 原值。实测三个版位的地区结构差别大(Facebook Installs 英语一线 9.0% vs
@@ -525,7 +531,7 @@ SECTIONS = [
                   ("attributed","有归因 Attributed","int"),
                   ("attributed_pct","有归因率 %","d1")],
             bar=["installs","open_pct"],
-            note='分母是装机设备,正常启动指发出过 app_open。AN 渠道 10-17 起只有 2~20% 能正常启动,其余渠道 77~100%;这批设备不建号不付费却都在分母里,把整体付费率稀释了约 1 个百分点,回到 90% 以上才算修好。无来源记录是最大的一格,它不是某个渠道,不要并进其它渠道读。｜ Installed but never booted the JS layer.')),
+            note='分母是装机设备,正常启动指发出过 app_open。无来源记录那一格不是某个渠道,是拿不到归因事件的设备,不要并进其它渠道读。每天装机不足十台的渠道不出行。｜ Installed but never booted the JS layer.')),
    ("growth_version_adoption", "版本覆盖率 · Version Adoption", "rate",
          dict(rate=("devices","daily_active_devices"), fmt="pct0", cap=9,
               note="当天活跃设备按 App 版本拆分,设备一天内跨版本时归入较高版本。｜ Daily active devices by app version; a device spanning versions in one day counts to the higher one.",
@@ -591,7 +597,17 @@ SECTIONS = [
                     ("cost_per_install","单次安装成本 Cost per Install","d2")],
               optional_cols=("currency","spend","impressions","clicks","meta_installs","cost_per_install"),
               bar=["new_users","first_message_rate"],
-              note='一行 = 装机日 × 广告组,设备级。广告组认 ID 不认名字,近 30 天 79 个广告组全部带 ID,而且有 7 个广告组同名不同 ID,只按名字分组会把不同的组并成一行。取不到账号的设备记未达、不从分母剔除。次日留存那一列最后一天必然为 0。Meta 数据按广告组编号和相同的日期标签并排。左侧装机日用新加坡时区，Meta 日期用账户报表时区。缺记录、同日同编号有多个漏斗行或币种不唯一时留空。单次安装成本只用 Meta 安装数。当日 Meta 数据可能回补。 ｜ Day-0 comparison by ad theme. Meta metrics match on ad group ID and the same date label. The cohort uses Singapore dates, and Meta uses account report dates. Missing, ambiguous, or mixed-currency matches are blank. Cost per install uses only Meta-reported installs. Current-day Meta figures may change.')),
+              note='一行是装机日乘广告组,设备级。广告组认 ID 不认名字,有同名不同 ID 的组,只按名字'
+                   '分组会把它们并成一行。取不到账号的设备记未达,不从分母剔除。次日留存那一列最后一天必然为'
+                   ' 0。左侧装机日用新加坡时区,Meta 日期用账户报表时区。单次安装成本只用 Meta '
+                   '安装数,当日数据可能回补。｜ Day-0 comparison by ad theme.'
+                   ' Meta metrics match on ad group ID and the s'
+                   'ame date label. The cohort uses Singapore da'
+                   'tes, and Meta uses account report dates. Mis'
+                   'sing, ambiguous, or mixed-currency matches a'
+                   're blank. Cost per install uses only Meta-re'
+                   'ported installs. Current-day Meta figures ma'
+                   'y change.')),
    ("growth_meta_daily_qcd_by_creative", "装机日素材漏斗 · Meta Funnel by Install Date", "table",
        # 2026-09-14 随 SQL 改版:列结构与 growth_meta_funnel_by_creative 对齐,只是多一个 date 维度。
        #   两张卡变成「明细 / 汇总」的关系:本卡按装机日拆,那张按素材汇总,口径完全一致。
@@ -621,7 +637,19 @@ SECTIONS = [
                   ("cost_per_install","单次安装成本 Cost per Install","d2")],
             optional_cols=("ad_id","currency","spend","impressions","clicks","meta_installs","cost_per_install"),
             bar=["installs","qcd_rate"],
-            note='按装机日和素材展示账号级漏斗，保留装机至少 10 的素材日。按天拆分母更小,读比率前先看装机列。发起购买走埋点,滞后 1~2 天。Meta 数据按素材尾部的广告编号和相同的日期标签并排。左侧装机日用新加坡时区，Meta 日期用账户报表时区。缺记录、同日同编号有多个漏斗行或币种不唯一时留空。单次安装成本只用 Meta 安装数。当日 Meta 数据可能回补。 ｜ Account-level funnel by creative and install date, with at least 10 installs per row. Started is telemetry, lagged 1–2 days. Meta metrics match on the ad ID in the creative label and the same date label. The cohort uses Singapore dates, and Meta uses account report dates. Missing, ambiguous, or mixed-currency matches are blank. Cost per install uses only Meta-reported installs. Current-day Meta figures may change.')),
+            note='按装机日和素材展示账号级漏斗,保留装机至少 10 的素材日。按天拆分母更小,读比率前先看'
+                 '装机列。发起购买走埋点,滞后 1~2 天。左侧装机日用新加坡时区,Meta 日期用账户报'
+                 '表时区。缺记录或币种不唯一时留空。单次安装成本只用 Meta 安装数,当日数据可能回补。'
+                 '｜ Account-level funnel by creative and insta'
+                 'll date, with at least 10 installs per row. '
+                 'Started is telemetry, lagged 1–2 days. Meta '
+                 'metrics match on the ad ID in the creative l'
+                 'abel and the same date label. The cohort use'
+                 's Singapore dates, and Meta uses account rep'
+                 'ort dates. Missing, ambiguous, or mixed-curr'
+                 'ency matches are blank. Cost per install use'
+                 's only Meta-reported installs. Current-day M'
+                 'eta figures may change.')),
    ("growth_meta_funnel_by_creative", "素材汇总漏斗 · Meta Funnel by Creative", "table",
        # 漏斗四级:装机 → 发消息 → QCD(6句) → 累计20句,「20 句」是全历史累计口径。
        # 变现三级「点击试用 → 试用生效 → 最终付费」必须分开:产品是点 7 天试用、到期才扣费、
@@ -733,7 +761,11 @@ SECTIONS = [
                   ("users_with_creative_id","账号有素材 ID","int"),
                   ("account_coverage_rate","账号口径覆盖率 %","d1")],
             bar=["new_users","launch_coverage_rate"],
-            note='每天新注册的人里有多少查得到是从哪条广告来的。两个口径对着看:设备口径走启动记录,有完整历史;账号口径是正式验收口径,但只有 11-08 以后的注册用户能读,之前的低值是没进那张表不是归因失败。分母按业务线拆,CityPLX 走自己的客户端不写启动记录,那一行的 0 不是缺口。跨 11-02 归因换了来源,覆盖率变化不能读成投放质量变化。｜ Ad attribution coverage, device vs account.')),
+            note='每天新注册的人里有多少查得到是从哪条广告来的。两个口径对着看:设备口径走启动记录,有完整'
+                 '历史;账号口径是正式验收口径,但只有 11-08 以后的注册用户能读,之前的低值是没进那'
+                 '张表不是归因失败。分母按业务线拆,CityPLX 不写启动记录,那一行的 0 不是缺口。'
+                 '｜ Ad attribution coverage, device vs account'
+                 '.')),
    ("attribution_adjust_recon", "Adjust 发送对账 · Attribution Reconciliation", "table",
        # 2026-10-20 新建(Metabase 卡 427)。3.7.2 起同一笔 0.99 最多有三条路到 Meta,
        #   其中两路没有共享 event_id、Meta 去重不了。本卡盯服务端这一路。
@@ -775,12 +807,10 @@ SECTIONS = [
               ("base_devices","组分母 Base","int"),
               ("pct_of_group_base","占本组进入数 % of Group Base","pct1")],
         bar=["devices"],
-        note='一行是一个漏斗级在一条链路上的设备数。分母是本组进入新手流程的设备,不是上一级。'
-             '第六到第八级只对路由去 Feed 的那条链路有意义,直接去聊天的那条根本不经过,差距不是流失;'
-             '介绍页跳过和点下一步并列,跳过也不是流失。第十一级起不再嵌套,充值页人数可以多于撞墙'
-             '人数,因为充值页有多个入口,余额也会被签到和推送续上。真实付费和复购的人数太少,只给'
-             '人数不算比率,而且客户端报的购买会漏,收入以服务端为准。聊到六句和二十句看角色类型 '
-             'A/B 漏斗那张卡。')),
+        note='一行是一个漏斗级在一条链路上的设备数,分母是本组进入新手流程的设备,不是上一级。第六到第'
+             '八级只对路由去 Feed 那条链路有意义,直接去聊天的不经过,差距不是流失;介绍页跳过也'
+             '不是流失。第十一级起不再嵌套,充值页人数可以多于撞墙人数。付费人数太少只给人数不算比率,'
+             '收入以服务端为准。')),
    ("activation_funnel_by_adgroup", "激活漏斗分广告组 · Activation Funnel by Ad Group", "funnel",
        # 2026-09-14 随 SQL 改:只统计最新 1 个装机版本(原为最新 2 个)。
        #   note 改为自述式 —— 原文「同激活漏斗」引用的那张卡已下线。
@@ -843,7 +873,12 @@ SECTIONS = [
        #   它回答「今天来的人里有多少已经聊到 N 句」,不是「今天来的人发了 N 句」。
        #   逐日比率因此比整段高(B 类 msg20 逐日 0.50 vs 整段 0.364),**两者不可对比**。
        dict(top=60, cols=[("date","日期 Date","text"), ("group_name","分组 Group","text"), ("entered_users","进过聊天页 Entered","int"), ("replied_users","回复 Replied","int"), ("replied_rate","回复率","pct1"), ("msg6_users","累计≥6句","int"), ("msg6_rate","6句率","pct1"), ("msg20_users","累计≥20句","int"), ("msg20_rate","20句率","pct1"), ("ever_subscribed_users","曾开过订阅 Ever Subscribed","int"),
-                  ("paid_users","付费 Paid","int")], bar=["entered_users","msg20_rate"], note='一行是一天里的一组。A 是真实类、B 是幻想类,按当天进过哪类角色的聊天页分组,同一天里每台设备只进一组。三个比率列的分母是当天进来的设备,分子是这些人的终身累计状态,所以它读作今天来的人里有多少已经聊到那么多句,不是今天发了那么多句,也因此逐日比率会比整段高,两者不能对比。跨天不要把进过聊天页那一列相加,同一台设备每天来都算一次。试用和付费是靠进过哪类聊天页反推的,合计小于付费漏斗卡是预期不是漏数。｜ A = realistic, B = fictional; rates use today as denominator but lifetime state as numerator.')),
+                  ("paid_users","付费 Paid","int")], bar=["entered_users","msg20_rate"], note='一行是一天里的一组。A 是真实类、B 是幻想类,按当天进过哪类角色的聊天页分组,同一天每'
+                                                                                            '台设备只进一组。三个比率的分母是当天进来的设备,分子是这些人的终身累计状态,读作今天来的'
+                                                                                            '人里有多少已经聊到那么多句,不是今天发了那么多句,逐日比率因此比整段高。跨天不要把进过聊'
+                                                                                            '天页那一列相加。｜ A = realistic, B = fictional; rate'
+                                                                                            's use today as denominator but lifetime stat'
+                                                                                            'e as numerator.')),
    ("host_a_latency_and_depth", "A 类角色首字延迟与对话深度 · Type A Latency and Depth", "table",
        # 2026-12-01 建卡(需求方 Hannah);2026-12-02 改服务端口径(需求文档 v3,当天第三版)。
        # 🔴 **数据实时**,不再受埋点 T+1 的影响 —— 这正是换掉埋点那版的理由。
@@ -876,7 +911,11 @@ SECTIONS = [
    # —— 参与广度 · Engagement breadth ——
    ("chat_engaged_new_user_rate", "新用户投入率 · Engaged New-User Rate", "rate",
        dict(rate=("engaged_new_users","new_users"),
-            note='首日发满 5 条的新用户 ÷ 当天注册的账号数。CityPLX 并成一栏,它的投入率低十来个点又占近 7 天注册的六成,Overall 被压低约 3 个百分点,读趋势请看 SoulMap 那条。这里的分母是注册账号,新用户数那张卡数的是启动过的设备,两者近期数值接近但不是同一批人,不要互相相除。国家 12-03 起从埋点换成账号上的常住国,以前近一半的人落在 unknown,现在只剩百分之一,国家写成两字母码。｜ Day-0 engaged new users ÷ accounts created that day.',
+            note='首日发满 5 条的新用户除以当天注册的账号数。CityPLX 并成一栏,它的投入率低十来'
+                 '个点又占了注册的大头,把 Overall 压低约 3 个百分点,读趋势请看 SoulMa'
+                 'p 那条。分母是注册账号,不是启动过的设备,两者数值接近但不是同一批人,不要互相相除。国'
+                 '家取账号上的常住国,写成两字母码。｜ Day-0 engaged new users ÷'
+                 ' accounts created that day.',
             rollup={"country": 20},
             dims=[("overall","Overall",None),
                   ("app_line","按业务线 by Line","app_line"),   # 🔴 2026-11-12 D-563
@@ -1054,7 +1093,11 @@ SECTIONS = [
                   ("price_usd","折美元 USD","d1"),
                   ("purchases","笔数 Purchases","int")],
             bar=["purchases"],
-            note='🛑 本卡只统计月订阅首购,能量包和续费都不在内 —— 实测月订阅首购 11-21 起连续多日为 0,而同期能量包每天四五十笔,所以这张卡停更不代表收入停了,只代表这条路基本没人走。看实际成交价什么时候真的统一,商店价格改动有生效延迟,配置改了不等于用户看到的价变了。同一天同一国家可能有两个价,本卡每个价单独一行、不取均值,取均值会算出一个谁都没付过的数。本地价一般含当地税,折回美元不会正好等于标价。｜ Actual transacted price by market.')),
+            note='只统计月订阅首购,能量包和续费都不在内,所以这张卡为 0 不代表收入停了,只代表这条路没'
+                 '人走。商店价格改动有生效延迟,配置改了不等于用户看到的价变了。同一天同一个国家可能有两个'
+                 '价,本卡每个价单独一行、不取均值,取均值会算出一个谁都没付过的数。本地价一般含当地税,折'
+                 '回美元不等于标价。｜ Actual transacted price by market'
+                 '.')),
    ("energy_repeat_and_monthly", "复购与月卡 · Repeat Purchase & Monthly Card", "table",
        # 2026-11-12 新建(Metabase 卡 462)。出处:需求文档 §4.5 / 团队包看板 4。
        # 🛑 一张卡四块,靠 `section` 列分开 —— 三块的量纲不同(人数 / 能量 / 美元),
@@ -1175,8 +1218,12 @@ SECTIONS = [
                   ("g_total","合计发放 Total","int"),
                   ("granted_users","拿到能量的人 Users","int")],
             bar=["g_total","granted_users"],
-            note='一行一天,来源做列:今天一共发了多少能量、从哪来。其他来源是兜底列,没单独成列的来源都在里面,所以各个来源列加起来正好等于合计。2026-11-28 从里面拆出了签到、看广告、邀请、活动礼包、创作者奖励、老 Plus 换算六类,拆之前它们全挤在其他来源里,那一列曾经比最大的免费起始还大。看广告有两列,限定那一列的能量只能用于特定角色,两列不要相加。改价补偿和换单位不算发放,整个排除在本卡之外。三层能量的过期规则不同,本卡只数发出去多少,不要拿合计当用户手上还有多少,那看能量钱包现状。商品名已不带数字,不能从名字推能量数。｜ Daily energy grants by source. Other is a catch-all, so the source columns add up to the total. Six sources were split out of it on 2026-11-28.'
-            )),
+            note='一行一天,来源做列。其他来源是兜底列,没单独成列的都在里面,所以各列加起来正好等于合计。'
+                 '看广告有两列,限定那一列只能用于特定角色,两列不要相加。改价补偿和换单位不算发放,不在本'
+                 '卡内。本卡只数发出去多少,不是用户手上还有多少。商品名不带数字,不能从名字推能量数。｜ '
+                 'Daily energy grants by source. Other is a ca'
+                 'tch-all, so the source columns add up to the'
+                 ' total.')),
    ("energy_ad_reward_chain", "激励视频到账链路 · Rewarded Ad Credit Chain", "table",
        # 2026-12-02 新建(Metabase 卡 484)。出处《产品玩法》§15.5,此前看板对这个功能零覆盖。
        # 🔴 建它是因为出过一次**六天的静默故障**:11-18~11-24 安卓客户端完成 684 次/435 人,
@@ -1203,7 +1250,11 @@ SECTIONS = [
                   ("entry_balance_users","入口钱包页 Balance","int"),
                   ("ios_users","iOS 人数 iOS Users","int")],
             bar=["srv_granted_users","cli_uncredited_rate"],
-            note='一行一天。左半走服务端是实时的,右半走埋点晚一天,所以最后一天客端那几列是 0 不是业务为 0。最该看的是未到账率,它等于当天看完广告但没拿到能量的人占比,11-18 到 11-24 那六天是 91 到 98 个百分点,因为安卓的回调地址没配,11-25 下午补上之后降到 1 个点上下。客端那几列都是当天去重人数,同一个人可能既有到账又有未到账,三列相加会大于看完人数,不要相减。到账能量正常等于到账次数,因为每看完一条给 1 点,不相等说明配置被改过。 ｜ Server side is real-time, client telemetry lags a day.')),
+            note='一行一天。左半走服务端是实时的,右半走埋点晚一天,所以最后一天客端那几列是 0 不是业务'
+                 '为 0。最该看的是未到账率,等于当天看完广告但没拿到能量的人占比。客端那几列都是当天去重'
+                 '人数,同一个人可能既有到账又有未到账,三列相加会大于看完人数,不要相减。到账能量正常等于'
+                 '到账次数。｜ Server side is real-time, client tele'
+                 'metry lags a day.')),
    ("energy_wallet_snapshot", "能量钱包现状 · Energy Wallet Snapshot", "table",
        # 2026-11-04 新建(Metabase 卡 460)。原「钱包三层」的存量那一半,一行一个层、没有日期。
        dict(cols=[("app_line","业务线 Line","text"),
@@ -1248,7 +1299,10 @@ SECTIONS = [
                   ("total_min","最小 Min","int"),
                   ("total_avg","均值 Avg","d1"),
                   ("total_max","最大 Max","int")],
-            note='只回答当前免费额度线是多少、这两三天有没有变,窗口是近 3 天滚动,不看历史。🔴 2026-11-17 14:45:56 起只应有一个取值 20:free_total_10v20_v1 实验结束,两臂都定成 20,此前 f10 臂只有 10 条。出现 10 就是还有旧分组的残留;空值是正常的,它来自两条不算额度的代码路径。配置改了和数据里旧值消失差约一天。｜ Since 2026-11-17 14:45 everyone is on 20; the 10-vs-20 experiment ended.')),
+            note='只回答当前免费额度线是多少、这两三天有没有变,窗口是近 3 天滚动,不看历史。现在只应该'
+                 '有一个取值 20,出现 10 就是还有旧分组的残留。空值是正常的,它来自两条不算额度的代'
+                 '码路径。配置改了和数据里旧值消失之间差约一天。｜ Everyone is on 20 n'
+                 'ow; a 10 means a leftover arm assignment.')),
    ("energy_free_voice_trial", "免费语音体验 · Energy Free Voice Trial", "table",
        # 2026-10-29 新建(Metabase 卡 454)。出处:产品玩法 §15.5 末「免费语音体验单独计数,不用能量」。
        dict(top=30,
@@ -1288,7 +1342,13 @@ SECTIONS = [
                   ('numerator_over_denominator', '分子/分母 Numerator', 'text'),
                   ],
             bar=['users', 'msg5_rate'],
-            note='实验分两段读。十一月二十五日开跑时是 A 组起始二十能量、B 组十;十二月一日中午加了 B2 组,起始也是二十但第一次用完不再送十,同一时刻 B 组停止分组。所以前段比 A 和 B,后段比 A 和 B2,A 组在两段各算各的分母。🛑 不要跨段比,也不要把两段的 A 相加,那是同一批人被切开。后段开始得晚,付费相关的列还在累积。发满几条的分母是该组全部人;次日回访另算一个只含已过完次日的分母。网页和 App 分开看。 ｜ Read the two stages separately: A vs B before Dec 1 11:37, A vs B2 after. Arm A has its own denominator in each stage; never add the two A rows together.')),
+            note='实验分两段读。前段是 A 组起始二十能量、B 组十;后段加了 B2 组,起始也是二十但第'
+                 '一次用完不再送十,同时 B 组停止分组。所以前段比 A 和 B,后段比 A 和 B2,A'
+                 ' 组在两段各算各的分母,不要跨段比,也不要把两段的 A 相加。次日回访另有一个只含已过完'
+                 '次日的分母。网页和 App 分开看。｜ Read the two stages sepa'
+                 'rately: A vs B in the first, A vs B2 in the '
+                 'second. Arm A has its own denominator in eac'
+                 'h stage; never add the two A rows together.')),
  ]),
  # 2026-11-20 改名:原「付费墙实验 · Paywall Experiment」。paywall_placement_v1 实验
  #   2026-11-17 14:45:56 结束(所有人统一走 C 臂),分臂卡已全部下线,
@@ -1404,7 +1464,14 @@ SECTIONS = [
                   ("declined_then_no_retry","其中没再尝试 No Retry","int"),
                   ("credited_backfill","补记到账 Backfill","int")],
             bar=["reported","credited_rate"],
-            note='一行是一天里的一个弹窗实验臂。走完流程指客户端上报了点击时间的单,安卓 3.9.7 起才有,所以这张卡从十一月十九日算起。补记到账是服务端回调记下的成交,它们没经过客户端上报、状态全是已到账,所以不进前面几级的分母,否则到账率会被抬高。被拒那两列按人数算:前一列是当天被商店以余额不足挡下的人,后一列是其中到现在为止再没下过单的人,这一列会随着他们回来购买而变小。到账率的分子不足十笔时留空。全屏那一组已经停了,所有人统一走半屏。｜ One row per day per paywall arm; the full-screen arm has ended and everyone is on half. The two decline columns count people, and the second shrinks as they come back.')),
+            note='一行是一天里的一个弹窗实验臂,这张卡从十一月十九日算起。补记到账是服务端回调记下的成交,'
+                 '没经过客户端上报,不进前面几级的分母,否则到账率会被抬高。被拒那两列按人数算,后一列是其'
+                 '中至今没再下过单的人,会随他们回来购买而变小。到账率分子不足十笔时留空。全屏那一组已经停'
+                 '了,所有人统一走半屏。｜ One row per day per paywall arm'
+                 '; the full-screen arm has ended and everyone'
+                 ' is on half. The two decline columns count p'
+                 'eople, and the second shrinks as they come b'
+                 'ack.')),
    ("checkout_by_tier", "结账档位对比 · Checkout by Tier", "table",
        # 2026-11-23 新建(Metabase 卡 478)。和上面那张同源,那张按天、这张按档位横向比。
        # 🛑 **不拆天的理由是「比较档位需要分母」,不是「量小」** ——
@@ -1421,7 +1488,12 @@ SECTIONS = [
                   ("err_not_allowed","错:不允许购买 Not Allowed","int"),
                   ("err_other","错:其他 Other","int")],
             bar=["orders","credited_rate"],
-            note='只统计走完流程的单,十一月十九日起。最便宜的那一档掉得最多,而且失败几乎全是用户主动取消不是报错。空着的比率是分子不足十笔读不出,不是没有数据。要看某一档的逐日变化请用上面那张按天的卡。🛑 十二月三日下午五点零八分起,澳洲和美国的充值页也改成显示完整五档,和印度同一套。那之后冒出来的新档位是显示改了,不是需求突然出现。同一时刻各档的发放量也上调了,价格没动。｜ Completed-flow orders only; the cheapest tier drops the most, mostly via user cancellation. 🛑 From Dec 3 17:08 SGT AU and US show all five tiers, and the energy granted per tier was raised.')),
+            note='只统计走完流程的单,十一月十九日起。最便宜的那一档掉得最多,而且失败几乎全是用户主动取消'
+                 ',不是报错。空着的比率是分子不足十笔读不出,不是没有数据。各国显示的档位数不一样,冒出新'
+                 '档位多半是显示范围变了,不是需求突然出现。｜ Completed-flow orders'
+                 ' only; the cheapest tier drops the most, mos'
+                 'tly via user cancellation. The tiers shown d'
+                 'iffer by country.')),
    # 🛑 2026-12-03 下线「付款页成功率与真实失败」(Metabase 卡 433,SQL 已删,内容在 git 历史)。
    #   11-24 曾判「留作换之前的基线,不下线」,12-03 复核推翻:数据已经停了 20 天
    #   (最后有数 11-13),全表只剩 2~5 行、每行 3 个人,分子远不到十读不出。
@@ -1547,11 +1619,11 @@ SECTIONS = [
                   ("bindings_same_device","防刷·同设备 Same Device","int"),
                   ("bindings_revoked","防刷·已撤销 Revoked","int")],
             bar=["invites_sent","friends_bound"],
-            note='一行一天,2026-11-13 起的新邀请链路。建卡和发出之间不是转化关系,一人可建多卡、一卡可发多条。'
-                 '朋友点开只从 11-16 18:18 落地页修好之后才可信,此前点击一次也没记,那几天的零不是真的零。'
-                 '防刷四列的分母是绑定总数,它和朋友绑定不是同一个口径,前者含不走这条链路进来的绑定。'
-                 '同国家那一列存的其实是同地区不是同 IP,不是防刷信号。每天的量是个位数,看有没有就行,不要算逐日转化率。'
-                 '｜ One row per day since 2026-11-13; clicks are only reliable after the landing page fix on 11-16 18:18.')),
+            note='一行一天。建卡和发出之间不是转化关系,一人可建多卡、一卡可发多条。防刷四列的分母是绑定总'
+                 '数,它和朋友绑定不是同一个口径,前者含不走这条链路进来的绑定。同国家那一列存的其实是同地'
+                 '区不是同 IP,不是防刷信号。每天的量是个位数,看有没有就行,不要算逐日转化率。｜ On'
+                 'e row per day. Cards created and invites sen'
+                 't are not a funnel.')),
    ("invite_invitee_side", "被邀请人侧 · Invite — Invitee Side", "table",
        # 2026-11-20 改成一天一行(原来六行一步、整段合计)。同日换掉了三个死掉的步骤:
        #   incoming_shown / incoming_confirm / redeem via=referrer 自 10-14 起再无数据,
@@ -1586,10 +1658,12 @@ SECTIONS = [
                   ("legacy_bindings","旧链路绑定 Legacy Bound","int"),
                   ("legacy_granted","旧链路已发 Legacy Granted","int")],
             bar=["sends","merit_granted"],
-            note='一行一天。新链路各列按邀请发出日归集,所以今天发出的邀请,它后面几天才产生的绑定和奖励会回填到今天这一行,最近一两天的已发列天然偏低,不是奖励停了。'
-                 '被拦四列是防刷结果,其他那一列平时应该是零,不是零就说明服务端加了新的拦截原因。'
-                 '最后两列是旧链路对照,它按绑定日算、是另一张表,和前面几列同一天对不上是正常的,等窗口滑过十二月中旬会归零。'
-                 '｜ One row per day. New-flow columns are grouped by invite-sent date, so recent days backfill.')),
+            note='一行一天。新链路各列按邀请发出日归集,所以今天发出的邀请,它后面几天才产生的绑定和奖励会'
+                 '回填到今天这一行,最近一两天的已发列天然偏低,不是奖励停了。被拦四列是防刷结果,其他那一'
+                 '列不是零就说明服务端加了新的拦截原因。最后两列是旧链路对照,按绑定日算,同一天对不上是正'
+                 '常的。｜ One row per day. New-flow columns are g'
+                 'rouped by invite-sent date, so recent days b'
+                 'ackfill.')),
    ("invite_redeem_by_source", "兑换结果按来源 · Redeem by Source & Reason", "table",
        # 2026-11-20 加 date:监控用,要看出哪天开始有某种失败。每天 2~4 行。
        dict(top=60,
@@ -1702,7 +1776,13 @@ SECTIONS = [
                   ("users","人数 Users","int"),
                   ("energy_spent","扣掉能量 Energy","int")],
             bar=["charges","users"],
-            note='🛑 这张卡数的不是 Super Power。十二月三日核实:每条扣两能量的那些笔,全部能对回聊天记录,扣的是 A 类角色的回复,和照片任务没有关系 —— 照片走的是次数额度,一个能量都不扣,两批人只重叠八个。卡名和定稿里的研究两档还留着是因为服务端尚未答复,那两档从十一月十三日建卡至今一笔都没有。档位靠扣费金额认,没有单独的类型列。没有扣费的日子不出行,不是补零。｜ 🛑 Despite the name, the rows here are Type A character replies charged 2 energy each, not Super Power photo tasks (those consume no energy). The two research tiers have never fired.'))
+            note='这张卡数的不是 Super Power。每条扣两能量的那些笔扣的是 A 类角色的回复,和'
+                 '照片任务没有关系,照片走的是次数额度,一个能量都不扣。档位靠扣费金额认,没有单独的类型列'
+                 '。卡名里的研究两档至今一笔都没有。没有扣费的日子不出行,不是补零。｜ 🛑 Despite'
+                 ' the name, the rows here are Type A characte'
+                 'r replies charged 2 energy each, not Super P'
+                 'ower photo tasks (those consume no energy). '
+                 'The two research tiers have never fired.'))
  ]),
  ("⑭ 附录 · Appendix", [
    ("retention_d1", "留存 D1(设备) · Retention D1", "long_dim",
@@ -1737,7 +1817,12 @@ SECTIONS = [
             note='每个子 tab 里点击落在哪些位次档,占该 tab 当天点击的比例,只用点击侧数据、不含曝光。发现页上报的设备只剩一小部分,占比算得出来但分母没有代表性。本卡按天出行、不跨天汇总,要当心的是把 30 天平着看。｜ Tap-side only.')),
    ("discover_character_daily_ctr", "每日角色 CTR · Daily CTR by Character", "long_dim",
        dict(rate=("numerator","denominator"), fmt="pct1", **CHAR_DAILY_CTR_DIMS,
-            note='每天各角色在目录里的点击 ÷ 曝光,按累计点击取前 10,不足 20 次曝光的角色不出。Overall 从 2026-12-08 起分成旧版和 4.0 两条线,两边的展示位置不一样,各自算各自的,不要互相比高低;按角色看的那一栏仍是两版相加。点击不足 10 次的点不画。2026-12-04 和 12-06 两天数据不完整,偏少,不是真实波动。跨 2026-10-29 不要前后对比,那天 For You 进了曝光白名单,分母涨了 5.6 倍。搜索有意不算。曝光少的角色开头几天 CTR 会偏高再回落,那是小样本收敛,不是变差。｜ Overall splits into legacy and 4.0 lines from 2026-12-08; the two cover different surfaces, so read each on its own. Data for 2026-12-04 and 12-06 is incomplete.')),
+            note='每天各角色在目录里的点击除以曝光,按累计点击取前 10,曝光不足 20 次的角色不出。O'
+                 'verall 分旧版和 4.0 两条线,两边展示位置不一样,各算各的不要比高低;按角色看'
+                 '那一栏是两版相加。点击不足 10 次的点不画,搜索不计入。曝光少的角色开头几天偏高再回落'
+                 ',是小样本收敛不是变差。｜ Overall splits into legacy and'
+                 ' 4.0 lines; the two cover different surfaces'
+                 ', so read each on its own.')),
    ("discover_character_coverage", "角色覆盖 · Character Coverage", "line",
        dict(val="characters", cap=4,
             note='每天被曝光或被点击过的角色个数,不是用户数,近 14 天。对照基数是上线可见角色 763 个。搜索有意不算。跨 2026-10-29 不要前后对比,那天 For You 进了白名单、窗口同时由 30 天缩到 14 天。｜ Distinct characters impressed or tapped per day.',
@@ -1799,8 +1884,10 @@ SECTIONS = [
                   ("shadow_energy","影子消耗 Energy","int"),
                   ("shadow_energy_per_user","人均影子消耗","d1")],
             bar=["new_legacy_buys","shadow_energy"],
-            note='老的不限量订阅现在是什么状态,一行一天。老商品新开数目标是 0,不是 0 就说明商店里还买得到。迁移在 2026-11-13 当天跑完两批,名单 158 人里 88 人已经切过去,走的是直接切每月 950,不是每天 100 的过渡月,所以那一列读到的是当天切过去的人数。影子消耗是按能量制算出来的服务成本,但不真的扣,单位是能量不是美元,要折美元得另外定汇率。｜ Legacy unlimited: 88 of 158 switched on 2026-11-13.'
-            )),
+            note='老的不限量订阅现在是什么状态,一行一天。老商品新开数的目标是 0,不是 0 就说明商店里'
+                 '还买得到。迁移那一列读到的是当天切过去的人数。影子消耗是按能量制算出来的服务成本,但不真'
+                 '的扣,单位是能量不是美元,要折美元得另外定汇率。｜ Legacy unlimited s'
+                 'ubscriptions and the migration off them.')),
  ]),
 ]
 
