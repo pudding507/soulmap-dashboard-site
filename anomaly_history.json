@@ -204,8 +204,8 @@
   ],
   "2026-12-22": [
    "retention_d1_effective",
-   "growth_version_adoption",
    "discover_character_daily_ctr",
+   "growth_version_adoption",
    "growth_new_user",
    "chat_engaged_new_user_rate"
   ]
