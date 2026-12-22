@@ -204,10 +204,10 @@
   ],
   "2026-12-23": [
    "retention_d1",
-   "discover_character_daily_ctr",
+   "retention_d1_effective",
    "growth_version_adoption",
-   "discover_character_coverage",
-   "growth_new_user"
+   "discover_character_daily_ctr",
+   "discover_character_coverage"
   ]
  }
 }
