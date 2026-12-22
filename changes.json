@@ -1,6 +1,42 @@
 {
  "items": [
   {
+   "at": "2026-12-22 12:00",
+   "date": "2026-12-22",
+   "mmdd_hhmm": "12-22 12:00",
+   "what": "新开 Reiko 系列",
+   "what_en": "Reiko campaign launched",
+   "note": "Type B。同日 14:40 Divya 组再加 4 条,其中 2 条是 Tanya。",
+   "note_en": "Type B. At 14:40 the same day the Divya ad set added 4 more ads, 2 of them Tanya.",
+   "type": "投放",
+   "is_cutover": false,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-21 18:23",
+   "date": "2026-12-21",
+   "mmdd_hhmm": "12-21 18:23",
+   "what": "新开 Yui 第二组;另三个角色各加 2 条",
+   "what_en": "Second Yui ad set launched; Lucien, Ciro and Divya each add 2 ads",
+   "note": "新开 Yui 第二个广告组;Lucien、Ciro、Divya 各加 2 条。四个角色在 18:23 至 18:35 的 12 分钟内同时换素材。",
+   "note_en": "Four characters changed creatives within 12 minutes, 18:23 to 18:35.",
+   "type": "投放",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-18 15:22",
+   "date": "2026-12-18",
+   "mmdd_hhmm": "12-18 15:22",
+   "what": "五个 Type A 角色各加一批视频",
+   "what_en": "New video batches added for five Type A characters",
+   "note": "Divya、Rei、Mira、Sienna、Rafael,15:22 至 16:22 陆续新建。Tanya 的视频加在 Divya 的广告组里,按系列名分角色会把这批人记成 Divya。",
+   "note_en": "Divya, Rei, Mira, Sienna and Rafael, created between 15:22 and 16:22. Tanya videos were added inside a Divya ad set, so splitting by campaign name counts those users as Divya.",
+   "type": "投放",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
    "at": "2026-12-17 18:18",
    "date": "2026-12-17",
    "mmdd_hhmm": "12-17 18:18",
@@ -10,6 +46,18 @@
    "note_en": "Subscribers on every app version can now see and pick Mars. Mars usage and model-switch counts cover all subscribers only from this point. Source: 727.",
    "type": "其他",
    "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-17 17:43",
+   "date": "2026-12-17",
+   "mmdd_hhmm": "12-17 17:43",
+   "what": "新开 Ellie、Rafael 两个系列",
+   "what_en": "Ellie and Rafael campaigns launched",
+   "note": "Ellie 是 Type B,Rafael 是 Type A。Rafael 系列 15:04 新建,Ellie 系列 17:43 新建。",
+   "note_en": "Ellie is Type B and Rafael is Type A. Rafael was created at 15:04 and Ellie at 17:43.",
+   "type": "投放",
+   "is_cutover": false,
    "on_board": true
   },
   {
@@ -49,6 +97,18 @@
    "on_board": true
   },
   {
+   "at": "2026-12-17 12:19",
+   "date": "2026-12-17",
+   "mmdd_hhmm": "12-17 12:19",
+   "what": "Lucien 主组停投,换成两个测试广告组",
+   "what_en": "Lucien main ad set paused, replaced by two test ad sets",
+   "note": "停投时间按逐日花费推断:主组最后一天有花费是 12-17,这里记的是替换它的广告组的新建时间。新开的两个组一个沿用 11 月设置,一个按购买价值出价。",
+   "note_en": "Pause time is inferred from daily spend: the main ad set last spent on 12-17; the time recorded is when the replacement ad sets were created. One new ad set reuses the November setup, the other bids on purchase value.",
+   "type": "投放",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
    "at": "2026-12-16 14:47",
    "date": "2026-12-16",
    "mmdd_hhmm": "12-16 14:47",
@@ -81,6 +141,18 @@
    "note": "接 12-04 18:04「iOS 全面放开」那一行,iOS 再次隐藏 Type B,已有聊天照常。iOS 的目录曝光、卡片点击、Type B 占比、新开 Type B 会话数从这一刻起换口径;安卓和网页原文未提。出处:727(Javier 12-14);51 号写「限制新发现的 Fantasy 角色时保留已有聊天」。",
    "note_en": "Follows the 12-04 18:04 row. Type B is hidden again on iOS; existing chats continue. iOS catalogue impressions, card taps, Type B share and new Type B chats change basis from here. Source: 727, 51.",
    "type": "运营",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
+   "at": "2026-12-14 18:18",
+   "date": "2026-12-14",
+   "mmdd_hhmm": "12-14 18:18",
+   "what": "Yui 主组加视频;新开 Mira、Sienna 系列",
+   "what_en": "Yui main ad set adds 2 videos; Mira and Sienna campaigns launched",
+   "note": "同日 15:14 Lucien 主组也加了 2 条视频。广告新用户的角色构成从这天起变。出处:投放侧广告现状页的广告新建时间。",
+   "note_en": "Lucien main ad set also added 2 videos at 15:14 the same day. The character mix of ad new users changes from here. Source: ad creation times on the ads status page.",
+   "type": "投放",
    "is_cutover": true,
    "on_board": true
   },
@@ -920,5 +992,5 @@
   }
  },
  "stale": false,
- "fetched_at": "2026-12-22 15:15"
+ "fetched_at": "2026-12-22 17:15"
 }
