@@ -40,6 +40,24 @@ def sql_body(zh: str) -> str:
                      if not l.strip().startswith("--"))
 
 
+# note 中文部分的字数上限,见 DASHBOARD_RULES.md 5.3。
+# 2026-12-22 实测 79 条:中位 114、平均 122、最长 260,15 条超这个数。
+NOTE_MAX_CHARS = 160
+
+
+def zh_part(note: str) -> str:
+    """note 的中文部分。
+
+    \U0001F6D1 分隔符有「 ｜ 」和「｜」两种写法,库里 61 条是后者、12 条是前者。
+       原来只按 " ｜ " 切,那 61 条拿到的是中英混合全串 —— 下面所有规则都在对
+       混合串做匹配。处理方式与 i18n.py 第 302 行一致。
+    """
+    for sep in (" ｜ ", "｜"):
+        if sep in note:
+            return note.split(sep, 1)[0].strip()
+    return note.strip()
+
+
 def check(zh: str, note: str, sql: str) -> list[str]:
     out = []
     # ① 说不含 CityPLX,SQL 就该有 app_source 过滤
@@ -72,8 +90,15 @@ def check(zh: str, note: str, sql: str) -> list[str]:
     #       不是窗口 —— 第一版没限定,2 条误报。
     said = {int(x) for x in re.findall(r"(?:窗口|近)\s*(\d+)\s*天(?!注册|的)", note)}
     real = {int(x) for x in re.findall(r"INTERVAL\s+(\d+)\s+DAY", sql, re.I)}
-    if said and real and not (said & real):
+    #    \U0001F6D1 `BETWEEN today - INTERVAL (N-1) DAY AND today` 是闭区间,含今天就是 N 天。
+    #       2026-12-22:Meta 广告花费 note 写近 30 天、SQL 写 29,是对的 —— 原规则误报。
+    real_ok = real | {x + 1 for x in real}
+    if said and real and not (said & real_ok):
         out.append(f"note 的窗口写近 {sorted(said)} 天,SQL 用的是 {sorted(real)} 天")
+    # ⑦ 字数上限。只数中文部分、不计空格;英文那半跟着中文走,不单独限长。
+    n_zh = len(re.sub(r"\s", "", note))
+    if n_zh > NOTE_MAX_CHARS:
+        out.append(f"note 中文 {n_zh} 字,超过上限 {NOTE_MAX_CHARS} 字")
     return out
 
 
@@ -86,7 +111,7 @@ def main() -> int:
         for _key, title, _kind, p in cards:
             zh = title.split(" · ")[0]
             total += 1
-            note = (p.get("note") or "").split(" ｜ ")[0] if isinstance(p, dict) else ""
+            note = zh_part(p.get("note") or "") if isinstance(p, dict) else ""
             sql = sql_body(zh)
             if not sql:
                 nosql.append(zh); continue

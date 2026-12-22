@@ -307,7 +307,9 @@ SQL 归档的文件名 = Metabase 卡名,**不加 `_v2` / `_提案` 这类后缀
 
 1. **不用任何符号做强调** —— 没有 🛑 🔴 ⚠️ ✅,没有 `**粗体**`,没有反引号。要强调就把话排在最前面。
 2. **只讲两件事**:这张卡的分母是谁 + 最容易读错的那一点。
-3. **150 字上下**,中文一到三句,后面跟一句英文,中英之间用 ` ｜ ` 分隔。
+3. **中文部分不超过 160 字**(不计空格,不含英文和分隔符),一到三句,后面跟一句英文,
+   中英之间用 ` ｜ ` 分隔。2026-12-22 实测 79 条:中位 114 字、平均 122 字,
+   18 条超过 160 字、最长 260 字。`check_note_vs_sql.py` 会把超出的报出来。
 4. **不写内部参照**(例外 / 按规矩 / 统一口径)、**不写基建**(网关 / 超时 / Actions)、**不写人名和卡号**。
 
 🔴 **note 和 SQL 卡头注释是两回事,不要互相抄:**
@@ -396,6 +398,51 @@ SQL 归档的文件名 = Metabase 卡名,**不加 `_v2` / `_提案` 这类后缀
 **换之前的状况(留作背景)**:超过 60 秒的卡每轮都会 504,然后被「沿用旧值」机制捞上来,
 **页面上显示的是几天前的数,角上有个小 stale 标记,很容易被当成当天的数读。**
 最久的一张(`付费漏斗分国家`)从 11-26 到 12-01 一直是旧值。
+
+### 🔴 动手之前:先查这张表有没有能用的索引
+
+2026-12-22 实测两个库 328 张表。看板常用的这几张,**能不能按时间过滤走索引差别很大**:
+
+| 表 | 行数(估算) | 按时间过滤 | 可用索引 |
+|---|---|---|---|
+| `host.firebase_event` | 2,289 万 | 走索引 | `(event_name, event_date)`、`(event_date)` |
+| `soul_map.soulmap_turn_log` | 7,610 万 | 走索引 | `add_on` |
+| `soul_map.soulmap_interaction_event` | 410 万 | 走索引 | `(event_name, occurred_at)`、`(user_id, occurred_at)` |
+| `soul_map.subscription_event_log` | 5 千 | 走索引 | `(event_type, event_at)`、`(user_id, event_at)` |
+| `soul_map.soulmap_chat_history` | 289 万 | **全表扫** | `add_on` 只在 `(session_id, add_on)` 的**第二位** |
+| `soul_map.soulmap_energy_txn` | 71 万 | **全表扫** | `created_at` 只在 `(user_id, created_at)` 的**第二位** |
+| `soul_map.soulmap_app_launch` | 47 万 | **全表扫** | **没有任何时间列索引** |
+| `soul_map.user` | 10 万 | **全表扫** | 只有 `app_source`、`status` |
+
+🛑 **复合索引的第二列单独用不上。** `(session_id, add_on)` 支持的是「某个会话的某段时间」,
+   不是「所有会话的某段时间」—— 后者仍然全表扫。`(user_id, created_at)` 同理。
+
+🛑 **`firebase_event` 的 `event_name` 是有索引的**(和 `event_date` 组成复合索引),
+   但要写成 `event_name = ` 或 `event_name IN (...)` 才走得上;只按 `event_date` 过滤
+   走的是另一条窄一些的索引,条件聚合那种写法两条都用不上(见 9.9)。
+
+现状:**17 张卡**按 `add_on` 过滤 `soulmap_app_launch`、**24 张卡**按 `add_on` 过滤
+`soulmap_chat_history`,全部是全表扫。最慢那几张(A 类角色首字延迟 490 秒、
+有效 D1 分来源 437 秒、装机日素材漏斗 367 秒、素材汇总漏斗 303 秒)都在这两张名单里。
+这两个索引要服务端加,我们只读 ⇒ **在加上之前,这两张表的时间窗口能多窄就多窄。**
+
+自己查索引(`information_schema` 是元数据,实测 0.5 秒,不碰数据表):
+
+```sql
+SELECT TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX, COLUMN_NAME
+FROM   information_schema.STATISTICS
+WHERE  TABLE_SCHEMA = 'soul_map' AND TABLE_NAME = 'soulmap_app_launch'
+ORDER  BY INDEX_NAME, SEQ_IN_INDEX;
+```
+
+### 同一张表在一条 SQL 里只出现一次
+
+要用多次就先落一个 CTE,后面都引它。2026-12-22 盘点:同一张真实表被 FROM/JOIN
+**三次**的有 10 张卡,最重的是装机日素材漏斗和素材汇总漏斗
+(`app_launch`×3 + `chat_history`×2 + `subscription`×2 + `subscription_event_log`×2)。
+
+🛑 **写三次不等于扫三次** —— 优化器可能已经合并了。动手改之前先 `EXPLAIN ANALYZE`
+   原样整条(见第十节),拿到真实扫描行数再决定,不要凭「出现了三次」就重写。
 
 ### 最有效的一招:先缩小人群,再聚合
 
