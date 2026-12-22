@@ -1804,6 +1804,92 @@ SECTIONS = [
  ]),
 ]
 
+# ── 专题页 ────────────────────────────────────────────────────────────
+# 2026-12-22 新增。主看板 index.html 不受影响:这里只是把 SECTIONS 里同一批
+# 卡规格换一组章节重新摆一遍,数据仍来自同一份 raw_metrics.json,不额外抓数。
+# 🛑 这里只写 key,卡的口径、note、展示形式一律沿用 SECTIONS 里的定义 ——
+#    改卡只改 SECTIONS 一处,专题页自动跟着变。
+EXTRA_PAGES = {
+    "report": {
+        "h1": "SoulMap Report · 收入与单位经济",
+        "sections": [
+            # 第一节是 Loops 的 Report 看板那个写法:先看新人怎么一路走到付费,
+            # 再看钱本身。前两张与主看板重复放,同一份数据渲两次,不多抓。
+            ("① 新人到付费 · New User to Paying", [
+                "growth_new_user", "ad_register_to_paywall",
+                "newuser_pay_within_7d", "monetize_full_funnel_by_version"]),
+            ("② 净利润 · Net Profit", ["energy_net_profit_weekly"]),
+            ("③ 收入 · Revenue", [
+                "revenue_daily_by_type", "revenue_first_time_payers", "revenue_renewals",
+                "price_by_market", "energy_repeat_and_monthly", "churn_winback",
+                "energy_top_spenders", "energy_legacy_migration", "legacy_unlimited_status"]),
+            ("④ 能量 · Energy", [
+                "energy_waterfall", "energy_daily_in_out", "energy_daily_grants",
+                "energy_ad_reward_chain", "energy_wallet_snapshot", "energy_ladder_progression",
+                "paywall_free_quota_line", "energy_free_voice_trial", "energy_start_arm"]),
+            ("⑤ 付费与结账 · Paywall & Checkout", [
+                "paywall_triggers_side_by_side", "quota_wall_blocked_next",
+                "monetize_payment_funnel_daily",
+                "checkout_chain_server", "checkout_by_tier"]),
+            ("⑥ 单位经济 · Unit Economics", [
+                "energy_company_margin", "energy_margin_band",
+                "energy_per_energy_country", "energy_voice_per_charge"]),
+        ],
+    },
+    "data-quality": {
+        "h1": "SoulMap 数据与链路健康 · Data & Delivery Health",
+        "sections": [
+            # 划分依据:这一页放的是「出问题了要有人去修」的卡,不是用来做决策的。
+            ("① 埋点与数据可信度 · Telemetry & Attribution", [
+                "capability_funnel_by_capability", "capability_funnel_daily_health",
+                "attribution_ad_source_coverage", "attribution_adjust_recon",
+                "channel_start_success"]),
+            ("② 回复与链路 · Response & Delivery", [
+                "chat_quality_daily_alerts", "chat_quality_lang_mismatch",
+                "retention_push_delivery", "energy_ad_reward_chain",
+                "checkout_chain_server"]),
+        ],
+    },
+    "chat-quality": {
+        "h1": "SoulMap 对话质量 · Chat Quality",
+        "sections": [
+            # 划分依据:这一页只看「聊得怎么样」,不看角色怎么被发现(那是发现页的事),
+            # 也不看聊完有没有付费(那在 Report 页)。
+            ("① 聊得深不深 · Depth", [
+                "chat_character_type_ab_funnel", "chat_engaged_new_user_rate",
+                "chat_daily_msgs_per_user", "chat_session_duration"]),
+            ("② 回复质量 · Response Quality", [
+                "host_a_latency_and_depth", "chat_quality_daily_alerts",
+                "chat_quality_lang_mismatch"]),
+            ("③ 语音 · Voice", [
+                "snapshot_voice_text_share", "voice_latency_miss", "voice_playback_reasons"]),
+        ],
+    },
+}
+
+# 🛑 EXTRA_PAGES 里只能写**独立卡**的 key。父卡表格里的列(如 g_ce_ad 是
+#    每天发放能量的一列、plus_paywall_users 是付费漏斗的一列)写进来会直接报错 ——
+#    它们跟着父卡一起显示,不需要也不能单独列。
+
+
+def _sections_for(page=None):
+    """主看板返回 SECTIONS 原样;专题页按 EXTRA_PAGES 重新摆同一批卡规格。"""
+    if not page:
+        return SECTIONS
+    cfg = EXTRA_PAGES.get(page)
+    if not cfg:
+        raise SystemExit("未知的专题页 %r,可选:%s" % (page, ", ".join(EXTRA_PAGES)))
+    spec_by_key = {spec[0]: spec for _sec, cards in SECTIONS for spec in cards}
+    picked_sections = []
+    for name, keys in cfg["sections"]:
+        missing = [k for k in keys if k not in spec_by_key]
+        if missing:
+            raise SystemExit("专题页 %s 引用了 SECTIONS 里没有的卡:%s"
+                             % (page, ", ".join(missing)))
+        picked_sections.append((name, [spec_by_key[k] for k in keys]))
+    return picked_sections
+
+
 def _fmt_of(kind, pct, p):
     """每张图统一的小数格式:pct=百分比1位 / d1=1位小数 / int=整数。"""
     if p.get("fmt"): return p["fmt"]
@@ -2517,12 +2603,18 @@ def _movers_html(movers, dropped=(), run_date=None, write_history=False):
     return '<div class="movers">' + head + "".join(rows) + foot + '</div>'
 
 
-def render(raw_path: Path, out_path: Path, write_history: bool = False):
+def render(raw_path: Path, out_path: Path, write_history: bool = False,
+           page: str | None = None, prev_path: Path | None = None):
+    page_cfg = EXTRA_PAGES.get(page) if page else None
+    if page:
+        write_history = False      # 异常榜历史只由主看板那轮写,专题页不碰
     D = json.loads(raw_path.read_text(encoding="utf-8"))
     meta = D.get("_meta", {}); metrics = D.get("metrics", D)
     for a, c in ALIAS.items():          # 现卡名 → 权威 metric_id,两种都能认
         if a in metrics and c not in metrics: metrics[c] = metrics[a]
-    prev_cards, prev_date = _load_prev(out_path)   # 必须在覆盖 out_path 之前读
+    # 专题页首次渲染时自己还没有上一版,沿用源指向主看板,
+    # 否则本轮没刷到的卡会直接显示 unavailable。
+    prev_cards, prev_date = _load_prev(Path(prev_path) if prev_path else out_path)
     direct = meta.get("sql_direct") or {}
     requested = set(direct.get("requested_keys") or [])
     refreshed = set(direct.get("cards") or [])
@@ -2530,7 +2622,7 @@ def render(raw_path: Path, out_path: Path, write_history: bool = False):
     missed = requested - refreshed
     fresh_metrics = {key: rows for key, rows in metrics.items() if key not in missed}
     sections, carried = [], []
-    for sec, cards in SECTIONS:
+    for sec, cards in _sections_for(page):
         built = []
         for spec in cards:
             key, title, _, settings = spec
@@ -2604,18 +2696,20 @@ def render(raw_path: Path, out_path: Path, write_history: bool = False):
     _meta_en = (f'Data {meta.get("run_date","?")} · Metabase dashboards {_boards} · {_n} cards'
                 + (f' · {len(failed)} not refreshed' if failed else '')
                 + (f' · {len(carried)} carried over' if carried else ''))
-    hdr = (f'<header><h1>SoulMap 看板 · SoulMap Dashboard</h1><div class="meta">'
+    _h1 = page_cfg["h1"] if page_cfg else 'SoulMap 看板 · SoulMap Dashboard'
+    hdr = (f'<header><h1>{_h1}</h1><div class="meta">'
            + i18n.bi(_meta_zh, _meta_en) +
            f'</div><div class="meta lag">{lag_note}</div>'
            f'<div class="meta src">{source_note}</div></header>'
            + (f'<div class="banner">{BANNER}</div>' if BANNER else '')
            # 2026-12-21:红线区块放在最前面。算不出来时返回空串,页头照常。
-           + _redline_block(metrics, meta.get("run_date"))     # 用全量:每行自带日期,本轮没刷到的卡沿用上次的数
+           # 专题页关掉:它们是全看板口径,会列出本页没有的卡,点不过去。
+           + ('' if page_cfg else _redline_block(metrics, meta.get("run_date")))     # 用全量:每行自带日期,本轮没刷到的卡沿用上次的数
            # 2026-10-28:「今天变化最大的 5 个数」放在横幅之后、卡片之前 ——
            # Michael 要的是「看板顶部」,但它不能盖住上面那条新鲜度说明,
            # 因为这张榜的第一条口径(只比完整的天)正是从那条说明来的。
-           + _movers_html(*_movers(fresh_metrics, meta.get("run_date")),
-                          run_date=meta.get("run_date"), write_history=write_history)
+           + ('' if page_cfg else _movers_html(*_movers(fresh_metrics, meta.get("run_date")),
+                          run_date=meta.get("run_date"), write_history=write_history))
            # 2026-10-30:changelog 放在 Movers **之后** —— Movers 是「今天的数怎么变的」,
            # changelog 是「为什么会这么变」,先看现象再看原因。
            + _changelog_html())
@@ -2871,8 +2965,13 @@ def main():
     ap.add_argument("--history", action="store_true",
                     help="把今天上榜的卡记进 anomaly_history.json(连续上榜的压制规则靠它)。"
                          "只有每天那一轮正式渲染才加,本地试渲染不要加。")
+    ap.add_argument("--page", default=None,
+                    help="渲染专题页而不是主看板。可选:" + ", ".join(EXTRA_PAGES))
+    ap.add_argument("--prev", default=None,
+                    help="沿用旧值的来源 HTML。专题页首次渲染要指向主看板 site/index.html。")
     a = ap.parse_args()
-    render(Path(a.raw), Path(a.out), write_history=a.history)
+    render(Path(a.raw), Path(a.out), write_history=a.history,
+           page=a.page, prev_path=Path(a.prev) if a.prev else None)
 
 if __name__ == "__main__":
     main()

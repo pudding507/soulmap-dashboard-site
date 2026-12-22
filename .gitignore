@@ -28,3 +28,10 @@ data/sql_cache/
 backup/metabase_cards/
 backup/metabase_dashboards/
 backup/*.json
+
+# 2026-12-22 专题页(Report / 数据与链路健康 / 对话质量)
+# 🛑 本仓库是 PUBLIC,这两项都不进库:
+#   tools/node_modules  依赖,几十 MB
+#   pages/              渲染产出,由 wrangler 直接上传 Cloudflare,不走 git
+tools/node_modules/
+pages/

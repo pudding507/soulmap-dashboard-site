@@ -1,0 +1,8 @@
+{
+  "name": "soulmap-dashboard-tools",
+  "private": true,
+  "description": "只用来把专题页上传到 Cloudflare Pages(公司账号)。wrangler 锁 3.80.0:4.x 要 Node>=22,本机是 v20。",
+  "dependencies": {
+    "wrangler": "3.80.0"
+  }
+}

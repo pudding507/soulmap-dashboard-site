@@ -229,6 +229,39 @@ python3 render_redline.py --raw raw_metrics.json --out site/redline.html >> "$LO
 #      (python3 fetch_metabase.py --dashboard-ids 25 --out raw_energy_ab.json
 #       && python3 render_energy_ab.py --raw raw_energy_ab.json --out site/energy-ab-artifact.html --artifact)
 
+# ── 专题页(2026-12-22 新增)────────────────────────────────────────────
+# Report / 数据与链路健康 / 对话质量三页,复用同一份 raw_metrics.json,**不额外抓数**。
+# 它们不走 git:由 wrangler 直接传到公司 Cloudflare 账号的三个 Pages 项目,
+# 所以主看板那条「push GitHub → Pages 自动部署」的链路完全不受影响。
+# 🛑 任何一步失败都只记日志、继续往下走 —— 专题页没更新不该拖住主看板发布。
+# 🛑 三页串行上传约 1.5~2 分钟,排在 git push 之前,会让主看板发布相应延后。
+# 前置条件(主机上缺任何一样都会整段跳过,日志里有一行说明):
+#   ~/.cloudflare_env          公司账号凭据,600 权限,不进仓库
+#   tools/node_modules/wrangler  锁 3.80.0(4.x 要 Node>=22,本机是 v20)
+#   ~/.local/node/bin          node 装在这里,不在默认 PATH 上
+if [ -r "$HOME/.cloudflare_env" ] && [ -d tools/node_modules/wrangler ]; then
+  export PATH="$HOME/.local/node/bin:$PATH"
+  . "$HOME/.cloudflare_env"
+  for pg in report data-quality chat-quality; do
+    mkdir -p "pages/$pg"
+    if python3 render_dashboard.py --raw raw_metrics.json \
+         --out "pages/$pg/index.html" --page "$pg" --prev site/index.html >> "$LOG" 2>&1; then
+      # wrangler 会缓存上次用过的 Account ID 并优先用它,换账号发布会发错地方
+      rm -rf tools/node_modules/.cache/wrangler
+      if (cd tools && npx wrangler pages deploy "../pages/$pg" \
+            --project-name="soulmap-$pg" --branch=main --commit-dirty=true) >> "$LOG" 2>&1; then
+        log "专题页 $pg 已发布"
+      else
+        log "⚠️ 专题页 $pg 上传失败,线上沿用上一版"
+      fi
+    else
+      log "⚠️ 专题页 $pg 渲染出错,跳过上传"
+    fi
+  done
+else
+  log "跳过专题页:缺 ~/.cloudflare_env 或 tools/node_modules/wrangler"
+fi
+
 # 🛑 要提交的不只是 site/ —— logs/runs.jsonl、anomaly_history.json、changes.json
 #    都是跨轮次的状态,漏了它们连续上榜的压制规则会永远读到空历史。
 #    (GitHub Actions 那版原来就漏了这三个,2026-11-19 才发现)
