@@ -674,7 +674,14 @@ SECTIONS = [
                   ("first_install_date","首个装机日 First Install","text"),
                   ("last_install_date","末个装机日 Last Install","text")],
             bar=["installs","qcd_rate"],
-            note='四级漏斗:装机 → 发消息 → QCD → 累计 20 句,严格嵌套,可直读转化率。变现那三级跨数据源,不可相减。发起购买走埋点,滞后 1~2 天,最近两天偏低是数据未到。｜ Four-level funnel by creative; monetisation columns mix sources.')),
+            note='四级漏斗:装机 → 发消息 → QCD → 累计 20 句。QCD 是单日最多发够 6 '
+                 '句,20 句是全时段累计,两者不是包含关系,少数行会倒挂。四个比率都对装机算,不要逐级相'
+                 '除。变现那三级跨数据源,不可相减。发起购买走埋点,滞后 1~2 天,最近两天偏低是数据未'
+                 '到。｜ Four-level funnel by creative. QCD is a '
+                 'single-day peak and 20 messages is a lifetim'
+                 'e total, so they do not nest; all four rates'
+                 ' are over installs. Monetisation columns mix'
+                 ' sources.')),
    ("growth_type_a_ad_d0_talk", "A 类广告首日开口 · Type A Ads Day-0 Talk", "table",
         dict(top=40,
              cols=[("date","装机日 Install Date","text"),
@@ -822,7 +829,12 @@ SECTIONS = [
         #   2.6.1(5,147 人)排除在外了。
         # 2026-09-15 随 SQL 改:轮数三级 → 累计句数五级,8 级改 9 级。
        #   绝对数会跳一次(≥3 +17.6% / ≥5 +29.5% / ≥10 +50.7%),是口径变化不是数据错。
-       dict(gsort="version", note='九步按 App 版本分组。前两步是埋点设备级、近 30 天,第 3~8 步是服务端全历史累计句数、账号级,第 9 步是买过能量。第 1 到第 2 步跨源跨窗,可能往上翘;第 2~8 步严格嵌套。第 9 步每组只有个位数,只读人数不算比率。｜ Nine steps by app version.')),
+       dict(gsort="version", note='九步按 App 版本分组。前两步是埋点设备级、近 30 天,第 3~8 步是服务端全历史'
+                                  '累计句数、账号级,第 9 步是买过能量。前两步和后面跨源跨窗,所以第 2 到第 3 步也'
+                                  '会往上翘;第 3~8 步才严格嵌套。第 9 步每组只有个位数,只读人数不算比率。｜ Ni'
+                                  'ne steps by app version; steps 1-2 are telem'
+                                  'etry and 3 onward server-side, so step 3 can'
+                                  ' exceed step 2.')),
    ("retention_d1_drop_diagnosis", "有效 D1 分来源 · Effective D1 by Source", "table",
        # 2026-10-22 新建(Metabase 卡 432)。对应 Michael 10-21 反馈 P0 第三项。
        # 🛑 分母是「当天注册的账号」(D-151),**不是装机设备** —— 10-17 起有大批设备
