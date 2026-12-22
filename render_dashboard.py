@@ -1038,7 +1038,9 @@ SECTIONS = [
                   ("total_usd","合计 Total","d1"),
                   ("payers","付费人数 Payers","int"),
                   # 2026-12-10 新增:每付费人收入。分子分母都在本卡,口径天然一致。
-                  ("arppu_usd","每付费人 ARPPU $","d2")],
+                  ("arppu_usd","每付费人 ARPPU $","d2"),
+                  ("india_usd","印度流水 India $","d2"),
+                  ("ad_source_usd","广告来源流水 Ad Source $","d2")],
             bar=["total_usd"],
             note='一行一天,新加坡时区,四类加合计。订阅首购按事件类型判,和每天新首付那张卡不是一个口径,两张的首购数对不上是正常的,不要互相校验。能量版 Plus 算在订阅里。收入是商店流水价,没扣抽成也没扣税。当天那一行没结束,不要和昨天比。ARPPU 是合计除以付费人数,和净利润那张卡的到手口径不同。｜ Daily revenue split four ways. ARPPU is total divided by paying users, at store price.'
             )),

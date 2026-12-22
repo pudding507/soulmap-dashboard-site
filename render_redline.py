@@ -254,9 +254,9 @@ def block_html(groups, run_date, cfg, fetched=""):
         f'<p>成本类是上涨算不利,其余是下跌算不利。比率类当日分母不足 {cfg["min_den"]} 或对照期分子合计不足 '
         f'{cfg["min_base_num"]} 时写样本不足,不标色。</p>'
         '<p>对照值:比率是对照期分子合计除以分母合计,金额和人数是对照期日均。各指标入库时间不同,所以每行的日期可能不一样。</p>'
-        '<p>范围是全部国家和平台。到 20 句率的分母是当天进过聊天页的用户,七天付费率按注册日成熟后才出现,两者都不能和 48 小时口径的数直接比。</p>'
+        '<p>除行名写明印度或印度安卓的以外,范围是全部国家和平台。到 20 句率的分母是当天进过聊天页的用户,七天付费率按注册日成熟后才出现,两者都不能和 48 小时口径的数直接比。</p>'
         '<p>Cost metrics are worse when they rise; all others when they fall. Ratios use pooled numerators and denominators; '
-        'amounts use daily averages. All countries and platforms are included.</p>'
+        'amounts use daily averages. All countries and platforms are included unless a row says India.</p>'
         '</details></section>')
     return "".join(out)
 

@@ -22,7 +22,11 @@
        "where": {"app_line": "SoulMap"}, "num": "payers", "unit": "int", "better": "up"},
       {"id": "arpu_dau", "zh": "人均收入(日流水 ÷ 日活)", "en": "Revenue per active user", "card": "revenue_daily_by_type",
        "where": {"app_line": "SoulMap"}, "num": "total_usd",
-       "den_card": "growth_dau", "den_col": "value", "unit": "usd4", "better": "up"}
+       "den_card": "growth_dau", "den_col": "value", "unit": "usd4", "better": "up"},
+      {"id": "rev_india", "zh": "日流水 · 印度", "en": "Daily revenue · India", "card": "revenue_daily_by_type",
+       "where": {"app_line": "SoulMap"}, "num": "india_usd", "unit": "usd", "better": "up"},
+      {"id": "rev_ad", "zh": "日流水 · 广告来源用户", "en": "Daily revenue · users from ads", "card": "revenue_daily_by_type",
+       "where": {"app_line": "SoulMap"}, "num": "ad_source_usd", "unit": "usd", "better": "up"}
     ]},
     {"title": "广告到角色 · Ad to Host", "rows": [
       {"id": "land_all", "zh": "到承诺 host 率 · 全部广告", "en": "Landed on advertised host · all ads", "card": "acceptance_ad_host_landing",
@@ -70,7 +74,23 @@
       {"id": "rev48_exp", "zh": "广告新用户 48 小时人均收入 · 实验", "en": "Ad new-user 48-hour revenue per account · test ad sets", "card": "ad_newuser_pay_48h",
        "where": {"ad_class": "实验"}, "num": "revenue_48h_usd", "den": "ad_users", "unit": "usd4", "better": "up", "amount_ratio": true},
       {"id": "roi48_exp", "zh": "48 小时回收(收入 ÷ 花费)· 实验", "en": "48-hour payback (revenue ÷ spend) · test ad sets", "card": "ad_newuser_pay_48h",
-       "where": {"ad_class": "实验"}, "num": "revenue_48h_usd", "den": "spend_usd", "unit": "pct", "better": "up", "amount_ratio": true}
+       "where": {"ad_class": "实验"}, "num": "revenue_48h_usd", "den": "spend_usd", "unit": "pct", "better": "up", "amount_ratio": true},
+      {"id": "pay48_exp_in", "zh": "广告新用户 48 小时付费率 · 实验 · 印度安卓", "en": "Ad new-user 48-hour pay rate · test ad sets · India Android", "card": "ad_newuser_pay_48h",
+       "where": {"ad_class": "实验"}, "num": "payers_48h_india_android", "den": "ad_users_india_android", "unit": "pct2", "better": "up"},
+      {"id": "rev48_exp_in", "zh": "广告新用户 48 小时人均收入 · 实验 · 印度安卓", "en": "Ad new-user 48-hour revenue per account · test ad sets · India Android", "card": "ad_newuser_pay_48h",
+       "where": {"ad_class": "实验"}, "num": "revenue_48h_india_android_usd", "den": "ad_users_india_android", "unit": "usd4", "better": "up", "amount_ratio": true}
+    ]},
+    {"title": "广告角色 48 小时付费 · Ad Host 48-Hour Pay", "rows": [
+      {"id": "pay48_lucien", "zh": "48 小时付费率 · Lucien", "en": "48-hour pay rate · Lucien", "card": "ad_newuser_pay_48h",
+       "where": {"advertised_host": "lucien"}, "num": "payers_48h", "den": "ad_users", "unit": "pct2", "better": "up"},
+      {"id": "pay48_yui", "zh": "48 小时付费率 · Yui", "en": "48-hour pay rate · Yui", "card": "ad_newuser_pay_48h",
+       "where": {"advertised_host": "yui"}, "num": "payers_48h", "den": "ad_users", "unit": "pct2", "better": "up"},
+      {"id": "pay48_ciro", "zh": "48 小时付费率 · Ciro", "en": "48-hour pay rate · Ciro", "card": "ad_newuser_pay_48h",
+       "where": {"advertised_host": "ciro"}, "num": "payers_48h", "den": "ad_users", "unit": "pct2", "better": "up"},
+      {"id": "pay48_kabir", "zh": "48 小时付费率 · Kabir", "en": "48-hour pay rate · Kabir", "card": "ad_newuser_pay_48h",
+       "where": {"advertised_host": "kabir"}, "num": "payers_48h", "den": "ad_users", "unit": "pct2", "better": "up"},
+      {"id": "pay48_haneul", "zh": "48 小时付费率 · Haneul", "en": "48-hour pay rate · Haneul", "card": "ad_newuser_pay_48h",
+       "where": {"advertised_host": "haneul"}, "num": "payers_48h", "den": "ad_users", "unit": "pct2", "better": "up"}
     ]},
     {"title": "广告成本 · Ad Cost", "rows": [
       {"id": "cpi", "zh": "每装机成本(新元)", "en": "Cost per install (SGD)", "card": "growth_meta_ad_cost_daily",
