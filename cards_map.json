@@ -55,17 +55,17 @@
   "dashboard": 24,
   "file_ok": true
  },
- "角色类型 A/B 漏斗": {
-  "key": "chat_character_type_ab_funnel",
-  "card_id": 397,
-  "sql": "角色类型 A-B 漏斗.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
  "角色表现榜": {
   "key": "discover_character_leaderboard",
   "card_id": 381,
   "sql": "角色表现榜.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "角色类型 A/B 漏斗": {
+  "key": "chat_character_type_ab_funnel",
+  "card_id": 397,
+  "sql": "角色类型 A-B 漏斗.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -342,13 +342,6 @@
   "dashboard": 24,
   "file_ok": true
  },
- "当天人均消息数": {
-  "key": "chat_daily_msgs_per_user",
-  "card_id": 349,
-  "sql": "当天人均消息数.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
  "各能力数据可读性": {
   "key": "capability_funnel_by_capability",
   "card_id": 392,
@@ -360,6 +353,13 @@
   "key": "capability_funnel_daily_health",
   "card_id": 388,
   "sql": "能力链路日度健康.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "激活漏斗分广告组": {
+  "key": "activation_funnel_by_adgroup",
+  "card_id": 368,
+  "sql": "激活漏斗分广告组.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -391,13 +391,6 @@
   "dashboard": 24,
   "file_ok": true
  },
- "角色覆盖": {
-  "key": "discover_character_coverage",
-  "card_id": 377,
-  "sql": "角色覆盖.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
  "广告组首日对照": {
   "key": "growth_adgroup_d0_comparison",
   "card_id": 376,
@@ -419,13 +412,6 @@
   "dashboard": 24,
   "file_ok": true
  },
- "激活漏斗分广告组": {
-  "key": "activation_funnel_by_adgroup",
-  "card_id": 368,
-  "sql": "激活漏斗分广告组.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
  "点击位次分布": {
   "key": "discover_click_position_distribution",
   "card_id": 363,
@@ -433,10 +419,24 @@
   "dashboard": 24,
   "file_ok": true
  },
+ "当天人均消息数": {
+  "key": "chat_daily_msgs_per_user",
+  "card_id": 349,
+  "sql": "当天人均消息数.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
  "对话时长": {
   "key": "chat_session_duration",
   "card_id": 351,
   "sql": "对话时长.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "角色覆盖": {
+  "key": "discover_character_coverage",
+  "card_id": 377,
+  "sql": "角色覆盖.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -503,6 +503,20 @@
   "dashboard": 24,
   "file_ok": true
  },
+ "新手流程漏斗": {
+  "key": "first_run_funnel",
+  "card_id": 490,
+  "sql": "新手流程漏斗.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "广告新用户 48 小时付费": {
+  "key": "ad_newuser_pay_48h",
+  "card_id": 491,
+  "sql": "广告新用户 48 小时付费.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
  "语音生成与扣费比": {
   "key": "energy_voice_per_charge",
   "card_id": 473,
@@ -543,13 +557,6 @@
   "card_id": 481,
   "sql": "起始能量分臂对照.sql",
   "dashboard": 25,
-  "file_ok": true
- },
- "新手流程漏斗": {
-  "key": "first_run_funnel",
-  "card_id": 490,
-  "sql": "新手流程漏斗.sql",
-  "dashboard": 24,
   "file_ok": true
  }
 }

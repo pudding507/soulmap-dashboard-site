@@ -1057,6 +1057,26 @@ SECTIONS = [
             bar=["pay_rate_7d_pct"],
             note='一行是一个注册日和一个来源。七天按自然日算,从注册当天零点起到第八天零点为止,和次日留存那几张卡一致。只显示注册满七天的日期,没满七天的队列分子还不全。四个来源分开成行,不要相加当全部:CityPLX 是另一条业务线,落地页用户不占免费额度也没装 App,三者分母不是同一批人。收入是商店流水价,没扣抽成也没扣税。｜ One row per signup day and source. Seven days are counted as calendar days from midnight on the signup day. Only cohorts that have completed seven days are shown. The four sources are separate populations and must not be summed.'
             )),
+   # 2026-12-22 新建(Metabase 卡 491)。红线页要按赢家和实验两组看广告新用户的 48 小时付费率、
+   #   人均收入和回收,「新用户 7 天内付费」不分广告,且要等七天。
+   # 🛑 赢家名单是 SQL 里手写的广告组 ID,新增或更换赢家广告组要改 SQL 的 winner_ad_set。
+   # 🛑 花费按「注册日 = 花费日」对齐,单日回收波动大,读的时候看多天合计。
+   ("ad_newuser_pay_48h", "广告新用户 48 小时付费 · Ad New-User 48-Hour Pay Rate", "table",
+       dict(top=80,
+            cols=[("date","注册日 Signup Date","text"),
+                  ("ad_class","分组 Group","text"),
+                  ("ad_set_name","广告组 Ad Set","text"),
+                  ("advertised_host","广告角色 Ad Host","text"),
+                  ("ad_users","广告新用户 Ad Users","int"),
+                  ("spoke_48h","48 小时开口 Spoke","int"),
+                  ("msg20_48h","48 小时到 20 句 Reached 20 Msgs","int"),
+                  ("payers_48h","48 小时付费 Payers","int"),
+                  ("pay_rate_48h_pct","付费率 Pay Rate %","d2"),
+                  ("revenue_48h_usd","48 小时收入 Revenue $","d2"),
+                  ("spend_usd","花费 Spend $","d2")],
+            bar=["ad_users"],
+            note='一行是一个注册日和一个广告组,分母是当天从这个广告组注册的新账号。四十八小时从注册时刻起算,只显示满四十八小时的日期,最新一天比今天早三天。赢家是指定的几个广告组,实验是其余有花费记录的广告组,其他是没有花费记录的来源。花费是注册当天该广告组的花费,收入是商店流水价。付费不到十人的行读不出,不用来排名。｜ One row per signup day and ad set. The 48 hours run from the moment of signup, and only cohorts that have completed 48 hours are shown. Spend is the ad set spend on the signup day converted at a fixed rate; revenue is store list price. Rows with fewer than ten payers are too small to rank.'
+            )),
    ("revenue_first_time_payers", "每天新首付 · First-Time Payers", "table",
        # 2026-10-21 新建(Metabase 卡 430)。与「每天续费」成对,按 pay_seq 互斥切分。
        # 🛑 **不能按事件名判新首付**:实测 29 次 RENEWAL 其实是免费试用到期的**首次**扣款,

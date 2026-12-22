@@ -58,7 +58,19 @@
       {"id": "pay7", "zh": "新用户 7 天付费率(按注册日)", "en": "New-user 7-day pay rate (by signup date)", "card": "newuser_pay_within_7d",
        "where": {"source_line": "App"}, "num": "payers_7d", "den": "new_accounts", "unit": "pct2", "better": "up"},
       {"id": "rev7", "zh": "新用户 7 天人均收入(按注册日)", "en": "New-user 7-day revenue per account", "card": "newuser_pay_within_7d",
-       "where": {"source_line": "App"}, "num": "revenue_7d_usd", "den": "new_accounts", "unit": "usd4", "better": "up", "amount_ratio": true}
+       "where": {"source_line": "App"}, "num": "revenue_7d_usd", "den": "new_accounts", "unit": "usd4", "better": "up", "amount_ratio": true},
+      {"id": "pay48_win", "zh": "广告新用户 48 小时付费率 · 赢家(按注册日)", "en": "Ad new-user 48-hour pay rate · winner ad sets", "card": "ad_newuser_pay_48h",
+       "where": {"ad_class": "赢家"}, "num": "payers_48h", "den": "ad_users", "unit": "pct2", "better": "up"},
+      {"id": "rev48_win", "zh": "广告新用户 48 小时人均收入 · 赢家", "en": "Ad new-user 48-hour revenue per account · winner ad sets", "card": "ad_newuser_pay_48h",
+       "where": {"ad_class": "赢家"}, "num": "revenue_48h_usd", "den": "ad_users", "unit": "usd4", "better": "up", "amount_ratio": true},
+      {"id": "roi48_win", "zh": "48 小时回收(收入 ÷ 花费)· 赢家", "en": "48-hour payback (revenue ÷ spend) · winner ad sets", "card": "ad_newuser_pay_48h",
+       "where": {"ad_class": "赢家"}, "num": "revenue_48h_usd", "den": "spend_usd", "unit": "pct", "better": "up", "amount_ratio": true},
+      {"id": "pay48_exp", "zh": "广告新用户 48 小时付费率 · 实验(按注册日)", "en": "Ad new-user 48-hour pay rate · test ad sets", "card": "ad_newuser_pay_48h",
+       "where": {"ad_class": "实验"}, "num": "payers_48h", "den": "ad_users", "unit": "pct2", "better": "up"},
+      {"id": "rev48_exp", "zh": "广告新用户 48 小时人均收入 · 实验", "en": "Ad new-user 48-hour revenue per account · test ad sets", "card": "ad_newuser_pay_48h",
+       "where": {"ad_class": "实验"}, "num": "revenue_48h_usd", "den": "ad_users", "unit": "usd4", "better": "up", "amount_ratio": true},
+      {"id": "roi48_exp", "zh": "48 小时回收(收入 ÷ 花费)· 实验", "en": "48-hour payback (revenue ÷ spend) · test ad sets", "card": "ad_newuser_pay_48h",
+       "where": {"ad_class": "实验"}, "num": "revenue_48h_usd", "den": "spend_usd", "unit": "pct", "better": "up", "amount_ratio": true}
     ]},
     {"title": "广告成本 · Ad Cost", "rows": [
       {"id": "cpi", "zh": "每装机成本(新元)", "en": "Cost per install (SGD)", "card": "growth_meta_ad_cost_daily",
