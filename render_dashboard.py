@@ -792,7 +792,12 @@ SECTIONS = [
                   ("skipped_no_device_id","跳过·无设备ID Skipped","int"),
                   ("failed","发送失败 Failed","int")],
             bar=["intro_should_send"],
-            note='能量那一行的差一直是负的,不是漏发是没接:订阅首购的回传率是百分之百,能量四百九十笔一条没进,服务端按商品白名单过滤而里面只有月订阅。订阅已停售,应发归零,现在要看的是能量这一行。实发只数已发送的,跳过和失败单独成列。还有第三条路要去 Events Manager 对,这里对平不等于对方侧没有双算。｜ The energy gap is negative because that path was never wired, not because sends failed.')),
+            note='订阅已停售,应发归零,现在要看的是能量这一行。能量回传十二月十五日才接上,那之前的差是没'
+                 '接不是漏发,不要跨那一天读趋势。实发只数已发送的,跳过和失败单独成列,逐日差几笔是跨日结'
+                 '算。还有第三条路要去 Events Manager 对,这里对平不等于对方侧没有双算。｜'
+                 ' Energy sends were wired up on 2026-12-15; a'
+                 ' negative gap before that date means not wir'
+                 'ed, not failed.')),
  ]),
  ("③ 激活与留存 · Activation & Retention", [
    ("first_run_funnel", "新手流程漏斗 · First-Run Funnel", "table",
