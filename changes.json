@@ -25,6 +25,18 @@
    "on_board": true
   },
   {
+   "at": "2026-12-19 02:23",
+   "date": "2026-12-19",
+   "mmdd_hhmm": "12-19 02:23",
+   "what": "安卓 4.0.2 上架(build 234)",
+   "what_en": "Android 4.0.2 (build 234) released",
+   "note": "仅安卓。12-19 02:23 上架 Google Play;商店标 build 233,实际铺出的是 build 234(client_build='android:234')。12-16 至 12-18 只有内测十余台,12-19 起放量,读数从 12-19 起算。四个口径起点:一、有广告归因的设备,介绍页直接显示广告里的角色,可从介绍页直接进聊天,推荐流第一张是该角色的全屏立绘;新手流程完成率、进推荐页、进聊天页跨这一刻不可直接比,「点下一步 / 跳过」两级在 4.0.1 与 4.0.2 之间不可比。二、推送授权第一次询问由发第 1 条消息后改到第 5 条后,关掉的人满 30 条再问一次(4.0.1 是所有人满 15 条再问);推送授权率跨版本不可直接比。三、探索页加了分类和筛选。四、新增高级模型订阅方案页和召回赠礼提示;进充值页的读数跨这一刻不可直接比。出处:埋点与生产数据核对。",
+   "note_en": "Android only. Listed on Google Play at 12-19 02:23 SGT; the store shows build 233 while the build actually distributed is 234 (client_build='android:234'). Only about a dozen internal test devices from 12-16 to 12-18; rollout starts 12-19, so read from 12-19. Four cutovers: (1) devices with ad attribution see the advertised character on the intro page and can enter chat directly from it, and the first card in the recommendation feed is that character's full-screen portrait; onboarding completion, reached-recommendation and reached-chat are not comparable across this point, and the \"Next / Skip\" steps are not comparable between 4.0.1 and 4.0.2. (2) The first push-permission prompt moves from after message 1 to after message 5, and users who declined are asked once more at 30 messages (4.0.1 asked everyone again at 15); push opt-in rate is not comparable across versions. (3) Explore adds categories and filters. (4) New premium-model subscription plan page and win-back gift prompt; paywall-page visits are not comparable across this point. Source: tracking and production data checks.",
+   "type": "发版",
+   "is_cutover": true,
+   "on_board": true
+  },
+  {
    "at": "2026-12-18 15:22",
    "date": "2026-12-18",
    "mmdd_hhmm": "12-18 15:22",
@@ -992,5 +1004,5 @@
   }
  },
  "stale": false,
- "fetched_at": "2026-12-23 13:15"
+ "fetched_at": "2026-12-23 15:15"
 }
