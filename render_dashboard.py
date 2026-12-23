@@ -1122,6 +1122,37 @@ SECTIONS = [
             bar=["ad_users"],
             note='一行是一个注册日和一个广告组,分母是当天从这个广告组注册的新账号。四十八小时从注册时刻起算,只显示满四十八小时的日期,最新一天比今天早三天。赢家是指定的几个广告组,实验是其余有花费记录的广告组,其他是没有花费记录的来源。花费是注册当天该广告组的花费,收入是商店流水价。付费不到十人的行读不出,不用来排名。｜ One row per signup day and ad set. The 48 hours run from the moment of signup, and only cohorts that have completed 48 hours are shown. Spend is the ad set spend on the signup day converted at a fixed rate; revenue is store list price. Rows with fewer than ten payers are too small to rank.'
             )),
+   # 2026-12-23 新建(Metabase 卡 494)。复购链路要按首购日看 72 小时内再买的人数和金额,
+   #   「复购与月卡」是不分天的构成表。
+   # 🛑 每天首购只有十几人,单日复购率读不出,按周合计读。
+   ("revenue_repeat_within_72h", "首购后 72 小时复购 · Repeat Purchase Within 72 Hours", "table",
+       dict(top=45,
+            cols=[("date","首购日 First Purchase Date","text"),
+                  ("first_buyers","首购人数 First Buyers","int"),
+                  ("repeat_buyers_72h","72 小时内复购 Repeat Buyers","int"),
+                  ("repeat_rate_72h_pct","复购率 Repeat Rate %","d1"),
+                  ("repeat_first_order_usd","复购者第一单合计 First Orders $","d2"),
+                  ("repeat_second_order_usd","复购者第二单合计 Second Orders $","d2"),
+                  ("revenue_72h_usd","72 小时金额 Revenue $","d2"),
+                  ("wall_again_buyers","再次看到付费墙 Saw Paywall Again","int"),
+                  ("wall_again_repeat_buyers","其中复购 Of Which Repeat","int")],
+            bar=["first_buyers"],
+            note='一行是一个首购日,分母是当天第一次买能量包的账号,只算能量包,不含订阅和月卡。七十二小时从第一单的时刻起算,只显示满七十二小时的日期。每天首购只有十几人,单日复购率读不出,请把多天的人数加起来再算。第二单对第一单的倍数用两列合计相除。这里是七十二小时口径,不能和七天复购率直接比。｜ One row per first-purchase day; the base is accounts buying their first energy pack that day (energy packs only). The 72 hours run from the first order, and only days past 72 hours are shown. Daily counts are a dozen or so, so add several days before computing a rate. This is a 72-hour window and is not comparable to 7-day repeat rates.'
+            )),
+   # 2026-12-23 新建(Metabase 卡 495)。补给 12-18 起改成自动到账,要看到账的人有多少回来用、
+   #   用的人里多少又把余额用到 0。
+   # 🛑 12-18 前后到账的不是同一类人,有消耗占到账的比例跨这一天不可比;归零占比的分母是有消耗的人。
+   ("energy_refill_followup_24h", "补给到账后 24 小时 · 24 Hours After Energy Refill", "table",
+       dict(top=45,
+            cols=[("date","到账日 Refill Date","text"),
+                  ("refill_users","到账人数 Refill Users","int"),
+                  ("consumed_24h_users","24 小时内有消耗 Consumed","int"),
+                  ("hit_zero_24h_users","其中余额到过 0 Hit Zero","int"),
+                  ("consumed_24h_pct","有消耗占到账 Consumed %","d1"),
+                  ("hit_zero_of_consumed_pct","归零占有消耗 Hit Zero %","d1")],
+            bar=["consumed_24h_users"],
+            note='一行是一个到账日,每个账号每天算一次,从当天第一次补给到账起算二十四小时,只显示满二十四小时的日期。归零占比的分母是有消耗的人,不是到账的人。十二月十八日起补给改成自动到账,到账人数从每天一百多变成三百多,头两天有六七千,这一天前后到账的不是同一类人,有消耗占到账的比例不能跨这一天比。｜ One row per refill day, one count per account per day, measured over the 24 hours after the first refill. The hit-zero share is out of accounts that consumed, not all refilled accounts. From 12-18 refills arrive automatically, so the refilled population changed and the consumed share is not comparable across that date.'
+            )),
    ("revenue_first_time_payers", "每天新首付 · First-Time Payers", "table",
        # 2026-10-21 新建(Metabase 卡 430)。与「每天续费」成对,按 pay_seq 互斥切分。
        # 🛑 **不能按事件名判新首付**:实测 29 次 RENEWAL 其实是免费试用到期的**首次**扣款,

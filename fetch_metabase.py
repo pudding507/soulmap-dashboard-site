@@ -195,6 +195,8 @@ KEY_OVERRIDE = {
     #    raw_metrics.json 里没有这个 key,页面上那张卡一直是空的,而且不报错。
     488: "newuser_pay_within_7d",
     492: "retention_push_permission_new_device",  # 2026-12-22 新建:新装设备通知授权,软提示和系统弹窗两层
+    494: "revenue_repeat_within_72h",       # 2026-12-23 新建:首购后 72 小时复购,一行一个首购日
+    495: "energy_refill_followup_24h",      # 2026-12-23 新建:补给到账后 24 小时的消耗和归零,一行一个到账日
     491: "ad_newuser_pay_48h",              # 2026-12-22 新建:广告新用户 48 小时付费,按广告组分行,带赢家 / 实验分组和花费
     # 🔴 2026-12-11 建卡当天漏登,当轮测试就报了出来(test_every_card_registered_in_key_override)。
     #    和 488 同一个错。key 是中文卡名,与 cards_map.json 逐字相同。

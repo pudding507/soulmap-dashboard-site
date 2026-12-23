@@ -6,10 +6,10 @@
   "dashboard": 24,
   "file_ok": true
  },
- "播放与没出声": {
-  "key": "voice_playback_reasons",
-  "card_id": 416,
-  "sql": "播放与没出声.sql",
+ "被邀请人侧": {
+  "key": "invite_invitee_side",
+  "card_id": 412,
+  "sql": "被邀请人侧.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -20,24 +20,10 @@
   "dashboard": 24,
   "file_ok": true
  },
- "被邀请人侧": {
-  "key": "invite_invitee_side",
-  "card_id": 412,
-  "sql": "被邀请人侧.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
- "各国新用户与聊天深度": {
-  "key": "snapshot_country_depth",
-  "card_id": 417,
-  "sql": "各国新用户与聊天深度.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
- "语音与文字使用占比": {
-  "key": "snapshot_voice_text_share",
-  "card_id": 418,
-  "sql": "语音与文字使用占比.sql",
+ "播放与没出声": {
+  "key": "voice_playback_reasons",
+  "card_id": 416,
+  "sql": "播放与没出声.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -48,6 +34,20 @@
   "dashboard": 24,
   "file_ok": true
  },
+ "语音与文字使用占比": {
+  "key": "snapshot_voice_text_share",
+  "card_id": 418,
+  "sql": "语音与文字使用占比.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "各国新用户与聊天深度": {
+  "key": "snapshot_country_depth",
+  "card_id": 417,
+  "sql": "各国新用户与聊天深度.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
  "30 条奖励发放": {
   "key": "invite_bonus_30msg",
   "card_id": 423,
@@ -55,17 +55,17 @@
   "dashboard": 24,
   "file_ok": true
  },
- "角色表现榜": {
-  "key": "discover_character_leaderboard",
-  "card_id": 381,
-  "sql": "角色表现榜.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
  "角色类型 A/B 漏斗": {
   "key": "chat_character_type_ab_funnel",
   "card_id": 397,
   "sql": "角色类型 A-B 漏斗.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "角色表现榜": {
+  "key": "discover_character_leaderboard",
+  "card_id": 381,
+  "sql": "角色表现榜.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -202,10 +202,10 @@
   "dashboard": 24,
   "file_ok": true
  },
- "能量系统瀑布表": {
-  "key": "energy_waterfall",
-  "card_id": 444,
-  "sql": "能量系统瀑布表.sql",
+ "渠道启动成功率": {
+  "key": "channel_start_success",
+  "card_id": 443,
+  "sql": "渠道启动成功率.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -216,10 +216,10 @@
   "dashboard": 24,
   "file_ok": true
  },
- "渠道启动成功率": {
-  "key": "channel_start_success",
-  "card_id": 443,
-  "sql": "渠道启动成功率.sql",
+ "能量系统瀑布表": {
+  "key": "energy_waterfall",
+  "card_id": 444,
+  "sql": "能量系统瀑布表.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -363,13 +363,6 @@
   "dashboard": 24,
   "file_ok": true
  },
- "护栏漏斗分版本": {
-  "key": "activation_guardrail_funnel",
-  "card_id": 369,
-  "sql": "护栏漏斗分版本.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
  "素材汇总漏斗": {
   "key": "growth_meta_funnel_by_creative",
   "card_id": 385,
@@ -384,13 +377,6 @@
   "dashboard": 24,
   "file_ok": true
  },
- "推送发送与送达": {
-  "key": "retention_push_delivery",
-  "card_id": 379,
-  "sql": "推送发送与送达.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
  "广告组首日对照": {
   "key": "growth_adgroup_d0_comparison",
   "card_id": 376,
@@ -398,10 +384,24 @@
   "dashboard": 24,
   "file_ok": true
  },
+ "推送发送与送达": {
+  "key": "retention_push_delivery",
+  "card_id": 379,
+  "sql": "推送发送与送达.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
  "新用户投入率": {
   "key": "chat_engaged_new_user_rate",
   "card_id": 373,
   "sql": "新用户投入率.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "护栏漏斗分版本": {
+  "key": "activation_guardrail_funnel",
+  "card_id": 369,
+  "sql": "护栏漏斗分版本.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -528,6 +528,20 @@
   "key": "ios_install_and_attribution",
   "card_id": 493,
   "sql": "iOS 装机与归因.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "首购后 72 小时复购": {
+  "key": "revenue_repeat_within_72h",
+  "card_id": 494,
+  "sql": "首购后 72 小时复购.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "补给到账后 24 小时": {
+  "key": "energy_refill_followup_24h",
+  "card_id": 495,
+  "sql": "补给到账后 24 小时.sql",
   "dashboard": 24,
   "file_ok": true
  },

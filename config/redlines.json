@@ -88,7 +88,11 @@
       {"id": "pay48_exp_in", "zh": "广告新用户 48 小时付费率 · 实验 · 印度安卓", "en": "Ad new-user 48-hour pay rate · test ad sets · India Android", "card": "ad_newuser_pay_48h",
        "where": {"ad_class": "实验"}, "num": "payers_48h_india_android", "den": "ad_users_india_android", "unit": "pct2", "better": "up"},
       {"id": "rev48_exp_in", "zh": "广告新用户 48 小时人均收入 · 实验 · 印度安卓", "en": "Ad new-user 48-hour revenue per account · test ad sets · India Android", "card": "ad_newuser_pay_48h",
-       "where": {"ad_class": "实验"}, "num": "revenue_48h_india_android_usd", "den": "ad_users_india_android", "unit": "usd4", "better": "up", "amount_ratio": true}
+       "where": {"ad_class": "实验"}, "num": "revenue_48h_india_android_usd", "den": "ad_users_india_android", "unit": "usd4", "better": "up", "amount_ratio": true},
+      {"id": "repeat72", "zh": "首购后 72 小时复购率(按首购日)", "en": "Repeat purchase within 72 hours of first purchase", "card": "revenue_repeat_within_72h",
+       "num": "repeat_buyers_72h", "den": "first_buyers", "unit": "pct", "better": "up"},
+      {"id": "refill_zero", "zh": "补给后 24 小时归零占比(有消耗的人里)", "en": "Hit zero within 24 hours of refill (of accounts that consumed)", "card": "energy_refill_followup_24h",
+       "num": "hit_zero_24h_users", "den": "consumed_24h_users", "unit": "pct", "better": "none"}
     ]},
     {"title": "广告角色 48 小时付费 · Ad Host 48-Hour Pay", "rows": [
       {"id": "pay48_lucien", "zh": "48 小时付费率 · Lucien", "en": "48-hour pay rate · Lucien", "card": "ad_newuser_pay_48h",
