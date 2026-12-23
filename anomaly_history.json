@@ -203,8 +203,8 @@
    "discover_character_coverage"
   ],
   "2026-12-23": [
-   "retention_d1_effective",
    "retention_d1",
+   "retention_d1_effective",
    "discover_character_daily_ctr",
    "discover_character_coverage",
    "growth_new_user"
