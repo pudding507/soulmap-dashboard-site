@@ -335,6 +335,8 @@ KEY_OVERRIDE = {
     481: "energy_start_arm",
     # 🔴 2026-12-17 新建:4.0.1 起的新手流程漏斗(埋点 first_run_step)
     490: "first_run_funnel",              # 新手流程漏斗      # 分国家每能量到手(14 天窗口,全部活跃用户)
+    # 🔴 2026-12-23 新建:iOS 投放监控
+    493: "ios_install_and_attribution",   # iOS 装机与归因
 }
 
 HERE = Path(__file__).resolve().parent

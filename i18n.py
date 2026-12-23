@@ -52,6 +52,10 @@ COLUMN_FIX = {
     "读得出? Readable":            ("读得出?", "Readable"),
     "阿语模板残留 AR /ة":            ("阿语模板残留", "Arabic Template Left"),
     "每条收入(现价)Rev/Msg $":       ("每条收入(现价)", "Revenue / Msg $"),
+    # 2026-12-23 补:iOS 装机与归因卡两条。ATT / SGD 是大写缩写,自动拆会当成英文切走 ——
+    #   实测 split_column('拒绝 ATT No Consent') = ('拒绝', 'ATT No Consent'),中文模式少了 ATT。
+    "拒绝 ATT No Consent":          ("拒绝 ATT", "No Consent"),
+    "iOS 花费 SGD iOS Spend":       ("iOS 花费 SGD", "iOS Spend (SGD)"),
 }
 
 # ---------- 2026-11-25 新增:英文模式下仍是中文的,按页面原文精确给英文 ----------

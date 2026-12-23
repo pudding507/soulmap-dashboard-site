@@ -202,13 +202,6 @@
   "dashboard": 24,
   "file_ok": true
  },
- "渠道启动成功率": {
-  "key": "channel_start_success",
-  "card_id": 443,
-  "sql": "渠道启动成功率.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
  "能量系统瀑布表": {
   "key": "energy_waterfall",
   "card_id": 444,
@@ -220,6 +213,13 @@
   "key": "foryou_community_share",
   "card_id": 448,
   "sql": "For You 里社区角色占比.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "渠道启动成功率": {
+  "key": "channel_start_success",
+  "card_id": 443,
+  "sql": "渠道启动成功率.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -356,17 +356,17 @@
   "dashboard": 24,
   "file_ok": true
  },
- "激活漏斗分广告组": {
-  "key": "activation_funnel_by_adgroup",
-  "card_id": 368,
-  "sql": "激活漏斗分广告组.sql",
-  "dashboard": 24,
-  "file_ok": true
- },
  "装机日素材漏斗": {
   "key": "growth_meta_daily_qcd_by_creative",
   "card_id": 386,
   "sql": "装机日素材漏斗.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "护栏漏斗分版本": {
+  "key": "activation_guardrail_funnel",
+  "card_id": 369,
+  "sql": "护栏漏斗分版本.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -405,10 +405,10 @@
   "dashboard": 24,
   "file_ok": true
  },
- "护栏漏斗分版本": {
-  "key": "activation_guardrail_funnel",
-  "card_id": 369,
-  "sql": "护栏漏斗分版本.sql",
+ "激活漏斗分广告组": {
+  "key": "activation_funnel_by_adgroup",
+  "card_id": 368,
+  "sql": "激活漏斗分广告组.sql",
   "dashboard": 24,
   "file_ok": true
  },
@@ -521,6 +521,13 @@
   "key": "retention_push_permission_new_device",
   "card_id": 492,
   "sql": "新装设备通知授权.sql",
+  "dashboard": 24,
+  "file_ok": true
+ },
+ "iOS 装机与归因": {
+  "key": "ios_install_and_attribution",
+  "card_id": 493,
+  "sql": "iOS 装机与归因.sql",
   "dashboard": 24,
   "file_ok": true
  },

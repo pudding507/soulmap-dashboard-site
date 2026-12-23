@@ -800,6 +800,31 @@ SECTIONS = [
                  ' Energy sends were wired up on 2026-12-15; a'
                  ' negative gap before that date means not wir'
                  'ed, not failed.')),
+   ("ios_install_and_attribution", "iOS 装机与归因 · iOS Installs and Attribution", "table",
+       # 2026-12-23 新建(Metabase 卡 493)。iOS 投放监控,不依赖广告归因。
+       # 🛑 平台判据:启动记录带 idfv,或 user_stable_device.platform='ios';模拟器(ios-sim)排掉。
+       # 🛑 归因四列互斥,相加等于 ios_new_devices —— 读之前可以拿这个自校验。
+       # 🔴 attributed_devices 和 ios_spend_sgd 是两个监控点:投起来后仍为 0 不是没量,
+       #    前者说明 Adjust 侧归因没接上,后者说明花费同步没带上 iOS。
+       dict(top=30,
+            cols=[("date","日期 Date","text"),
+                  ("ios_new_devices","新设备 New Devices","int"),
+                  ("ios_new_accounts","新账号 New Accounts","int"),
+                  ("attributed_devices","已归因 Attributed","int"),
+                  ("organic_devices","自然量 Organic","int"),
+                  ("no_consent_devices","拒绝 ATT No Consent","int"),
+                  ("unknown_devices","无归因信息 Unknown","int"),
+                  ("chatted_devices","首日开口 Chatted D0","int"),
+                  ("paid_devices","累计付费 Paid Ever","int"),
+                  ("ios_spend_sgd","iOS 花费 SGD iOS Spend","d2"),
+                  ("top_store_country","主要商店国家 Top Store Country","text")],
+            bar=["ios_new_devices"],
+            note='一行一天,按设备首次启动日算,没有新设备的日子不出行,日期会跳。归因四列互斥,'
+                 '相加等于新设备数。开口是首启当天发过消息,付费是这批设备全时段累计买过,'
+                 '两列窗口不同,不要相减。已排模拟器和 CityPLX。花费取 Meta 报表里的 iOS 行。｜'
+                 ' One row per day by device first-launch date.'
+                 ' The four attribution columns are mutually e'
+                 'xclusive and sum to new devices.')),
  ]),
  ("③ 激活与留存 · Activation & Retention", [
    ("first_run_funnel", "新手流程漏斗 · First-Run Funnel", "table",
