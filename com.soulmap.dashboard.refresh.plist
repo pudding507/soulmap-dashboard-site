@@ -3,17 +3,21 @@
 <!--
   SoulMap 看板定时刷新。装到主机器:tools/install_primary.sh 会把 __HOME__ 换成真实路径。
 
-  🔴 2026-12-05 改:原来一天 4 次(12:20 / 14:20 / 17:20 / 21:20),夜里空 15 小时。
-     现在 **全天每 2 小时一轮,偶数小时 :15**,一天 12 轮。
+  2026-12-24 起:一天 5 轮,05 / 09 / 13 / 17 / 23 点的 :15。
+  在此之前是每两小时一轮共 12 轮,降下来是因为一天占掉的库时间太多。
 
+  🛑 05 点这轮必须留着 —— scheduled_refresh.sh 里按 `date +%H` = 05 判断是否完整重抓,
+     其余轮次走增量(只重抓最近 4 天)。删掉它,增量卡的旧数据就只有周一才会刷新一次。
+     要挪这个点,三处同步改:本文件、scheduled_refresh.sh 的判断、那里的注释。
   🛑 分钟位是 :15,不要挪回整点或 10 的倍数。同一台机器上还跑着另外几套看板和同步任务,
      它们占着 :00、:30、每 10 分钟整、:40、:05 —— :15 是唯一离它们都有 5 分钟以上余量的位置。
-  🛑 小时位必须是偶数。firebase 的 ETL 实测落在 11:02 上下:偶数制下换日后第一轮是 12:15,
-     余量 73 分钟;改成奇数就成了 11:15,只剩 13 分钟,ETL 稍微晚一点整天都拿前天的埋点数。
+  🛑 firebase 的 ETL 实测落在 11:02 上下。ETL 之后第一轮是 13:15,余量两小时出头;
+     05 和 09 两轮跑在它前面,那段时间看板上的埋点类数字是前一天的。排点时别把这两轮
+     当成当天埋点的来源。
   🛑 主机器时区要是新加坡,不然这些点全部对不上 ETL。
   🛑 不设 RunAtLoad —— 装的时候不该立刻抓一轮,手动跑用 bash scheduled_refresh.sh。
 
-  一轮墙上时间中位 31 分钟(最慢 39.9),离 120 分钟间隔还远,不会叠加;
+  增量轮约 18 分钟,05 点全量轮约 47 分钟,最短间隔 4 小时,不会叠加;
   scheduled_refresh.sh 另有锁(logs/.lock),上一轮没跑完就跳过。
 -->
 <plist version="1.0">
@@ -42,17 +46,10 @@
 
   <key>StartCalendarInterval</key>
   <array>
-    <dict><key>Hour</key><integer>1</integer><key>Minute</key><integer>15</integer></dict>
-    <dict><key>Hour</key><integer>3</integer><key>Minute</key><integer>15</integer></dict>
     <dict><key>Hour</key><integer>5</integer><key>Minute</key><integer>15</integer></dict>
-    <dict><key>Hour</key><integer>7</integer><key>Minute</key><integer>15</integer></dict>
     <dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>15</integer></dict>
-    <dict><key>Hour</key><integer>11</integer><key>Minute</key><integer>15</integer></dict>
     <dict><key>Hour</key><integer>13</integer><key>Minute</key><integer>15</integer></dict>
-    <dict><key>Hour</key><integer>15</integer><key>Minute</key><integer>15</integer></dict>
     <dict><key>Hour</key><integer>17</integer><key>Minute</key><integer>15</integer></dict>
-    <dict><key>Hour</key><integer>19</integer><key>Minute</key><integer>15</integer></dict>
-    <dict><key>Hour</key><integer>21</integer><key>Minute</key><integer>15</integer></dict>
     <dict><key>Hour</key><integer>23</integer><key>Minute</key><integer>15</integer></dict>
   </array>
 
