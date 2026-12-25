@@ -31,6 +31,7 @@ export PATH="/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
 # 推哪个远程:必须是 GitHub —— Cloudflare Pages 监听的是它。
 # 本机的远程叫 github / gitlab,别处可能叫 origin,这里自动认。
 REMOTE=$(git remote | grep -x github || git remote | grep -x origin || git remote | head -1)
+RUN_START=$(date +%s)                 # 整轮耗时,发布成功时播报要用
 
 mkdir -p logs; LOG="logs/refresh.log"
 # 🔴 2026-11-20 加轮转。此前 refresh.log 只追加不清理,一天四轮一直长下去。
@@ -44,6 +45,47 @@ log(){ echo "$(date '+%F %T') $*" >> "$LOG"; }
 # 🛑 notify.py 自己永远返回 0(webhook 没配、网络不通都只打印),
 #    所以这里不加 `|| true` 也不会把流水线带下去。
 alert(){ python3 notify.py --project SoulMap "$1" "$2" >> "$LOG" 2>&1; }
+
+# 🔴 2026-12-25 新增:发布成功也播报一条,不再只在出错时响。
+#    此前八处告警全是出错时的,正常更新时群里没有任何声音 ——
+#    读看板的人无从知道手上这版是几点的数,只能自己点开页面看日期。
+# 🛑 看板地址不写进代码(本仓库公开):优先读 SOULMAP_DASHBOARD_URL,
+#    没配就从 remote 推(Pages 项目与仓库同名)。remote 在 .git/config,不随提交走。
+notify_done(){
+  local mins=$(( ( $(date +%s) - RUN_START + 30 ) / 60 ))
+  local kind="增量轮"
+  [ -n "${SOULMAP_FULL_INC:-}" ] && kind="全量轮(含每日一次的卡)"
+  local body
+  body=$(python3 - "$n" "$mins" "$kind" <<'PY' 2>/dev/null
+import json, sys
+n, mins, kind = sys.argv[1], sys.argv[2], sys.argv[3]
+m = json.load(open("raw_metrics.json"))["_meta"]
+lines = [f"数据日期 {m.get('run_date','?')} · {kind}",
+         f"抓到 {n} / {m.get('n_asked','?')} 张卡,整轮 {mins} 分钟"]
+bad = m.get("failed") or []
+if bad:
+    lines.append(f"{len(bad)} 张没抓到:" + "、".join(str(x) for x in bad[:5])
+                 + ("…" if len(bad) > 5 else ""))
+print("\n".join(lines))
+PY
+)
+  [ -n "$body" ] || body="抓到 $n 张卡,整轮 $mins 分钟"
+  # 🛑 firebase ETL 实测 11:02 上下。在它之前跑的轮次,埋点类数字还是前一天的。
+  if [ "$(date +%H)" -lt 11 ]; then
+    body="$body
+埋点类数字还是前一天的(firebase ETL 约 11:00,这轮跑在它之前)"
+  fi
+  local url="${SOULMAP_DASHBOARD_URL:-}"
+  if [ -z "$url" ]; then
+    local repo
+    repo=$(git remote get-url "$REMOTE" 2>/dev/null \
+             | sed -E 's#.*[/:][^/]+/([^/]+)$#\1#; s#\.git$##')
+    [ -n "$repo" ] && url="https://$repo.pages.dev/"
+  fi
+  [ -n "$url" ] && body="$body
+$url"
+  alert "已更新" "$body"
+}
 
 # 旧锁清理:一次完整抓数约 25 分钟,超过 70 分钟还占着锁就是上次卡死了
 if [ -d logs/.lock ] && [ $(( $(date +%s) - $(stat -f %m logs/.lock) )) -gt 4200 ]; then
@@ -272,7 +314,11 @@ git -c user.name=soulmap-bot -c user.email=bot@users.noreply.github.com \
 
 # Cloudflare Pages 监听 GitHub 仓库,push 上去就会自动部署
 for i in 1 2 3; do
-  if git push -q "$REMOTE" main 2>>"$LOG"; then log "已推送到 $REMOTE,Pages 会自动部署"; exit 0; fi
+  if git push -q "$REMOTE" main 2>>"$LOG"; then
+    log "已推送到 $REMOTE,Pages 会自动部署"
+    notify_done
+    exit 0
+  fi
   log "push 被拒(第 $i 次),拉一下再试"
   git pull -q --rebase --autostash -X ours "$REMOTE" main >> "$LOG" 2>&1
   sleep 5
