@@ -53,7 +53,8 @@ launchctl list | grep com.soulmap.dashboard || echo "  ⚠️ launchctl list 里
 
 cat <<EOF
 
-装好了。时间:新加坡每两小时一轮,偶数点 :15(00:15 ~ 22:15,一天 12 轮;机器时区要是新加坡)。
+装好了。时间:新加坡 05:15 / 09:15 / 13:15 / 17:15 / 23:15,一天 5 轮(机器时区要是新加坡)。
+  🛑 05 点那轮完整重抓,其余轮次走增量。删掉它,增量卡的旧数据只有周一才会刷新一次。
   手动跑一次 : bash $REPO/scheduled_refresh.sh
   看日志     : tail -40 $REPO/logs/refresh.log
   看每轮耗时 : python3 $REPO/log_run.py --show 7
