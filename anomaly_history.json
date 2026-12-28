@@ -203,9 +203,9 @@
    "discover_character_coverage"
   ],
   "2026-12-28": [
-   "retention_d1",
    "retention_d1_effective",
    "discover_character_daily_ctr",
+   "retention_d1",
    "growth_new_user",
    "growth_dau"
   ]
