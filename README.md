@@ -55,4 +55,4 @@ python3 render_dashboard.py --raw raw_metrics.json --out site/index.html
 
 各处的 key 必须逐字相同。不一致不会报错，那张卡就是不出现。
 
-> 接手运维、排障、改刷新时间的步骤在内部文档库的「代班指南」里，不在本仓库。
+> 接手运维、排障、改刷新时间的步骤在内部文档库的「数据看板维护手册」里，不在本仓库。
