@@ -204,10 +204,10 @@
   ],
   "2026-12-29": [
    "growth_version_adoption",
+   "retention_d1",
    "discover_character_coverage",
    "growth_dau",
-   "growth_new_user",
-   "retention_d1"
+   "growth_new_user"
   ]
  }
 }
